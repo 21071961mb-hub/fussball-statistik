@@ -23,11 +23,11 @@ jobs:
       name: github-pages
       url: ${{ steps.veroeffentlichen.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -51,12 +51,12 @@ jobs:
           SEITEN_CODE: ${{ secrets.SEITEN_CODE }}
         run: python -X utf8 skripte/web_bauen.py seite daten site
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - id: veroeffentlichen
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       # GitHub schaltet zeitgesteuerte Abläufe ab, wenn 60 Tage nichts im Projekt passiert.
       # Darum alle ~45 Tage ein leerer Eintrag als Lebenszeichen.
