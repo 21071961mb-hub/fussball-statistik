@@ -79,6 +79,7 @@
 <main>
   <details class="card" id="dsBox" hidden><summary><b>Datenstand (bis wann reichen die Daten?)</b> <span id="dsSum" class="muted"></span></summary><div id="dsOut" style="overflow-x:auto;margin-top:10px"></div></details>
   <section class="card">
+    <div class="group" style="margin-bottom:10px"><b>Kontinent:</b><span id="vbBtns" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
     <div class="group" style="margin-bottom:12px"><b>Land wählen:</b><span id="landBtns" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
     <div class="row">
       <label class="f">Verein A (Heimteam)
@@ -183,8 +184,17 @@ const ligaName = (land, l) => { const n = (LIGA_NAMEN[land] || {})[l]; return n 
 const stLabel = g => g.spieltag == null ? "–" : (g.phase === "Play-offs" ? "PO " : "") + g.spieltag;
 let TEAMS = [], SEASONS = [], lastA = null, lastB = null, GAMECOUNT = {};
 const landGames = () => ALL.filter(g => g.land === $("land").value);
+// Kontinentalverbände (wie bei der FIFA)
+const VERBAENDE = [["UEFA", "Europa (UEFA)"], ["CONMEBOL", "Südamerika (CONMEBOL)"], ["CONCACAF", "Nord- und Mittelamerika (CONCACAF)"],
+                   ["CAF", "Afrika (CAF)"], ["AFC", "Asien (AFC)"], ["OFC", "Ozeanien (OFC)"]];
+const verbandVon = l => (window.VERBAND || {})[l] || "UEFA";
+function zeigeVerband(v) {
+  document.querySelectorAll(".vb").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".lb").forEach(b => b.hidden = b.dataset.v !== v);
+}
 function setLand() {
   const lg = landGames();
+  zeigeVerband(verbandVon($("land").value));
   document.querySelectorAll(".lb").forEach(b => b.classList.toggle("on", b.dataset.l === $("land").value));
   TEAMS = [...new Set(lg.flatMap(g => [g.heim, g.gast]))].sort((a, b) => a.localeCompare(b, "de"));
   GAMECOUNT = {}; lg.forEach(g => { GAMECOUNT[g.heim] = (GAMECOUNT[g.heim] || 0) + 1; GAMECOUNT[g.gast] = (GAMECOUNT[g.gast] || 0) + 1; });
@@ -229,8 +239,15 @@ function init() {
   dsShow();
   $("land").innerHTML = LAENDER.map(l => `<option value="${esc(l)}"${l === "Belgien" ? " selected" : ""}>${esc(l)}</option>`).join("");
   $("land").addEventListener("change", setLand);
-  $("landBtns").innerHTML = LAENDER.map(l => `<button class="sec lb" data-l="${esc(l)}">${esc(l)}</button>`).join("");
+  $("landBtns").innerHTML = LAENDER.map(l => `<button class="sec lb" data-l="${esc(l)}" data-v="${verbandVon(l)}">${esc(l)}</button>`).join("");
   document.querySelectorAll(".lb").forEach(b => b.onclick = () => { $("land").value = b.dataset.l; setLand(); });
+  const vbs = VERBAENDE.filter(([k]) => LAENDER.some(l => verbandVon(l) === k));
+  $("vbBtns").innerHTML = vbs.map(([k, n]) => `<button class="sec vb" data-v="${k}">${esc(n)}</button>`).join("");
+  document.querySelectorAll(".vb").forEach(b => b.onclick = () => {
+    zeigeVerband(b.dataset.v);
+    const erstes = LAENDER.find(l => verbandVon(l) === b.dataset.v);
+    if (erstes && verbandVon($("land").value) !== b.dataset.v) { $("land").value = erstes; setLand(); }
+  });
   $("mdLiga").addEventListener("change", mdSeasons);
   $("mdSaison").addEventListener("change", mdDays);
   $("mdTag").addEventListener("change", mdShow);

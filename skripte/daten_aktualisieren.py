@@ -27,7 +27,20 @@ LAENDER = collections.OrderedDict([
     ("Griechenland", [("G1", 1, "fd")]),
     ("Österreich", []), ("Norwegen", [("NOR", 1, "xg")]), ("Tschechien", []),
     ("Slowakei", []), ("Ukraine", []), ("Aserbaidschan", []),
+    # Erweiterung Dezember 2026: weitere Länder (fn = football-data.co.uk Zusatzligen, nur Ergebnisse + Quoten)
+    ("Schottland", [("SC0", 1, "fd"), ("SC1", 2, "xg")]),
+    ("Schweiz", [("SWZ", 1, "fn")]), ("Dänemark", [("DNK", 1, "fn")]), ("Schweden", [("SWE", 1, "fn")]),
+    ("Polen", [("POL", 1, "fn")]), ("Rumänien", [("ROU", 1, "fn")]), ("Irland", [("IRL", 1, "fn")]),
+    ("Finnland", [("FIN", 1, "fn")]), ("Russland", [("RUS", 1, "fn")]),
+    ("Brasilien", [("BRA", 1, "fn")]), ("Argentinien", [("ARG", 1, "fn")]),
+    ("USA", [("USA", 1, "fn")]), ("Mexiko", [("MEX", 1, "fn")]),
+    ("Japan", [("JPN", 1, "fn")]), ("China", [("CHN", 1, "fn")]),
 ])
+# Kontinentalverband je Land (wie bei der FIFA)
+VERBAND = {l: "UEFA" for l in ["Belgien", "England", "Spanien", "Deutschland", "Italien", "Frankreich", "Niederlande", "Portugal", "Türkei",
+                               "Griechenland", "Österreich", "Norwegen", "Tschechien", "Slowakei", "Ukraine", "Aserbaidschan", "Schottland",
+                               "Schweiz", "Dänemark", "Schweden", "Polen", "Rumänien", "Irland", "Finnland", "Russland"]}
+VERBAND.update({"Brasilien": "CONMEBOL", "Argentinien": "CONMEBOL", "USA": "CONCACAF", "Mexiko": "CONCACAF", "Japan": "AFC", "China": "AFC"})
 LIGANAMEN = {
     "Belgien": {1: "Pro League", 2: "Challenger Pro League"}, "England": {1: "Premier League", 2: "Championship"},
     "Spanien": {1: "LaLiga", 2: "LaLiga 2"}, "Deutschland": {1: "Bundesliga", 2: "2. Bundesliga"},
@@ -37,8 +50,12 @@ LIGANAMEN = {
     "Österreich": {1: "Bundesliga", 2: "2. Liga"}, "Norwegen": {1: "Eliteserien", 2: "1. divisjon"},
     "Tschechien": {1: "1. Liga", 2: "2. Liga"}, "Slowakei": {1: "Niké liga", 2: "2. liga"},
     "Ukraine": {1: "Premier Liga", 2: "Persha Liga"}, "Aserbaidschan": {1: "Premyer Liqa", 2: "Birinci Divizion"},
+    "Schottland": {1: "Premiership", 2: "Championship"}, "Schweiz": {1: "Super League"}, "Dänemark": {1: "Superliga"},
+    "Schweden": {1: "Allsvenskan"}, "Polen": {1: "Ekstraklasa"}, "Rumänien": {1: "Liga 1"}, "Irland": {1: "Premier Division"},
+    "Finnland": {1: "Veikkausliiga"}, "Russland": {1: "Premier Liga"}, "Brasilien": {1: "Série A"}, "Argentinien": {1: "Liga Profesional"},
+    "USA": {1: "MLS"}, "Mexiko": {1: "Liga MX"}, "Japan": {1: "J1 League"}, "China": {1: "Super League"},
 }
-KALENDERJAHR = {"Norwegen"}   # Saison = Kalenderjahr
+KALENDERJAHR = {"Norwegen", "Schweden", "Finnland", "Irland", "Brasilien", "Argentinien", "USA", "Japan", "China"}   # Saison = Kalenderjahr
 SLUG = lambda l: l.lower().replace("ü", "ue").replace("ö", "oe").replace("ä", "ae").replace("ß", "ss").replace(" ", "_")
 
 # einheitliche, lesbare Vereinsnamen (Quelle -> Anzeige)
@@ -132,6 +149,25 @@ def load_fd(code):
     return out
 
 
+def load_fn(code):
+    """football-data.co.uk Zusatzligen (Datei new/<code>.csv): Ergebnisse + Quoten (Durchschnitt, sonst Pinnacle/Bet365)."""
+    out = []
+    p = os.path.join(FD, f"NEW_{code}.csv")
+    if not os.path.exists(p):
+        print("FEHLT:", p)
+        return out
+    with open(p, encoding="utf-8-sig", errors="replace") as fh:
+        for r in csv.DictReader(fh):
+            if not r.get("Home") or num(r.get("HG")) is None:
+                continue
+            q = lambda *ks: next((num(r.get(k), float) for k in ks if num(r.get(k), float)), None)
+            out.append((fd_date(r["Date"]), r["Home"].strip(), r["Away"].strip(), {
+                "toreH": num(r.get("HG")), "toreA": num(r.get("AG")),
+                "quote1": q("AvgCH", "AvgH", "PSCH", "B365CH"), "quoteX": q("AvgCD", "AvgD", "PSCD", "B365CD"),
+                "quote2": q("AvgCA", "AvgA", "PSCA", "B365CA")}))
+    return out
+
+
 XGROWS = collections.defaultdict(list)
 with open(XG, encoding="utf-8-sig") as fh:
     for r in csv.DictReader(fh):
@@ -172,6 +208,8 @@ for land, ligen in LAENDER.items():
     for code, liga, src in ligen:
         if src == "fd":
             rows = fd1_rows if code == fd1[0] else load_fd(code)
+        elif src == "fn":
+            rows = load_fn(code)
         else:
             rows = [(d, nm.get(h, h), nm.get(a, a), v) for d, h, a, v in XGROWS.get(code, [])]
         rows_all += [(liga, r) for r in rows]
@@ -356,6 +394,7 @@ for land, gs in by_land.items():
 with open(os.path.join(OUT, "daten.js"), "w", encoding="utf-8") as fh:
     fh.write(f"// Lädt alle Länder-Dateien (eine pro Land). Stand {stamp}\nwindow.SPIELE = window.SPIELE || [];\n")
     fh.write("window.LIGANAMEN = " + json.dumps(LIGANAMEN, ensure_ascii=False) + ";\n")
+    fh.write("window.VERBAND = " + json.dumps(VERBAND, ensure_ascii=False) + ";\n")
     for fn in files:
         fh.write(f'document.write(\'<script src="{fn}" charset="utf-8"><\\/script>\');\n')
 
@@ -561,6 +600,7 @@ QUELLE = {
     "fd": "football-data.co.uk (über die GitHub-Kopie Char2mant/futbol-veri-aynasi, täglich aktuell)",
     "xg": "football-data.co.uk (über den GitHub-Datensatz xgabora/Club-Football-Match-Data, zuletzt aktualisiert 06.09.2026)",
     "of": "openfootball (GitHub, nur Ergebnisse und Halbzeit)",
+    "fn": "football-data.co.uk (Zusatzligen, Datei new/…csv, täglich aktuell; nur Ergebnisse und Quoten)",
     "om": "open-matchday (GitHub oladeeayo/open-matchday, täglich aktualisiert, frei für nicht-kommerzielle Nutzung; Saison 2026/27) – geprüft, siehe Gemini-Import/PRUEFBERICHT",
 }
 LAND_QUELLEN = {land: sorted({s for _, _, s in ligen}) for land, ligen in LAENDER.items()}
@@ -587,7 +627,11 @@ FEHLT = {
     "Slowakei": "Nur 2023/24, 2024/25 und 2026/27 (open-matchday, nur Ergebnisse); 2021/22, 2022/23, 2025/26 fehlen. Keine Ecken, Karten, Quoten. 2. Liga fehlt.",
     "Ukraine": "Nur 2023/24, 2024/25 und 2026/27 (open-matchday, nur Ergebnisse); 2021/22, 2022/23, 2025/26 fehlen. Keine Ecken, Karten, Quoten. 2. Liga fehlt.",
     "Aserbaidschan": "Nur 2023/24 und 2024/25. Keine Ecken, Karten, Quoten. 2. Liga fehlt.",
+    "Schottland": "2. Liga (Championship) nur bis August 2026 (xgabora); 2026/27 fehlt dort noch.",
 }
+for _l, _c in LAENDER.items():
+    if _c and all(s == "fn" for _, _, s in _c):
+        FEHLT[_l] = "Nur 1. Liga. Nur Ergebnisse und Wettquoten – keine Halbzeit, Ecken, Karten und Schüsse."
 for land, rows in overview.items():
     base = OUT if land == "Belgien" else os.path.join(OUT, "Länder", land)
     title = "Fußball Belgien" if land == "Belgien" else f"Fußball {land}"
@@ -633,6 +677,8 @@ ds_rows = []
 for land in LAENDER:
     soll = SOLL["kj" if land in KALENDERJAHR else "sj"]
     for liga in (1, 2):
+        if liga not in LIGANAMEN.get(land, {}):
+            continue
         gs = [g for g in games if g["land"] == land and g["liga"] == liga]
         name = LIGANAMEN.get(land, {}).get(liga, "")
         if not gs:

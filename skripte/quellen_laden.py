@@ -43,8 +43,15 @@ JAHRE = [str(y) for y in range(2023, jahr + 2)]                          # Norwe
 n = 0
 # 1) football-data.co.uk über die tägliche GitHub-Kopie
 for s in KURZ:
-    for liga in ["B1", "D1", "E0", "E1", "F1", "G1", "I1", "N1", "P1", "SP1", "T1"]:
+    for liga in ["B1", "D1", "E0", "E1", "F1", "G1", "I1", "N1", "P1", "SC0", "SP1", "T1"]:
         n += laden(f"{RAW}Char2mant/futbol-veri-aynasi/main/data/fd/{s}/{liga}.csv", f"{ZIEL}/fd/{liga}_{s}.csv")
+
+# 1b) football-data.co.uk Zusatzligen (direkt; im Heimnetz gesperrt, in der Cloud erreichbar). Pflicht:
+#     fehlt eine Datei, bricht der Lauf ab und die alte Seite bleibt online.
+if os.environ.get("OHNE_ZUSATZLIGEN") != "1":
+    for c in ["ARG", "BRA", "CHN", "DNK", "FIN", "IRL", "JPN", "MEX", "POL", "ROU", "RUS", "SWZ", "SWE", "USA"]:
+        laden(f"https://www.football-data.co.uk/new/{c}.csv", f"{ZIEL}/fd/NEW_{c}.csv", pflicht=True)
+        n += 1
 
 # 2) xgabora (2. Ligen, Norwegen) – großer Datensatz, Pflicht
 laden(f"{RAW}xgabora/Club-Football-Match-Data/main/data/Matches.csv", f"{ZIEL}/Matches.csv", pflicht=True)
