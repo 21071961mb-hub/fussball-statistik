@@ -85,6 +85,7 @@
       return new Response(s).text();
     })
     .then(function (html) {
+      try { sessionStorage.setItem("fb-z", code); } catch (e) {}
       document.open(); document.write(html); document.close();
     })
     .catch(function (e) {

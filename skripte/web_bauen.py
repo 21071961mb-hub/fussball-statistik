@@ -52,7 +52,9 @@ print("Spiele:", anzahl)
 
 for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join(SEITE, "i18n.js")))),
                  ('<script src="daten.js"></script>', inline_js(daten)),
-                 ('<script src="suche.js"></script>', inline_js(lies(os.path.join(SEITE, "suche.js"))))]:
+                 ('<script src="suche.js"></script>', inline_js(lies(os.path.join(SEITE, "suche.js")))),
+                 ('<script src="archiv.js"></script>', inline_js(f"window.ARCHIV_STAND='{STAND}';window.ARCHIV_RUNDEN={RUNDEN};\n"
+                                                                  + lies(os.path.join(SEITE, "archiv.js"))))]:
     assert html.count(alt) == 1, alt
     html = html.replace(alt, neu)
 
@@ -82,6 +84,10 @@ for name, inhalt, titel in [("Vergleich", html, "Fußball – Vereinsvergleich")
     with open(os.path.join(ZIEL, name + ".html"), "w", encoding="utf-8") as fh:
         fh.write(seite)
 
+archiv = os.path.join(DATEN, "archiv.json")
+if os.path.exists(archiv):  # Spielarchiv (optional): gleich verschlüsselt, wird erst beim Suchen geladen
+    with open(os.path.join(ZIEL, "inhalt", "archiv.bin"), "wb") as fh:
+        fh.write(verschluesseln(lies(archiv)))
 shutil.copytree(os.path.join(SEITE, "anleitung-bilder"), os.path.join(ZIEL, "anleitung-bilder"))
 with open(os.path.join(ZIEL, "index.html"), "w", encoding="utf-8") as fh:
     fh.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'

@@ -49,6 +49,7 @@ jobs:
           python -X utf8 skripte/open_matchday_umwandeln.py roh/om roh/imp/Claude-Import
           mkdir -p daten
           SCHIRI_DIR=roh/schiri python -X utf8 -W ignore skripte/daten_aktualisieren.py roh/fd roh/Matches.csv roh/of.json daten roh/ofmap.json roh/imp | grep -E "Gesamt|Fehler|Error|Schiedsrichter" || true
+          python -X utf8 skripte/archiv_bauen.py roh/Matches.csv roh/fd daten daten/archiv.json
           cat daten/Datenstand.md | tail -40
 
       - name: Geschützte Seite bauen

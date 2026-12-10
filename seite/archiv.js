@@ -1,0 +1,123 @@
+// Spielarchiv: alle Spiele seit 2000 mit Quoten. Daten liegen verschlüsselt in inhalt/archiv.bin
+// und werden erst beim ersten Suchen geladen (mit demselben Zugangscode wie die Seite).
+(function () {
+  const $ = id => document.getElementById(id);
+  const box = $("arBox");
+  if (!box) return;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const dd = d => d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(2, 4) : "";
+  const q = v => v == null ? "–" : v.toFixed(2).replace(".", ",");
+  const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  let A = null, laden = null;
+
+  function code() {
+    try { return sessionStorage.getItem("fb-z") || localStorage.getItem("fb-zugang"); } catch (e) { return null; }
+  }
+  async function hole() {
+    const c = code() || prompt("Zugangscode");
+    if (!c) throw new Error("code");
+    const buf = await (await fetch("inhalt/archiv.bin?v=" + (window.ARCHIV_STAND || ""), { cache: "no-cache" })).arrayBuffer();
+    const b = new Uint8Array(buf);
+    if (b.length < 40 || String.fromCharCode(b[0], b[1], b[2]) !== "FB1") throw new Error("netz");
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(c), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b.slice(3, 19), iterations: window.ARCHIV_RUNDEN || 600000, hash: "SHA-256" },
+      k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(19, 31) }, key, b.slice(31));
+    const txt = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    const d = JSON.parse(txt);
+    d.vn = d.vereine.map(norm);
+    return d;
+  }
+  function f(i, c) { return A.s[c][i]; }
+
+  function land() { const s = $("arLand"); return s.value; }
+  async function suche() {
+    const out = $("arOut");
+    if (!A) {
+      out.innerHTML = `<p class="muted"><span>Spiele werden geladen …</span></p>`;
+      try { A = await (laden = laden || hole()); }
+      catch (e) { laden = null; out.innerHTML = `<p class="warn"><span>Das Archiv konnte nicht geladen werden.</span></p>`; return; }
+      const sel = $("arLand"), v = sel.value;
+      sel.innerHTML = `<option value="">alle Länder</option>` + A.laender.map((l, i) => `<option value="${i}">${esc(l)}</option>`).join("");
+      sel.value = v;
+    }
+    const ta = norm($("arA").value), tb = norm($("arB").value), von = $("arVon").value, bis = $("arBis").value, l = land();
+    if (!ta && !tb && !von && !bis) { out.innerHTML = `<p class="warn"><span>Bitte einen Verein oder ein Datum eingeben.</span></p>`; return; }
+    const okA = ta ? new Set(A.vn.map((v, i) => v.includes(ta) ? i : -1).filter(i => i >= 0)) : null;
+    const okB = tb ? new Set(A.vn.map((v, i) => v.includes(tb) ? i : -1).filter(i => i >= 0)) : null;
+    const H = A.s.heim, G = A.s.gast, D = A.s.datum, LA = A.s.land, hits = [];
+    for (let i = A.n - 1; i >= 0; i--) {
+      if (von && D[i] < von) continue;
+      if (bis && D[i] > bis) continue;
+      if (l !== "" && LA[i] !== +l) continue;
+      const h = H[i], g = G[i];
+      if (okA && okB) { if (!((okA.has(h) && okB.has(g)) || (okA.has(g) && okB.has(h)))) continue; }
+      else if (okA) { if (!okA.has(h) && !okA.has(g)) continue; }
+      else if (okB) { if (!okB.has(h) && !okB.has(g)) continue; }
+      hits.push(i);
+    }
+    const MAX = 500;
+    if (!hits.length) { out.innerHTML = `<p class="warn"><span>Keine Spiele gefunden.</span></p>`; return; }
+    const cls = (on) => on ? ` style="background:#d8f3dc;font-weight:700"` : "";
+    out.innerHTML = `<p class="muted"><b>${hits.length}</b> <span>Spiele gefunden</span>${hits.length > MAX ? ` · <span>Angezeigt werden die ersten 500 Spiele.</span>` : ""} · <span>Auf ein Spiel klicken für die Zusammenfassung.</span></p>
+      <div class="tablewrap" style="max-height:560px;overflow:auto"><table><thead><tr><th>Datum</th><th>Land</th><th>Liga</th><th class="l">Heim</th><th class="l">Gast</th><th>HZ</th><th>Endstand</th><th>1</th><th>X</th><th>2</th><th>Ü2,5</th><th>U2,5</th></tr></thead><tbody>` +
+      hits.slice(0, MAX).map(i => {
+        const th = f(i, "toreH"), ta2 = f(i, "toreA"), r = th > ta2 ? 1 : th < ta2 ? 2 : 0, ue = th + ta2 > 2.5;
+        return `<tr data-i="${i}" style="cursor:pointer"><td>${dd(D[i])}</td><td>${esc(A.laender[LA[i]])}</td><td>${f(i, "liga")}</td><td class="l">${esc(A.vereine[H[i]])}</td><td class="l">${esc(A.vereine[G[i]])}</td>` +
+          `<td>${f(i, "htH") == null ? "–" : f(i, "htH") + ":" + f(i, "htA")}</td><td><b>${th}:${ta2}</b></td>` +
+          `<td${cls(r === 1)}>${q(f(i, "quote1"))}</td><td${cls(r === 0)}>${q(f(i, "quoteX"))}</td><td${cls(r === 2)}>${q(f(i, "quote2"))}</td>` +
+          `<td${cls(ue && f(i, "o25") != null)}>${q(f(i, "o25"))}</td><td${cls(!ue && f(i, "u25") != null)}>${q(f(i, "u25"))}</td></tr>`;
+      }).join("") + `</tbody></table></div>`;
+    out.querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = () => detail(+tr.dataset.i));
+  }
+
+  function ahErgebnis(diff, line) {
+    const teile = Math.abs((line * 4) % 2) === 1 ? [line - 0.25, line + 0.25] : [line];
+    const w = teile.reduce((s, x) => s + Math.sign(diff + x), 0) / teile.length;
+    return w === 1 ? "gewonnen" : w === 0.5 ? "halb gewonnen" : w === 0 ? "Einsatz zurück" : w === -0.5 ? "halb verloren" : "verloren";
+  }
+  function detail(i) {
+    const v = c => f(i, c), th = v("toreH"), ta = v("toreA"), r = th > ta ? 1 : th < ta ? 2 : 0;
+    const paar = (a, b) => a == null ? "–" : a + " : " + b;
+    const zeile = (t, a, b) => `<tr><td class="l"><span>${t}</span></td><td>${a == null ? "–" : a}</td><td>${b == null ? "–" : b}</td></tr>`;
+    const ok = on => on ? ` style="background:#d8f3dc;font-weight:700"` : "";
+    const lig = (A.lig[A.laender[v("land")]] || {})[v("liga")] || "";
+    let quoten;
+    if (v("quote1") == null && v("o25") == null) quoten = `<p class="warn"><span>Für dieses Spiel gibt es keine Quoten.</span></p>`;
+    else {
+      quoten = `<table><thead><tr><th class="l">Markt</th><th>Tipp</th><th>Quote</th><th>eingetroffen</th></tr></thead><tbody>` +
+        [["1X2", "1", v("quote1"), r === 1], ["1X2", "X", v("quoteX"), r === 0], ["1X2", "2", v("quote2"), r === 2],
+         ["Über/Unter 2,5", "Über 2,5", v("o25"), th + ta > 2.5], ["Über/Unter 2,5", "Unter 2,5", v("u25"), th + ta < 2.5]]
+          .filter(x => x[2] != null)
+          .map(([m, t, qq, on]) => `<tr${ok(on)}><td class="l"><span>${m}</span></td><td><span>${t}</span></td><td>${q(qq)}</td><td>${on ? "✔" : ""}</td></tr>`).join("");
+      if (v("ah") != null && v("ahH") != null) {
+        const ln = v("ah"), sh = (ln > 0 ? "+" : "") + String(ln).replace(".", ",");
+        const sa = (-ln > 0 ? "+" : "") + String(-ln).replace(".", ",");
+        const eh = ahErgebnis(th - ta, ln), ea = ahErgebnis(ta - th, -ln);
+        quoten += `<tr${ok(eh.indexOf("gewonnen") === 0)}><td class="l"><span>Asian Handicap</span></td><td><span>Heim</span> ${sh}</td><td>${q(v("ahH"))}</td><td><span>${eh}</span></td></tr>` +
+                  `<tr${ok(ea.indexOf("gewonnen") === 0)}><td class="l"><span>Asian Handicap</span></td><td><span>Gast</span> ${sa}</td><td>${q(v("ahA"))}</td><td><span>${ea}</span></td></tr>`;
+      }
+      quoten += `</tbody></table><p class="muted" style="font-size:12px"><span>Quoten vor dem Spiel (Durchschnitt der Buchmacher). Grün = eingetroffen.</span></p>`;
+    }
+    const schiri = v("schiri") >= 0 && v("schiri") != null ? A.schiris[v("schiri")] : null;
+    const m = document.createElement("div");
+    m.id = "arModal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px";
+    m.innerHTML = `<div class="card" style="max-width:640px;width:100%;margin:0">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${dd(v("datum"))} · ${esc(A.laender[v("land")])} · ${v("liga")}. ${esc(lig)}</b><button class="sec" id="arZu">✕</button></div>
+      <h2 style="margin:10px 0 4px;text-align:center">${esc(A.vereine[v("heim")])} <span style="white-space:nowrap">${th} : ${ta}</span> ${esc(A.vereine[v("gast")])}</h2>
+      <p class="muted" style="text-align:center;margin:0 0 10px"><span>Halbzeit</span> ${paar(v("htH"), v("htA"))}${schiri ? ` · <span>Schiedsrichter</span>: ${esc(schiri)}` : ""}</p>
+      <table><thead><tr><th class="l"></th><th>${esc(A.vereine[v("heim")])}</th><th>${esc(A.vereine[v("gast")])}</th></tr></thead><tbody>
+      ${zeile("Ecken", v("eckenH"), v("eckenA"))}${zeile("Gelbe Karten", v("gelbH"), v("gelbA"))}${zeile("Rote Karten", v("rotH"), v("rotA"))}
+      ${zeile("Schüsse", v("schuesseH"), v("schuesseA"))}${zeile("Schüsse aufs Tor", v("aufsTorH"), v("aufsTorA"))}${zeile("Elo-Stärke vor dem Spiel", v("eloH"), v("eloA"))}
+      </tbody></table>
+      <h3><span>Quoten vor dem Spiel</span></h3>${quoten}</div>`;
+    document.body.appendChild(m);
+    const zu = () => m.remove();
+    m.onclick = e => { if (e.target === m) zu(); };
+    $("arZu").onclick = zu;
+  }
+  $("arGo").onclick = suche;
+  ["arA", "arB"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") suche(); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("arModal")) $("arModal").remove(); });
+})();
