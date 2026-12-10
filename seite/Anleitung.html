@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gebrauchsanweisung – Fußball-Vereinsvergleich</title>
+<style>
+  :root{--navy:#14213d;--red:#e63946;--bg:#f4f6f9;--card:#fff;--line:#e2e6ee;--muted:#5b6475}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:#1d2433}
+  header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header a.back{color:#14213d;background:#ffd166;border-radius:5px;padding:4px 10px;font-size:13px;font-weight:700;text-decoration:none}
+  header .sp{flex:1}
+  #langBox{display:flex;gap:4px}
+  .langbtn{background:transparent;color:#fff;border:1px solid #5a6a8f;border-radius:5px;padding:3px 8px;font-size:12px;font-weight:600;cursor:pointer}
+  .langbtn.on{background:#fff;color:var(--navy)}
+  main{max-width:1080px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:28px;margin:6px 0 8px}
+  .intro{color:var(--muted);font-size:17px}
+  .card,.ch{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 24px;margin:18px 0}
+  .toc ol{columns:2;margin:0;padding-left:22px} .toc li{margin:3px 0}
+  .toc h2{margin:0 0 8px;font-size:19px}
+  .ch h2{margin:0 0 10px;font-size:22px;border-bottom:3px solid var(--navy);padding-bottom:6px}
+  .ch h3{font-size:18px;margin:22px 0 6px;color:var(--navy)}
+  a{color:#1f5fbf}
+  figure{margin:14px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(20,33,61,.08)}
+  figure img{display:block;width:100%;height:auto}
+  p.mk{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+  .num{flex:0 0 26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .tip{background:#fff8e1;border-left:4px solid #ffb703;padding:8px 12px;border-radius:6px}
+  .warn{border:2px solid #ffb703;background:#fffaf0}
+  .up{text-align:right;font-size:13px;margin:10px 0 0} .up a{color:var(--muted)}
+  @media (max-width:700px){.toc ol{columns:1}}
+  @media print{header{display:none} .ch{break-inside:auto} figure{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header><a class="back" id="backLink" href="Vergleich.html">← <span></span></a><span class="sp"></span><div id="langBox"></div></header>
+<main>
+<article lang="de" data-lang="de" data-title="Gebrauchsanweisung – Fußball-Vereinsvergleich" hidden><h1>📖 Gebrauchsanweisung – Fußball-Vereinsvergleich</h1><p class="intro">Diese Anleitung erklärt Schritt für Schritt jede Funktion der Seite „Fußball – Vereinsvergleich“ (Datei Vergleich.html). Die roten Zahlen in den Bildern gehören zu den nummerierten Erklärungen direkt darunter.</p><nav class="toc card"><h2>Inhalt</h2><ol><li><a href="#de-aufbau">1. Seite öffnen und Aufbau</a></li><li><a href="#de-sprache">2. Sprache wählen</a></li><li><a href="#de-land">3. Land wählen</a></li><li><a href="#de-datenstand">4. Datenstand lesen</a></li><li><a href="#de-filter">5. Filter einstellen</a></li><li><a href="#de-vergleich">6. Vereinsvergleich Schritt für Schritt</a></li><li><a href="#de-spieltag">7. Spieltag-Übersicht mit Blättern</a></li><li><a href="#de-maerkte">8. Wettmärkte verstehen</a></li><li><a href="#de-trend">9. Wettmärkte-Trend</a></li><li><a href="#de-suche">10. Suche</a></li><li><a href="#de-excel">11. Excel-Datei und Obsidian-Notizen</a></li><li><a href="#de-aktualisieren">12. Daten aktualisieren</a></li><li><a href="#de-faq">13. Häufige Fragen und Grenzen</a></li><li><a href="#de-hinweis">Wichtiger Hinweis</a></li></ol></nav><section id="de-aufbau" class="ch"><h2>1. Seite öffnen und Aufbau</h2><p><strong>So öffnest du die Seite:</strong> Gehe im Ordner „02 Projeler/Fußball Belgien“ auf die Datei <strong>Vergleich.html</strong> und öffne sie mit Doppelklick. Sie öffnet sich im Browser (Edge, Chrome oder Firefox). Internet brauchst du nicht – alle Daten liegen in den Dateien daten_….js im selben Ordner. In Obsidian kannst du auch in der Startnotiz „Fußball Belgien“ auf den Link klicken.</p>
+<p>Die Seite ist von oben nach unten aufgebaut: Kopfzeile → Datenstand → Auswahl (Land, Vereine, Filter) → Ergebnisse des Vergleichs → Spieltag-Übersicht → Wettmärkte-Trend → Suche.</p>
+<figure><a href="anleitung-bilder/de_01_aufbau.jpg" target="_blank"><img src="anleitung-bilder/de_01_aufbau.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Sprachknöpfe</strong> – DE, EN, FR, ES, TR, IT. Ein Klick stellt die ganze Seite um (siehe Kapitel 2).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Anleitung</strong> – öffnet diese Gebrauchsanweisung in der gerade gewählten Sprache.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Datenstand</strong> – zeigt, bis zu welchem Tag die Daten jedes Landes reichen (Kapitel 4).</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Länderknöpfe</strong> – hier wählst du das Land, z. B. Belgien (Kapitel 3).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Verein A und Verein B</strong> – die beiden Vereine, die du vergleichen willst. Verein A ist das Heimteam, Verein B das Gastteam.</span></p>
+<p class="mk"><span class="num">6</span><span><strong>Vergleichen</strong> – startet den Vergleich. Darunter erscheinen die Ergebnisse in fünf Abschnitten.</span></p>
+<p class="tip">💡 Unter der Überschrift steht eine kurze Zeile, z. B. „Belgien: 1754 Spiele … letztes Spiel 06.12.26“. So siehst du sofort, wie viele Spiele für das gewählte Land vorhanden sind.</p><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-sprache" class="ch"><h2>2. Sprache wählen</h2><figure><a href="anleitung-bilder/de_02_sprache.jpg" target="_blank"><img src="anleitung-bilder/de_02_sprache.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span>Klicke auf eines der sechs Kürzel: <strong>DE</strong> Deutsch, <strong>EN</strong> Englisch, <strong>FR</strong> Französisch, <strong>ES</strong> Spanisch, <strong>TR</strong> Türkisch, <strong>IT</strong> Italienisch. Der gewählte Knopf ist weiß hinterlegt.</span></p>
+<ul>
+<li>Alle Texte, Tabellen, Wettbegriffe, Monatsnamen und Ländernamen werden sofort übersetzt – auch Ergebnisse, die erst später erscheinen.</li>
+<li>Zahlen werden passend geschrieben: auf Englisch mit Punkt (2.5), sonst mit Komma (2,5).</li>
+<li>Die Seite merkt sich deine Wahl. Beim nächsten Öffnen ist dieselbe Sprache eingestellt.</li>
+<li>Vereinsnamen werden nicht übersetzt (Club Brugge bleibt Club Brugge).</li>
+</ul><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-land" class="ch"><h2>3. Land wählen</h2><figure><a href="anleitung-bilder/de_03_land.jpg" target="_blank"><img src="anleitung-bilder/de_03_land.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Länderknöpfe</strong> – 16 Länder: Aserbaidschan, Belgien, Deutschland, England, Frankreich, Griechenland, Italien, Niederlande, Norwegen, Österreich, Portugal, Slowakei, Spanien, Tschechien, Türkei, Ukraine. Das gewählte Land ist dunkel hinterlegt.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Auswahlliste „Land“</strong> – macht dasselbe wie die Knöpfe, nur als Liste.</span></p>
+<ul>
+<li>Nach dem Wechsel werden die Vereinslisten, Saisons, Spieltag-Übersicht und Wettmärkte-Trend auf das neue Land umgestellt.</li>
+<li>In die Felder „Verein A“ und „Verein B“ musst du nur die ersten Buchstaben tippen – die Seite schlägt passende Vereine aus dem gewählten Land vor.</li>
+</ul><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-datenstand" class="ch"><h2>4. Datenstand lesen</h2><p>Klicke auf die Zeile „Datenstand (bis wann reichen die Daten?)“. Die Tabelle klappt auf; ein zweiter Klick klappt sie wieder zu.</p>
+<figure><a href="anleitung-bilder/de_04_datenstand.jpg" target="_blank"><img src="anleitung-bilder/de_04_datenstand.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Kopfzeile</strong> – „Aktualisiert am …“ ist der Tag der letzten Aktualisierung, „neuestes Spiel …“ das jüngste Spiel in allen Daten.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Letztes Spiel</strong> – bis zu diesem Datum reichen die Daten dieser Liga. Spiele danach fehlen noch.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Fehlende Saisons</strong> – diese Saisons sind für die Liga nicht vorhanden, weil keine freie Quelle gefunden wurde. „–“ heißt: nichts fehlt.</span></p>
+<ul>
+<li>Die Spalte „Spiele“ zeigt, wie viele Spiele insgesamt vorhanden sind.</li>
+<li>„alle“ in dieser Spalte heißt: Für diese Liga gibt es keine freie Quelle. Die Quellen stehen in der Startnotiz „Fußball Belgien“ und in den Länder-Notizen.</li>
+</ul>
+<p class="tip">💡 Prüfe den Datenstand, bevor du Zahlen vergleichst: Wenn eine Saison fehlt, fehlen auch ihre Spiele in allen Statistiken.</p><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-filter" class="ch"><h2>5. Filter einstellen</h2><p>Die Filter gelten für den Vereinsvergleich, die Spieltag-Übersicht und den Wettmärkte-Trend. Nach jeder Änderung klickst du wieder auf <strong>Vergleichen</strong>.</p>
+<figure><a href="anleitung-bilder/de_05_filter.jpg" target="_blank"><img src="anleitung-bilder/de_05_filter.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Liga</strong> – „Alle Ligen“, nur die 1. Liga oder nur die 2. Liga.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Saisons</strong> – Häkchen setzen oder entfernen. Nur Spiele aus angehakten Saisons werden gezählt. Eine Saison geht von Sommer bis Frühjahr (z. B. 2024/25). In Norwegen ist eine Saison ein Kalenderjahr (z. B. 2025).</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Formspiele</strong> – wie viele letzte Spiele für „Aktuelle Form“ und die Spalte „letzte …“ zählen: 5, 10 oder 20.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Phase</strong> – „alle“, nur „regulär“ (normale Saison) oder nur „Play-offs“ (z. B. die Meisterrunde in Belgien).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Zeitraum</strong> – schränkt nach Datum ein:</span></p>
+<ul>
+<li><strong>alles (gewählte Saisons)</strong> – keine zusätzliche Einschränkung.</li>
+<li><strong>letzte … Jahre ab heute</strong> – daneben 1 bis 5 Jahre wählen, z. B. „2“ = die letzten zwei Jahre bis heute.</li>
+<li><strong>Kalenderjahr</strong> – ein Jahr von Januar bis Dezember, z. B. 2024.</li>
+<li><strong>Monat</strong> – ein einzelner Monat, z. B. März 2025.</li>
+<li><strong>Datum von/bis</strong> – zwei eigene Tage eingeben.</li>
+</ul>
+<p class="mk"><span class="num">6</span><span><strong>Spieltag von … bis</strong> – nur Spiele dieser Spieltage, z. B. von 1 bis 10 = die ersten zehn Spieltage. Leer lassen = alle.</span></p>
+<p class="tip">💡 Alle Filter wirken zusammen. Beispiel: Saisons 2023/24 + 2024/25, Phase „regulär“, Spieltag 20 bis 30 = nur die Spieltage 20–30 der normalen Saison in diesen zwei Jahren.</p><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-vergleich" class="ch"><h2>6. Vereinsvergleich Schritt für Schritt</h2><p><strong>Beispiel: Club Brugge gegen Anderlecht</strong></p>
+<ul>
+<li>Schritt 1: Klicke auf das Land <strong>Belgien</strong>.</li>
+<li>Schritt 2: Tippe in „Verein A (Heimteam)“ <strong>Club Brugge</strong> und wähle den Vorschlag aus.</li>
+<li>Schritt 3: Tippe in „Verein B (Gastteam)“ <strong>Anderlecht</strong>.</li>
+<li>Schritt 4: Stelle die Filter ein (Kapitel 5) oder lass sie, wie sie sind.</li>
+<li>Schritt 5: Klicke auf <strong>Vergleichen</strong>. Mit „⇄ tauschen“ tauschst du Heim- und Gastteam.</li>
+</ul>
+<h3>6.1 Direkte Duelle</h3>
+<figure><a href="anleitung-bilder/de_06_duelle.jpg" target="_blank"><img src="anleitung-bilder/de_06_duelle.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Kacheln</strong> – Siege von Verein A (blau), Remis, Siege von Verein B (orange), Ø Tore pro Spiel, Anteil Über 2,5 Tore, Anteil „Beide treffen“, Ø Tore in der 1. Halbzeit, Ø Ecken und Ø Karten – nur aus den Spielen der beiden gegeneinander.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Alle Duelle</strong> – jedes Spiel einzeln: Datum, Saison, Liga, Spieltag („PO“ = Play-off), Heim, Gast, Endstand (fett), Halbzeit (HZ), Ecken, Gelb, Rot, Schüsse und die Quoten 1 / X / 2 vor dem Spiel.</span></p>
+<h3>6.2 Aktuelle Form</h3>
+<figure><a href="anleitung-bilder/de_07_form.jpg" target="_blank"><img src="anleitung-bilder/de_07_form.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Formkette</strong> – die letzten Spiele als Kästchen, das neueste ganz links: <strong>S</strong> = Sieg (grün), <strong>U</strong> = Unentschieden (grau), <strong>N</strong> = Niederlage (rot). Darüber stehen die Punkte aus diesen Spielen.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Formtabelle</strong> – Datum, Spieltag, H/A (H = Heimspiel, A = Auswärtsspiel), Gegner, Ergebnis, Halbzeit, Ecken und Karten. Alle Werte aus Sicht des Vereins: „5:1“ heißt, der Verein hat 5 Tore geschossen.</span></p>
+<h3>6.3 Durchschnittswerte</h3>
+<figure><a href="anleitung-bilder/de_08_durchschnitt.jpg" target="_blank"><img src="anleitung-bilder/de_08_durchschnitt.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Heim/Auswärts-Umschalter</strong> – „Alle Spiele“ zählt jedes Spiel. „Club Brugge heim + Anderlecht auswärts“ zählt nur Heimspiele von A und Auswärtsspiele von B – also genau die Lage des kommenden Spiels. Der dritte Knopf zeigt die umgekehrte Lage. Der Umschalter gilt auch für die Wettmärkte (6.5).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Tabelle</strong> – für jeden Verein zwei Spalten: „alle“ (alle Spiele im Filter) und „letzte 10“ (nur die Formspiele). Werte mit „%“ sind Anteile der Spiele, alle anderen sind Durchschnitte pro Spiel.</span></p>
+<ul>
+<li>Ein gelber Kasten über der Tabelle sagt dir, wenn bei einigen Spielen Ecken, Karten o. Ä. fehlen. Diese Spiele werden dann bei diesem Wert nicht mitgezählt.</li>
+</ul>
+<h3>6.4 Verlauf pro Saison (Diagramme)</h3>
+<figure><a href="anleitung-bilder/de_09_verlauf.jpg" target="_blank"><img src="anleitung-bilder/de_09_verlauf.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Legende</strong> – blau = Verein A, orange = Verein B.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Diagramm</strong> – jeder Balken ist eine Saison (21/22 bis 26/27). Die Zahl über dem Balken ist der Wert. So siehst du, ob ein Verein besser oder schlechter wird. Es gibt Diagramme für Ø Tore, Ø Gegentore, Ø Tore im Spiel, Anteil Über 2,5, Ø Tore 1. Halbzeit, Ø Ecken, eigene Ecken und eigene Karten.</span></p>
+<ul>
+<li>Kein Balken = in dieser Saison keine Spiele oder keine Daten (z. B. der Verein spielte in einer anderen Liga).</li>
+</ul>
+<h3>6.5 Wettmärkte</h3>
+<p>Siehe Kapitel 8 – dort ist jede Gruppe genau erklärt.</p><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-spieltag" class="ch"><h2>7. Spieltag-Übersicht mit Blättern</h2><p>Dieser Bereich zeigt alle Spiele eines Spieltags einer Liga – unabhängig von den Vereinen oben.</p>
+<figure><a href="anleitung-bilder/de_11_spieltag.jpg" target="_blank"><img src="anleitung-bilder/de_11_spieltag.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Liga</strong> – 1. oder 2. Liga des gewählten Landes.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Saison</strong> – die Saison.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Spieltag</strong> – der Spieltag aus der Liste. „PO“ sind Play-off-Spieltage.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Pfeile ◀ ▶</strong> – blättern einen Spieltag zurück oder vor.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Kacheln</strong> – Anzahl Spiele, Ø Tore, Ø Tore 1. HZ, Ø Ecken und Ø Karten dieses Spieltags.</span></p>
+<ul>
+<li>Darunter: Tabelle aller Spiele (Endstand, HZ, Ecken, Gelb, Rot, Schüsse, Quoten).</li>
+<li>Ganz unten: <strong>Wettmärkte für diesen Spieltag</strong> – jeder Markt zweimal: links nur dieser Spieltag, rechts die ganze Saison zum Vergleich.</li>
+</ul>
+<p class="tip">💡 Die Spieltage sind aus der Reihenfolge der Spiele berechnet. Bei Nachholspielen kann ein Spiel deshalb einem anderen Spieltag zugeordnet sein als offiziell.</p><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-maerkte" class="ch"><h2>8. Wettmärkte verstehen</h2><p>Der Abschnitt „5. Wettmärkte“ zeigt für viele Wettarten, <strong>wie oft</strong> sie in der Vergangenheit eingetroffen sind. Jede Gruppe kann man mit einem Klick auf- und zuklappen.</p>
+<figure><a href="anleitung-bilder/de_10_maerkte.jpg" target="_blank"><img src="anleitung-bilder/de_10_maerkte.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Sichtweise</strong> – alles aus Sicht des jeweiligen Vereins: „Sieg“ heißt Sieg dieses Vereins, „Gegner“ ist sein Gegner. Der Heim/Auswärts-Umschalter aus 6.3 gilt auch hier.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Gruppe</strong> – Klick auf den Titel klappt die Gruppe auf oder zu.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>So liest du einen Wert</strong> – „53 % 9/17“ heißt: in 9 von 17 Spielen eingetroffen, das sind 53 %. Der Balken zeigt dasselbe als Bild. Spalten: Direkte Duelle, Verein A alle Spiele, Verein A letzte 10, Verein B alle, Verein B letzte 10.</span></p>
+<p><strong>Die Gruppen im Einzelnen:</strong></p>
+<ul>
+<li><strong>Ergebnis: 1X2, Doppelte Chance, Draw no Bet</strong> – 1 = Heimsieg, X = Remis, 2 = Auswärtssieg. Doppelte Chance deckt zwei von drei Ausgängen ab (1X = Heim gewinnt oder Remis; X2 = Remis oder Gast gewinnt; 12 = kein Remis). Draw no Bet: Bei Remis wird der Einsatz zurückgezahlt; deshalb zählen hier nur Spiele ohne Remis.</li>
+<li><strong>Tore gesamt</strong> – Über/Unter 0,5 bis 4,5 Tore (z. B. „Über 2,5“ = mindestens 3 Tore), Torbereiche (0–1, 2–3, 4–6, 7+) und gerade/ungerade Toranzahl.</li>
+<li><strong>Team-Tore</strong> – nur die Tore eines Vereins bzw. seines Gegners, z. B. „Tore Team über 1,5“ = der Verein schießt mindestens 2 Tore.</li>
+<li><strong>Beide treffen, Zu Null</strong> – „Beide treffen“ = beide Mannschaften schießen mindestens ein Tor. „Zu Null“ = der Verein bekommt kein Gegentor. „Sieg zu Null“ = gewinnt ohne Gegentor.</li>
+<li><strong>1. Halbzeit</strong> – Sieg, Remis oder Niederlage zur Halbzeit und Tore über/unter nur in der ersten Halbzeit.</li>
+<li><strong>2. Halbzeit</strong> – berechnet als Endstand minus Halbzeitstand.</li>
+<li><strong>Halbzeit / Endstand</strong> – Kombination aus Ergebnis zur Pause und am Ende, z. B. „X/2“ = zur Halbzeit unentschieden, am Ende gewinnt das Gastteam.</li>
+<li><strong>Halbzeit-Ergebnisse</strong> und <strong>Exakte Endergebnisse</strong> – wie oft genau 1:0, 1:1, 2:1 usw. vorkam.</li>
+<li><strong>Ecken</strong> – Ecken im Spiel über/unter 7,5 bis 12,5, Ecken des Vereins (Team) und des Gegners über/unter 3,5 bis 6,5 und „Mehr Ecken“ (wer hatte mehr).</li>
+<li><strong>Karten (Gelb + Rot)</strong> – Karten im ganzen Spiel und pro Verein über/unter. Gelb und Rot werden zusammengezählt.</li>
+<li><strong>Quoten (vor dem Spiel)</strong> – Durchschnittsquoten (Ø Quote) der Buchmacher vor dem Spiel, wie oft der Favorit (niedrigste Quote) oder der Außenseiter gewann und wie oft der Verein selbst Favorit war.</li>
+</ul>
+<p class="tip">💡 Fehlt für ein Land eine Datenart (z. B. Ecken in Österreich), steht in der Gruppe „keine Daten“. Prozentwerte zählen immer nur Spiele, für die der Wert vorhanden ist.</p><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-trend" class="ch"><h2>9. Wettmärkte-Trend</h2><p>Hier siehst du, wie sich die Häufigkeiten in einer ganzen Liga über die Zeit verändern – nicht für einzelne Vereine, sondern für alle Spiele im Filter.</p>
+<figure><a href="anleitung-bilder/de_12_trend.jpg" target="_blank"><img src="anleitung-bilder/de_12_trend.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Markt</strong> – welche Gruppe gezeigt wird (dieselben Gruppen wie in Kapitel 8).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Zeile =</strong> – wie die Zeilen gebildet werden: pro Spieltag, Monat, Saison oder Jahr.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Tabelle</strong> – jede Zahl ist ein Prozentwert der Spiele in dieser Zeile. Je dunkler das Feld, desto häufiger. Fährst du mit der Maus auf eine Zahl, siehst du „Treffer/Spiele“. Die letzte Zeile „Gesamt“ fasst alles zusammen.</span></p>
+<p class="tip">💡 Beispiel: Markt „Ergebnis“, Zeile „Saison“ zeigt dir, ob in Belgien die Heimsiege von Saison zu Saison mehr oder weniger werden.</p><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-suche" class="ch"><h2>10. Suche</h2><p>Mit der Suche beantwortest du Fragen wie „Wie oft gab es …?“. Du wählst Länder und Zeitraum, legst Bedingungen fest, und die Seite zählt, in wie vielen Spielen <strong>alle</strong> Bedingungen gleichzeitig eingetreten sind.</p>
+<h3>Beispiel 1: Türkei 2024 – Halbzeit unentschieden, am Ende gewinnt das Gastteam</h3>
+<figure><a href="anleitung-bilder/de_13_suche1.jpg" target="_blank"><img src="anleitung-bilder/de_13_suche1.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Länder</strong> – „Türkei“ anklicken. Du kannst mehrere Länder wählen oder „Alle Länder“.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Zeitraum</strong> – „Kalenderjahr“ wählen, daneben <strong>2024</strong>.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Bedingungen</strong> – am schnellsten mit der Schnellvorlage <strong>„HZ X / Ende 2“</strong>. Sie setzt zwei Bedingungen: Halbzeit-Ergebnis = X und Endergebnis = 2. Mit „×“ löschst du eine Bedingung, mit „+ Bedingung“ fügst du eine hinzu.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Suchen</strong> – startet die Zählung.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Ergebnis</strong> – <strong>31 Treffer</strong> in <strong>363</strong> Spielen = <strong>8,5 %</strong>. „ohne Daten“ sind Spiele, bei denen ein nötiger Wert fehlt (z. B. keine Halbzeit); sie werden nicht mitgezählt.</span></p>
+<ul>
+<li>Darunter stehen die Tabellen „Nach Liga“ und „Nach Monat“ (bei mehreren Jahren „Nach Jahr“).</li>
+</ul>
+<h3>Beispiel 2: Über 2,5 Tore und Beide treffen – England, letzte 2 Jahre</h3>
+<figure><a href="anleitung-bilder/de_14_suche2.jpg" target="_blank"><img src="anleitung-bilder/de_14_suche2.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Länder</strong> – „England“.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Zeitraum</strong> – „letzte … Jahre ab heute“, daneben <strong>2</strong>.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Schnellvorlage</strong> – „Über 2,5 und Beide treffen“ setzt „Tore gesamt von 3“ und „Beide treffen = ja“.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Ergebnis</strong> – Treffer, Anteil in Prozent und Anzahl der Spiele.</span></p>
+<h3>Beispiel 3: Ecken über 10,5 bei einem Verein – und CSV-Export</h3>
+<figure><a href="anleitung-bilder/de_15_suche3.jpg" target="_blank"><img src="anleitung-bilder/de_15_suche3.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Verein (optional)</strong> – z. B. <strong>Arsenal</strong> eintippen. Daneben wählst du „heim oder auswärts“, „nur heim“ oder „nur auswärts“.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Bedingung</strong> – mit „+ Bedingung“ <strong>„Ecken gesamt“</strong> wählen und bei „von“ <strong>11</strong> eintragen (= über 10,5). „bis“ leer lassen = keine Obergrenze.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Als CSV speichern</strong> – lädt alle passenden Spiele als Datei „Suche_Fussball.csv“ herunter. Sie lässt sich mit Excel öffnen.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Liste sortieren</strong> – ein Klick auf eine Spaltenüberschrift sortiert die Liste, ein zweiter Klick dreht die Reihenfolge um (▼ ▲).</span></p>
+<p><strong>Alle Bedingungen auf einen Blick:</strong></p>
+<ul>
+<li>Halbzeit-, End- und 2.-Halbzeit-Ergebnis (1 / X / 2)</li>
+<li>Halbzeitstand genau und Endstand genau (z. B. 1:1)</li>
+<li>Tore gesamt, Tore Heim, Tore Gast, Tore 1. und 2. Halbzeit (von – bis)</li>
+<li>Beide treffen und Beide treffen in der 1. HZ (ja/nein)</li>
+<li>Ecken gesamt, Heim, Gast; Karten gesamt, Heim, Gast (von – bis)</li>
+<li>Rote Karte im Spiel (ja/nein)</li>
+<li>Quote 1, Quote X, Quote 2 (von – bis) und „Favorit gewinnt“ (ja/nein)</li>
+</ul>
+<p class="tip">💡 Zusätzlich kannst du Liga, Spieltag von/bis und Phase einstellen. Die Suche hat eigene Filter und ist unabhängig vom Vereinsvergleich oben.</p><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-excel" class="ch"><h2>11. Excel-Datei und Obsidian-Notizen</h2><p><strong>STATİSTİKEN.csv</strong> – alle Spiele in einer Tabelle (eine Zeile pro Spiel). Öffnen: Doppelklick, sie öffnet sich in Excel. Die Spalten sind mit Semikolon getrennt; Umlaute bleiben erhalten. Mit „Daten → Filter“ kannst du in Excel nach Land, Saison, Verein usw. filtern.</p>
+<p><strong>Obsidian-Notizen</strong> im selben Ordner:</p>
+<ul>
+<li><strong>Fußball Belgien</strong> – Startnotiz mit Links zu allem.</li>
+<li><strong>Datenstand</strong> – dieselbe Tabelle wie auf der Webseite.</li>
+<li>Ordner <strong>Länder</strong> – eine Notiz pro Land mit Ligen, Quellen und Lücken.</li>
+<li>Ordner <strong>Saisons</strong> – Tabellen und Ergebnisse je Saison.</li>
+<li>Ordner <strong>Vereine</strong> – eine Notiz pro Verein mit Spielen und Werten.</li>
+<li><strong>Teamnamen</strong> – welche Schreibweisen der Quellen zu welchem Vereinsnamen gehören.</li>
+<li>Ordner <strong>Gemini-Import</strong> – zusätzlich gefundene Daten und der Prüfbericht.</li>
+</ul><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-aktualisieren" class="ch"><h2>12. Daten aktualisieren</h2><p>Die Daten aktualisieren sich nicht von selbst. So geht es:</p>
+<ul>
+<li>Bitte Claude einfach: <strong>„Aktualisiere die Fußball-Statistik“</strong>.</li>
+<li>Claude lädt dann die neuen Spiele aus den freien Quellen, prüft sie und erzeugt daten.js, STATİSTİKEN.csv, die Notizen und den Datenstand neu (Skript daten_aktualisieren.py).</li>
+<li>Danach die Seite im Browser neu laden (Taste F5). Im Datenstand siehst du das neue Datum.</li>
+</ul>
+<p class="tip">💡 Am besten einmal pro Woche, z. B. Montag oder Dienstag nach den Wochenend-Spieltagen.</p><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-faq" class="ch"><h2>13. Häufige Fragen und Grenzen</h2><ul>
+<li><strong>Warum steht „keine Daten“ oder „–“?</strong> Für diese Liga oder Saison gibt es den Wert nicht in den freien Quellen, z. B. Ecken und Karten in Tschechien, Slowakei, Ukraine, Österreich oder bei neuen 2.-Liga-Daten. Prozentwerte zählen dann nur Spiele mit Daten.</li>
+<li><strong>Warum fehlen ganze Saisons?</strong> Für einige Ligen gibt es keine freie Quelle (siehe Datenstand, Spalte „Fehlende Saisons“). Kostenpflichtige Quellen werden nicht verwendet.</li>
+<li><strong>Warum weicht ein Spieltag vom offiziellen ab?</strong> Spieltage werden aus der Reihenfolge der Spiele berechnet. Nachholspiele können deshalb verschoben sein.</li>
+<li><strong>Warum findet die Seite einen Verein nicht?</strong> Er spielt vielleicht in einem anderen Land oder nur in einer Liga, die fehlt. Tippe nur die ersten Buchstaben und wähle aus den Vorschlägen.</li>
+<li><strong>Was bedeutet „Play-off“/„PO“?</strong> Spiele nach der normalen Saison, z. B. Meisterrunde oder Abstiegsrunde.</li>
+<li><strong>Ändert sich etwas, wenn ich die Sprache wechsle?</strong> Nur die Texte, nicht die Zahlen.</li>
+<li><strong>Warum ist die Suche manchmal kurz langsam?</strong> Bei „Alle Länder“ werden über 37.000 Spiele durchsucht – das dauert ein paar Sekunden.</li>
+</ul><p class="up"><a href="#top">↑ nach oben</a></p></section><section id="de-hinweis" class="ch warn"><h2>Wichtiger Hinweis</h2><p>Alle Werte zeigen nur, wie oft etwas in der <strong>Vergangenheit</strong> passiert ist. Sie sind <strong>keine Vorhersage</strong> für kommende Spiele. Wenn du wettest, setze nur Geld ein, dessen Verlust du dir leisten kannst – verantwortungsvoll wetten.</p><p class="up"><a href="#top">↑ nach oben</a></p></section></article><article lang="en" data-lang="en" data-title="User guide – Football club comparison" hidden><h1>📖 User guide – Football club comparison</h1><p class="intro">This guide explains every function of the page "Football – club comparison" (file Vergleich.html) step by step. The red numbers in the pictures belong to the numbered explanations directly below them.</p><nav class="toc card"><h2>Contents</h2><ol><li><a href="#en-aufbau">1. Opening the page and layout</a></li><li><a href="#en-sprache">2. Choosing the language</a></li><li><a href="#en-land">3. Choosing the country</a></li><li><a href="#en-datenstand">4. Reading the data status</a></li><li><a href="#en-filter">5. Setting the filters</a></li><li><a href="#en-vergleich">6. Club comparison step by step</a></li><li><a href="#en-spieltag">7. Matchday overview and browsing</a></li><li><a href="#en-maerkte">8. Understanding the betting markets</a></li><li><a href="#en-trend">9. Betting markets – trend</a></li><li><a href="#en-suche">10. Search</a></li><li><a href="#en-excel">11. Excel file and Obsidian notes</a></li><li><a href="#en-aktualisieren">12. Updating the data</a></li><li><a href="#en-faq">13. Frequent questions and limits</a></li><li><a href="#en-hinweis">Important note</a></li></ol></nav><section id="en-aufbau" class="ch"><h2>1. Opening the page and layout</h2><p><strong>How to open the page:</strong> In the folder "02 Projeler/Fußball Belgien", double-click the file <strong>Vergleich.html</strong>. It opens in your browser (Edge, Chrome or Firefox). You do not need the internet – all data is stored in the files daten_….js in the same folder. In Obsidian you can also click the link in the start note "Fußball Belgien".</p>
+<p>The page is built from top to bottom: header → data status → selection (country, clubs, filters) → comparison results → matchday overview → betting markets trend → search.</p>
+<figure><a href="anleitung-bilder/en_01_aufbau.jpg" target="_blank"><img src="anleitung-bilder/en_01_aufbau.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Language buttons</strong> – DE, EN, FR, ES, TR, IT. One click switches the whole page (see chapter 2).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Guide</strong> – opens this user guide in the language currently selected.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Data status</strong> – shows up to which day the data of each country goes (chapter 4).</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Country buttons</strong> – choose the country here, e.g. Belgium (chapter 3).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Club A and Club B</strong> – the two clubs you want to compare. Club A is the home team, club B the away team.</span></p>
+<p class="mk"><span class="num">6</span><span><strong>Compare</strong> – starts the comparison. The results appear below in five sections.</span></p>
+<p class="tip">💡 Under the title there is a short line, e.g. "Belgium: 1754 matches … last match 06/12/26". It tells you at once how many matches are available for the selected country.</p><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-sprache" class="ch"><h2>2. Choosing the language</h2><figure><a href="anleitung-bilder/en_02_sprache.jpg" target="_blank"><img src="anleitung-bilder/en_02_sprache.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span>Click one of the six codes: <strong>DE</strong> German, <strong>EN</strong> English, <strong>FR</strong> French, <strong>ES</strong> Spanish, <strong>TR</strong> Turkish, <strong>IT</strong> Italian. The selected button has a white background.</span></p>
+<ul>
+<li>All texts, tables, betting terms, month names and country names are translated at once – including results that appear later.</li>
+<li>Numbers are written to match: in English with a point (2.5), otherwise with a comma (2,5).</li>
+<li>The page remembers your choice. The next time you open it, the same language is set.</li>
+<li>Club names are not translated (Club Brugge stays Club Brugge).</li>
+</ul><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-land" class="ch"><h2>3. Choosing the country</h2><figure><a href="anleitung-bilder/en_03_land.jpg" target="_blank"><img src="anleitung-bilder/en_03_land.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Country buttons</strong> – 16 countries: Azerbaijan, Belgium, Germany, England, France, Greece, Italy, Netherlands, Norway, Austria, Portugal, Slovakia, Spain, Czechia, Türkiye, Ukraine. The selected country is shown dark.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>"Country" list</strong> – does the same as the buttons, only as a drop-down list.</span></p>
+<ul>
+<li>After switching, the club lists, seasons, matchday overview and betting markets trend change to the new country.</li>
+<li>In the fields "Club A" and "Club B" you only need to type the first letters – the page suggests matching clubs from the selected country.</li>
+</ul><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-datenstand" class="ch"><h2>4. Reading the data status</h2><p>Click the line "Data status (how far does the data go?)". The table opens; a second click closes it again.</p>
+<figure><a href="anleitung-bilder/en_04_datenstand.jpg" target="_blank"><img src="anleitung-bilder/en_04_datenstand.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Header</strong> – "Updated …" is the day of the last update, "latest match …" the most recent match in all data.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Last match</strong> – the data of this league goes up to this date. Later matches are still missing.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Missing seasons</strong> – these seasons are not available for the league because no free source was found. "–" means nothing is missing.</span></p>
+<ul>
+<li>The column "Matches" shows how many matches are available in total.</li>
+<li>"all" in this column means: there is no free source for this league. The sources are listed in the start note "Fußball Belgien" and in the country notes.</li>
+</ul>
+<p class="tip">💡 Check the data status before you compare numbers: if a season is missing, its matches are missing in all statistics too.</p><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-filter" class="ch"><h2>5. Setting the filters</h2><p>The filters apply to the club comparison, the matchday overview and the betting markets trend. After every change, click <strong>Compare</strong> again.</p>
+<figure><a href="anleitung-bilder/en_05_filter.jpg" target="_blank"><img src="anleitung-bilder/en_05_filter.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>League</strong> – "All leagues", only the 1st league or only the 2nd league.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Seasons</strong> – tick or untick. Only matches from ticked seasons are counted. A season runs from summer to spring (e.g. 2024/25). In Norway a season is a calendar year (e.g. 2025).</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Form games</strong> – how many recent matches count for "Current form" and the column "last …": 5, 10 or 20.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Phase</strong> – "all", only "regular season" or only "Play-offs" (e.g. the championship round in Belgium).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Period</strong> – limits by date:</span></p>
+<ul>
+<li><strong>everything (selected seasons)</strong> – no extra limit.</li>
+<li><strong>last … years from today</strong> – choose 1 to 5 years next to it, e.g. "2" = the last two years up to today.</li>
+<li><strong>Calendar year</strong> – one year from January to December, e.g. 2024.</li>
+<li><strong>Month</strong> – a single month, e.g. March 2025.</li>
+<li><strong>Date from/to</strong> – enter two days of your own.</li>
+</ul>
+<p class="mk"><span class="num">6</span><span><strong>Matchday from … to</strong> – only matches of these matchdays, e.g. from 1 to 10 = the first ten matchdays. Leave empty = all.</span></p>
+<p class="tip">💡 All filters work together. Example: seasons 2023/24 + 2024/25, phase "regular season", matchday 20 to 30 = only matchdays 20–30 of the regular season in these two years.</p><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-vergleich" class="ch"><h2>6. Club comparison step by step</h2><p><strong>Example: Club Brugge against Anderlecht</strong></p>
+<ul>
+<li>Step 1: Click the country <strong>Belgium</strong>.</li>
+<li>Step 2: Type <strong>Club Brugge</strong> into "Club A (home team)" and pick the suggestion.</li>
+<li>Step 3: Type <strong>Anderlecht</strong> into "Club B (away team)".</li>
+<li>Step 4: Set the filters (chapter 5) or leave them as they are.</li>
+<li>Step 5: Click <strong>Compare</strong>. With "⇄ swap" you swap home and away team.</li>
+</ul>
+<h3>6.1 Head to head</h3>
+<figure><a href="anleitung-bilder/en_06_duelle.jpg" target="_blank"><img src="anleitung-bilder/en_06_duelle.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Tiles</strong> – wins of club A (blue), draws, wins of club B (orange), average goals per match, share of Over 2.5 goals, share of "Both teams score", average goals in the 1st half, average corners and average cards – only from the matches between the two clubs.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>All head-to-head matches (list)</strong> – every match on its own: date, season, league, matchday ("PO" = play-off), home, away, final score (bold), half time (HT), corners, yellow, red, shots and the pre-match odds 1 / X / 2.</span></p>
+<h3>6.2 Current form</h3>
+<figure><a href="anleitung-bilder/en_07_form.jpg" target="_blank"><img src="anleitung-bilder/en_07_form.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Form chain</strong> – the last matches as boxes, newest on the far left: <strong>W</strong> = win (green), <strong>D</strong> = draw (grey), <strong>L</strong> = loss (red). Above it are the points from these matches.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Form table</strong> – date, matchday, H/A (H = home match, A = away match), opponent, result, half time, corners and cards. All values from the club's view: "5:1" means the club scored 5 goals.</span></p>
+<h3>6.3 Averages</h3>
+<figure><a href="anleitung-bilder/en_08_durchschnitt.jpg" target="_blank"><img src="anleitung-bilder/en_08_durchschnitt.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Home/away switch</strong> – "All matches" counts every match. "Club Brugge home + Anderlecht away" counts only home matches of A and away matches of B – exactly the situation of the coming match. The third button shows the reverse situation. The switch also applies to the betting markets (6.5).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Table</strong> – two columns per club: "all" (all matches in the filter) and "last 10" (only the form games). Values with "%" are shares of matches, all others are averages per match.</span></p>
+<ul>
+<li>A yellow box above the table tells you when corners, cards etc. are missing for some matches. Those matches are then not counted for that value.</li>
+</ul>
+<h3>6.4 Trend per season (charts)</h3>
+<figure><a href="anleitung-bilder/en_09_verlauf.jpg" target="_blank"><img src="anleitung-bilder/en_09_verlauf.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Legend</strong> – blue = club A, orange = club B.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Chart</strong> – each bar is one season (21/22 to 26/27). The number above the bar is the value. So you see whether a club is getting better or worse. There are charts for average goals, goals conceded, goals per match, share of Over 2.5, goals in the 1st half, corners, own corners and own cards.</span></p>
+<ul>
+<li>No bar = no matches or no data in that season (e.g. the club played in another league).</li>
+</ul>
+<h3>6.5 Betting markets</h3>
+<p>See chapter 8 – every group is explained there in detail.</p><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-spieltag" class="ch"><h2>7. Matchday overview and browsing</h2><p>This area shows all matches of one matchday of a league – independent of the clubs above.</p>
+<figure><a href="anleitung-bilder/en_11_spieltag.jpg" target="_blank"><img src="anleitung-bilder/en_11_spieltag.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>League</strong> – 1st or 2nd league of the selected country.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Season</strong> – the season.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Matchday</strong> – the matchday from the list. "PO" are play-off matchdays.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Arrows ◀ ▶</strong> – go one matchday back or forward.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Tiles</strong> – number of matches, average goals, goals in the 1st half, corners and cards of this matchday.</span></p>
+<ul>
+<li>Below: table of all matches (final score, HT, corners, yellow, red, shots, odds).</li>
+<li>At the bottom: <strong>Betting markets for this matchday</strong> – every market twice: left only this matchday, right the whole season for comparison.</li>
+</ul>
+<p class="tip">💡 The matchdays are calculated from the order of the matches. With postponed matches, a match can therefore be in a different matchday than officially.</p><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-maerkte" class="ch"><h2>8. Understanding the betting markets</h2><p>The section "5. Betting markets" shows for many types of bet <strong>how often</strong> they came in in the past. Each group opens and closes with one click.</p>
+<figure><a href="anleitung-bilder/en_10_maerkte.jpg" target="_blank"><img src="anleitung-bilder/en_10_maerkte.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Point of view</strong> – everything from the view of the club concerned: "Win" means a win of this club, "opponent" is its opponent. The home/away switch from 6.3 applies here too.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Group</strong> – a click on the title opens or closes the group.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>How to read a value</strong> – "53 % 9/17" means: it came in in 9 of 17 matches, that is 53 %. The bar shows the same as a picture. Columns: head to head, club A all matches, club A last 10, club B all, club B last 10.</span></p>
+<p><strong>The groups in detail:</strong></p>
+<ul>
+<li><strong>Result: 1X2, double chance, draw no bet</strong> – 1 = home win, X = draw, 2 = away win. Double chance covers two of the three outcomes (1X = home wins or draw; X2 = draw or away wins; 12 = no draw). Draw no bet: the stake is returned if the match is drawn; that is why only matches without a draw count here.</li>
+<li><strong>Total goals</strong> – Over/Under 0.5 to 4.5 goals (e.g. "Over 2.5" = at least 3 goals), goal ranges (0–1, 2–3, 4–6, 7+) and an even/odd number of goals.</li>
+<li><strong>Team goals</strong> – only the goals of one club or of its opponent, e.g. "team goals over 1.5" = the club scores at least 2 goals.</li>
+<li><strong>Both teams to score, clean sheet</strong> – "Both teams score" = both teams score at least one goal. "Clean sheet" = the club concedes no goal. "Win to nil" = wins without conceding.</li>
+<li><strong>1st half</strong> – win, draw or loss at half time and goals over/under in the first half only.</li>
+<li><strong>2nd half</strong> – calculated as final score minus half-time score.</li>
+<li><strong>Half time / full time</strong> – combination of the result at the break and at the end, e.g. "X/2" = level at half time, the away team wins at the end.</li>
+<li><strong>Half-time scores</strong> and <strong>Correct scores</strong> – how often exactly 1:0, 1:1, 2:1 etc. happened.</li>
+<li><strong>Corners</strong> – corners in the match over/under 7.5 to 12.5, corners of the club (team) and of the opponent over/under 3.5 to 6.5, and "more corners" (who had more).</li>
+<li><strong>Cards (yellow + red)</strong> – cards in the whole match and per club over/under. Yellow and red are added together.</li>
+<li><strong>Odds (pre-match)</strong> – average bookmaker odds before the match, how often the favourite (lowest odds) or the underdog won, and how often the club itself was the favourite.</li>
+</ul>
+<p class="tip">💡 If a type of data is missing for a country (e.g. corners in Austria), the group shows "no data". Percentages only ever count matches for which the value exists.</p><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-trend" class="ch"><h2>9. Betting markets – trend</h2><p>Here you see how frequencies change over time in a whole league – not for single clubs, but for all matches in the filter.</p>
+<figure><a href="anleitung-bilder/en_12_trend.jpg" target="_blank"><img src="anleitung-bilder/en_12_trend.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Market</strong> – which group is shown (the same groups as in chapter 8).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Row =</strong> – how the rows are formed: per matchday, month, season or year.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Table</strong> – every number is a percentage of the matches in that row. The darker the cell, the more frequent. Move the mouse onto a number to see "hits/matches". The last row "Total" sums everything up.</span></p>
+<p class="tip">💡 Example: market "Result", row "Season" shows you whether home wins in Belgium become more or less frequent from season to season.</p><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-suche" class="ch"><h2>10. Search</h2><p>With the search you answer questions like "How often was there …?". You choose countries and a period, set conditions, and the page counts in how many matches <strong>all</strong> conditions came true at the same time.</p>
+<h3>Example 1: Türkiye 2024 – draw at half time, away team wins at the end</h3>
+<figure><a href="anleitung-bilder/en_13_suche1.jpg" target="_blank"><img src="anleitung-bilder/en_13_suche1.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Countries</strong> – click "Türkiye". You can choose several countries or "All countries".</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Period</strong> – choose "Calendar year" and <strong>2024</strong> next to it.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Conditions</strong> – fastest with the quick preset <strong>"HT X / FT 2"</strong>. It sets two conditions: half-time result = X and full-time result = 2. "×" deletes a condition, "+ condition" adds one.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Search</strong> – starts the count.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Result</strong> – <strong>31 hits</strong> in <strong>363</strong> matches = <strong>8.5 %</strong>. "without data" are matches where a needed value is missing (e.g. no half time); they are not counted.</span></p>
+<ul>
+<li>Below are the tables "By league" and "By month" ("By year" if several years are selected).</li>
+</ul>
+<h3>Example 2: Over 2.5 goals and both teams score – England, last 2 years</h3>
+<figure><a href="anleitung-bilder/en_14_suche2.jpg" target="_blank"><img src="anleitung-bilder/en_14_suche2.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Countries</strong> – "England".</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Period</strong> – "last … years from today", <strong>2</strong> next to it.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Quick preset</strong> – "Over 2.5 and both teams score" sets "total goals from 3" and "both teams score = yes".</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Result</strong> – hits, share in percent and number of matches.</span></p>
+<h3>Example 3: Corners over 10.5 for one club – and CSV export</h3>
+<figure><a href="anleitung-bilder/en_15_suche3.jpg" target="_blank"><img src="anleitung-bilder/en_15_suche3.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Club (optional)</strong> – type e.g. <strong>Arsenal</strong>. Next to it choose "home or away", "home only" or "away only".</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Condition</strong> – with "+ condition" choose <strong>"Total corners"</strong> and enter <strong>11</strong> in "from" (= over 10.5). Leave "to" empty = no upper limit.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Save as CSV</strong> – downloads all matching matches as the file "Suche_Fussball.csv". It opens in Excel.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Sort the list</strong> – a click on a column header sorts the list, a second click reverses the order (▼ ▲).</span></p>
+<p><strong>All conditions at a glance:</strong></p>
+<ul>
+<li>Half-time, full-time and 2nd-half result (1 / X / 2)</li>
+<li>Exact half-time score and exact final score (e.g. 1:1)</li>
+<li>Total goals, home goals, away goals, goals in the 1st and 2nd half (from – to)</li>
+<li>Both teams score and both teams score in the 1st half (yes/no)</li>
+<li>Total, home and away corners; total, home and away cards (from – to)</li>
+<li>Red card in match (yes/no)</li>
+<li>Odds 1, odds X, odds 2 (from – to) and "favourite wins" (yes/no)</li>
+</ul>
+<p class="tip">💡 You can also set league, matchday from/to and phase. The search has its own filters and is independent of the club comparison above.</p><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-excel" class="ch"><h2>11. Excel file and Obsidian notes</h2><p><strong>STATİSTİKEN.csv</strong> – all matches in one table (one row per match). To open: double-click, it opens in Excel. The columns are separated by semicolons; special characters are kept. With "Data → Filter" you can filter by country, season, club etc. in Excel.</p>
+<p><strong>Obsidian notes</strong> in the same folder:</p>
+<ul>
+<li><strong>Fußball Belgien</strong> – start note with links to everything.</li>
+<li><strong>Datenstand</strong> – the same table as on the web page.</li>
+<li>Folder <strong>Länder</strong> – one note per country with leagues, sources and gaps.</li>
+<li>Folder <strong>Saisons</strong> – tables and results per season.</li>
+<li>Folder <strong>Vereine</strong> – one note per club with matches and values.</li>
+<li><strong>Teamnamen</strong> – which spellings of the sources belong to which club name.</li>
+<li>Folder <strong>Gemini-Import</strong> – additional data found and the check report.</li>
+</ul><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-aktualisieren" class="ch"><h2>12. Updating the data</h2><p>The data does not update by itself. This is how it works:</p>
+<ul>
+<li>Simply ask Claude: <strong>"Update the football statistics"</strong> (in German: „Aktualisiere die Fußball-Statistik“).</li>
+<li>Claude then loads the new matches from the free sources, checks them and rebuilds daten.js, STATİSTİKEN.csv, the notes and the data status (script daten_aktualisieren.py).</li>
+<li>Then reload the page in the browser (key F5). The data status shows the new date.</li>
+</ul>
+<p class="tip">💡 Best once a week, e.g. Monday or Tuesday after the weekend matchdays.</p><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-faq" class="ch"><h2>13. Frequent questions and limits</h2><ul>
+<li><strong>Why does it say "no data" or "–"?</strong> The free sources do not have this value for this league or season, e.g. corners and cards in Czechia, Slovakia, Ukraine, Austria or in new 2nd-league data. Percentages then count only matches with data.</li>
+<li><strong>Why are whole seasons missing?</strong> For some leagues there is no free source (see data status, column "Missing seasons"). Paid sources are not used.</li>
+<li><strong>Why does a matchday differ from the official one?</strong> Matchdays are calculated from the order of the matches. Postponed matches can therefore be shifted.</li>
+<li><strong>Why can't the page find a club?</strong> It may play in another country or only in a league that is missing. Type only the first letters and pick from the suggestions.</li>
+<li><strong>What does "Play-off"/"PO" mean?</strong> Matches after the regular season, e.g. championship round or relegation round.</li>
+<li><strong>Does anything change when I switch the language?</strong> Only the texts, not the numbers.</li>
+<li><strong>Why is the search sometimes a little slow?</strong> With "All countries" more than 37,000 matches are searched – that takes a few seconds.</li>
+</ul><p class="up"><a href="#top">↑ back to top</a></p></section><section id="en-hinweis" class="ch warn"><h2>Important note</h2><p>All values only show how often something happened in the <strong>past</strong>. They are <strong>not a prediction</strong> for coming matches. If you bet, only stake money you can afford to lose – please gamble responsibly.</p><p class="up"><a href="#top">↑ back to top</a></p></section></article><article lang="fr" data-lang="fr" data-title="Mode d&#x27;emploi – Comparaison de clubs de football" hidden><h1>📖 Mode d&#x27;emploi – Comparaison de clubs de football</h1><p class="intro">Ce mode d'emploi explique pas à pas chaque fonction de la page « Football – comparaison de clubs » (fichier Vergleich.html). Les chiffres rouges dans les images correspondent aux explications numérotées juste en dessous.</p><nav class="toc card"><h2>Sommaire</h2><ol><li><a href="#fr-aufbau">1. Ouvrir la page et sa structure</a></li><li><a href="#fr-sprache">2. Choisir la langue</a></li><li><a href="#fr-land">3. Choisir le pays</a></li><li><a href="#fr-datenstand">4. Lire l&#x27;état des données</a></li><li><a href="#fr-filter">5. Régler les filtres</a></li><li><a href="#fr-vergleich">6. Comparaison de clubs pas à pas</a></li><li><a href="#fr-spieltag">7. Aperçu de la journée et navigation</a></li><li><a href="#fr-maerkte">8. Comprendre les marchés de paris</a></li><li><a href="#fr-trend">9. Marchés de paris – tendance</a></li><li><a href="#fr-suche">10. Recherche</a></li><li><a href="#fr-excel">11. Fichier Excel et notes Obsidian</a></li><li><a href="#fr-aktualisieren">12. Mettre à jour les données</a></li><li><a href="#fr-faq">13. Questions fréquentes et limites</a></li><li><a href="#fr-hinweis">Remarque importante</a></li></ol></nav><section id="fr-aufbau" class="ch"><h2>1. Ouvrir la page et sa structure</h2><p><strong>Pour ouvrir la page :</strong> dans le dossier « 02 Projeler/Fußball Belgien », double-cliquez sur le fichier <strong>Vergleich.html</strong>. Il s'ouvre dans le navigateur (Edge, Chrome ou Firefox). Internet n'est pas nécessaire : toutes les données se trouvent dans les fichiers daten_….js du même dossier. Dans Obsidian, vous pouvez aussi cliquer sur le lien de la note d'accueil « Fußball Belgien ».</p>
+<p>La page se lit de haut en bas : en-tête → état des données → sélection (pays, clubs, filtres) → résultats de la comparaison → aperçu de la journée → marchés de paris – tendance → recherche.</p>
+<figure><a href="anleitung-bilder/fr_01_aufbau.jpg" target="_blank"><img src="anleitung-bilder/fr_01_aufbau.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Boutons de langue</strong> – DE, EN, FR, ES, TR, IT. Un clic change toute la page (voir chapitre 2).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Aide</strong> – ouvre ce mode d'emploi dans la langue choisie.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>État des données</strong> – indique jusqu'à quel jour vont les données de chaque pays (chapitre 4).</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Boutons des pays</strong> – choisissez ici le pays, par ex. la Belgique (chapitre 3).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Club A et club B</strong> – les deux clubs à comparer. Le club A joue à domicile, le club B à l'extérieur.</span></p>
+<p class="mk"><span class="num">6</span><span><strong>Comparer</strong> – lance la comparaison. Les résultats apparaissent en dessous, en cinq parties.</span></p>
+<p class="tip">💡 Sous le titre, une courte ligne indique par ex. « Belgique : 1754 matchs … dernier match 06/12/26 ». Vous voyez tout de suite combien de matchs sont disponibles pour le pays choisi.</p><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-sprache" class="ch"><h2>2. Choisir la langue</h2><figure><a href="anleitung-bilder/fr_02_sprache.jpg" target="_blank"><img src="anleitung-bilder/fr_02_sprache.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span>Cliquez sur l'un des six codes : <strong>DE</strong> allemand, <strong>EN</strong> anglais, <strong>FR</strong> français, <strong>ES</strong> espagnol, <strong>TR</strong> turc, <strong>IT</strong> italien. Le bouton choisi a un fond blanc.</span></p>
+<ul>
+<li>Tous les textes, tableaux, termes de paris, noms de mois et de pays sont traduits aussitôt – y compris les résultats qui apparaissent plus tard.</li>
+<li>Les nombres s'écrivent selon la langue : avec une virgule en français (2,5), avec un point en anglais (2.5).</li>
+<li>La page retient votre choix. À la prochaine ouverture, la même langue est réglée.</li>
+<li>Les noms de clubs ne sont pas traduits (Club Brugge reste Club Brugge).</li>
+</ul><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-land" class="ch"><h2>3. Choisir le pays</h2><figure><a href="anleitung-bilder/fr_03_land.jpg" target="_blank"><img src="anleitung-bilder/fr_03_land.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Boutons des pays</strong> – 16 pays : Azerbaïdjan, Belgique, Allemagne, Angleterre, France, Grèce, Italie, Pays-Bas, Norvège, Autriche, Portugal, Slovaquie, Espagne, Tchéquie, Turquie, Ukraine. Le pays choisi apparaît en foncé.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Liste « Pays »</strong> – fait la même chose que les boutons, sous forme de liste.</span></p>
+<ul>
+<li>Après le changement, les listes de clubs, les saisons, l'aperçu de la journée et la tendance des marchés passent au nouveau pays.</li>
+<li>Dans les champs « Club A » et « Club B », tapez seulement les premières lettres : la page propose les clubs correspondants du pays choisi.</li>
+</ul><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-datenstand" class="ch"><h2>4. Lire l&#x27;état des données</h2><p>Cliquez sur la ligne « État des données (jusqu'à quand ?) ». Le tableau s'ouvre ; un second clic le referme.</p>
+<figure><a href="anleitung-bilder/fr_04_datenstand.jpg" target="_blank"><img src="anleitung-bilder/fr_04_datenstand.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>En-tête</strong> – « Mis à jour le … » est le jour de la dernière mise à jour, « dernier match … » le match le plus récent de toutes les données.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Dernier match</strong> – les données de ce championnat vont jusqu'à cette date. Les matchs suivants manquent encore.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Saisons manquantes</strong> – ces saisons ne sont pas disponibles, faute de source gratuite. « – » signifie : rien ne manque.</span></p>
+<ul>
+<li>La colonne « Matchs » indique le nombre total de matchs disponibles.</li>
+<li>« toutes » dans cette colonne signifie : il n'existe pas de source gratuite pour ce championnat. Les sources sont indiquées dans la note d'accueil « Fußball Belgien » et dans les notes par pays.</li>
+</ul>
+<p class="tip">💡 Vérifiez l'état des données avant de comparer des chiffres : si une saison manque, ses matchs manquent aussi dans toutes les statistiques.</p><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-filter" class="ch"><h2>5. Régler les filtres</h2><p>Les filtres s'appliquent à la comparaison de clubs, à l'aperçu de la journée et à la tendance des marchés. Après chaque changement, cliquez de nouveau sur <strong>Comparer</strong>.</p>
+<figure><a href="anleitung-bilder/fr_05_filter.jpg" target="_blank"><img src="anleitung-bilder/fr_05_filter.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Championnat</strong> – « Tous les championnats », seulement la 1re ou seulement la 2e division.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Saisons</strong> – cochez ou décochez. Seuls les matchs des saisons cochées sont comptés. Une saison va de l'été au printemps (par ex. 2024/25). En Norvège, une saison est une année civile (par ex. 2025).</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Matchs de forme</strong> – combien de derniers matchs comptent pour la « Forme actuelle » et la colonne « derniers … » : 5, 10 ou 20.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Phase</strong> – « toutes », seulement la « saison régulière » ou seulement les « Play-offs » (par ex. les play-offs pour le titre en Belgique).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Période</strong> – limite par date :</span></p>
+<ul>
+<li><strong>tout (saisons choisies)</strong> – aucune limite supplémentaire.</li>
+<li><strong>dernières … années</strong> – choisir à côté 1 à 5 ans, par ex. « 2 » = les deux dernières années jusqu'à aujourd'hui.</li>
+<li><strong>Année civile</strong> – une année de janvier à décembre, par ex. 2024.</li>
+<li><strong>Mois</strong> – un seul mois, par ex. mars 2025.</li>
+<li><strong>Date du/au</strong> – saisir deux dates.</li>
+</ul>
+<p class="mk"><span class="num">6</span><span><strong>Journée de … à</strong> – seulement les matchs de ces journées, par ex. de 1 à 10 = les dix premières journées. Vide = toutes.</span></p>
+<p class="tip">💡 Tous les filtres agissent ensemble. Exemple : saisons 2023/24 + 2024/25, phase « saison régulière », journées 20 à 30 = seulement les journées 20 à 30 de la saison régulière de ces deux années.</p><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-vergleich" class="ch"><h2>6. Comparaison de clubs pas à pas</h2><p><strong>Exemple : Club Brugge contre Anderlecht</strong></p>
+<ul>
+<li>Étape 1 : cliquez sur le pays <strong>Belgique</strong>.</li>
+<li>Étape 2 : tapez <strong>Club Brugge</strong> dans « Club A (domicile) » et choisissez la proposition.</li>
+<li>Étape 3 : tapez <strong>Anderlecht</strong> dans « Club B (extérieur) ».</li>
+<li>Étape 4 : réglez les filtres (chapitre 5) ou laissez-les tels quels.</li>
+<li>Étape 5 : cliquez sur <strong>Comparer</strong>. « ⇄ inverser » échange l'équipe à domicile et l'équipe à l'extérieur.</li>
+</ul>
+<h3>6.1 Confrontations directes</h3>
+<figure><a href="anleitung-bilder/fr_06_duelle.jpg" target="_blank"><img src="anleitung-bilder/fr_06_duelle.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Tuiles</strong> – victoires du club A (bleu), matchs nuls, victoires du club B (orange), moyenne de buts par match, part de plus de 2,5 buts, part de « les deux marquent », moyenne de buts en 1re mi-temps, moyenne de corners et de cartons – uniquement sur les matchs entre les deux clubs.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Liste de toutes les confrontations</strong> – chaque match : date, saison, championnat, journée (« PO » = play-off), domicile, extérieur, score final (en gras), mi-temps, corners, jaunes, rouges, tirs et les cotes 1 / X / 2 avant le match.</span></p>
+<h3>6.2 Forme actuelle</h3>
+<figure><a href="anleitung-bilder/fr_07_form.jpg" target="_blank"><img src="anleitung-bilder/fr_07_form.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Série de forme</strong> – les derniers matchs sous forme de cases, le plus récent tout à gauche : <strong>V</strong> = victoire (vert), <strong>N</strong> = nul (gris), <strong>D</strong> = défaite (rouge). Au-dessus figurent les points obtenus.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Tableau de forme</strong> – date, journée, H/A (H = à domicile, A = à l'extérieur), adversaire, score, mi-temps, corners et cartons. Toutes les valeurs du point de vue du club : « 5:1 » signifie que le club a marqué 5 buts.</span></p>
+<h3>6.3 Moyennes</h3>
+<figure><a href="anleitung-bilder/fr_08_durchschnitt.jpg" target="_blank"><img src="anleitung-bilder/fr_08_durchschnitt.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Sélecteur domicile/extérieur</strong> – « Tous les matchs » compte chaque match. « Club Brugge domicile + Anderlecht extérieur » ne compte que les matchs à domicile de A et à l'extérieur de B – exactement la situation du prochain match. Le troisième bouton montre la situation inverse. Le sélecteur s'applique aussi aux marchés de paris (6.5).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Tableau</strong> – deux colonnes par club : « tous » (tous les matchs du filtre) et « 10 derniers » (seulement les matchs de forme). Les valeurs en « % » sont des parts de matchs, les autres des moyennes par match.</span></p>
+<ul>
+<li>Un cadre jaune au-dessus du tableau signale quand des corners, cartons, etc. manquent pour certains matchs. Ces matchs ne sont alors pas comptés pour cette valeur.</li>
+</ul>
+<h3>6.4 Évolution par saison (graphiques)</h3>
+<figure><a href="anleitung-bilder/fr_09_verlauf.jpg" target="_blank"><img src="anleitung-bilder/fr_09_verlauf.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Légende</strong> – bleu = club A, orange = club B.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Graphique</strong> – chaque barre est une saison (21/22 à 26/27). Le nombre au-dessus est la valeur. Vous voyez ainsi si un club progresse ou recule. Il y a des graphiques pour la moyenne de buts, de buts encaissés, de buts par match, la part de plus de 2,5, les buts en 1re mi-temps, les corners, les corners propres et les cartons propres.</span></p>
+<ul>
+<li>Pas de barre = pas de match ou pas de données cette saison-là (par ex. le club jouait dans un autre championnat).</li>
+</ul>
+<h3>6.5 Marchés de paris</h3>
+<p>Voir chapitre 8 – chaque groupe y est expliqué en détail.</p><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-spieltag" class="ch"><h2>7. Aperçu de la journée et navigation</h2><p>Cette partie montre tous les matchs d'une journée d'un championnat – indépendamment des clubs choisis plus haut.</p>
+<figure><a href="anleitung-bilder/fr_11_spieltag.jpg" target="_blank"><img src="anleitung-bilder/fr_11_spieltag.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Championnat</strong> – 1re ou 2e division du pays choisi.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Saison</strong> – la saison.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Journée</strong> – la journée dans la liste. « PO » désigne les journées de play-offs.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Flèches ◀ ▶</strong> – reculer ou avancer d'une journée.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Tuiles</strong> – nombre de matchs, moyenne de buts, buts en 1re mi-temps, corners et cartons de cette journée.</span></p>
+<ul>
+<li>En dessous : tableau de tous les matchs (score final, mi-temps, corners, jaunes, rouges, tirs, cotes).</li>
+<li>Tout en bas : <strong>Marchés de paris pour cette journée</strong> – chaque marché deux fois : à gauche seulement cette journée, à droite toute la saison pour comparer.</li>
+</ul>
+<p class="tip">💡 Les journées sont calculées d'après l'ordre des matchs. En cas de match reporté, un match peut donc être classé dans une autre journée que la journée officielle.</p><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-maerkte" class="ch"><h2>8. Comprendre les marchés de paris</h2><p>La partie « 5. Marchés de paris » montre pour de nombreux types de paris <strong>combien de fois</strong> ils ont été gagnants dans le passé. Chaque groupe s'ouvre et se ferme d'un clic.</p>
+<figure><a href="anleitung-bilder/fr_10_maerkte.jpg" target="_blank"><img src="anleitung-bilder/fr_10_maerkte.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Point de vue</strong> – tout est vu depuis le club concerné : « Victoire » signifie victoire de ce club, « adversaire » est son adversaire. Le sélecteur domicile/extérieur du 6.3 s'applique aussi ici.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Groupe</strong> – un clic sur le titre ouvre ou ferme le groupe.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Lire une valeur</strong> – « 53 % 9/17 » signifie : réalisé dans 9 matchs sur 17, soit 53 %. La barre montre la même chose en image. Colonnes : confrontations directes, club A tous les matchs, club A 10 derniers, club B tous, club B 10 derniers.</span></p>
+<p><strong>Les groupes en détail :</strong></p>
+<ul>
+<li><strong>Résultat : 1X2, double chance, remboursé si nul</strong> – 1 = victoire à domicile, X = match nul, 2 = victoire à l'extérieur. La double chance couvre deux des trois issues (1X = victoire à domicile ou nul ; X2 = nul ou victoire à l'extérieur ; 12 = pas de nul). Remboursé si nul (draw no bet) : la mise est rendue en cas de nul ; seuls les matchs sans nul comptent donc ici.</li>
+<li><strong>Total de buts</strong> – plus/moins de 0,5 à 4,5 buts (par ex. « plus de 2,5 » = au moins 3 buts), tranches de buts (0–1, 2–3, 4–6, 7+) et nombre de buts pair/impair.</li>
+<li><strong>Buts par équipe</strong> – seulement les buts d'un club ou de son adversaire, par ex. « buts de l'équipe plus de 1,5 » = le club marque au moins 2 buts.</li>
+<li><strong>Les deux marquent, clean sheet</strong> – « Les deux marquent » = chaque équipe marque au moins un but. « Clean sheet » = le club n'encaisse aucun but. « Victoire sans encaisser » = gagne sans prendre de but.</li>
+<li><strong>1re mi-temps</strong> – victoire, nul ou défaite à la mi-temps et buts plus/moins en première mi-temps seulement.</li>
+<li><strong>2e mi-temps</strong> – calculée comme score final moins score à la mi-temps.</li>
+<li><strong>Mi-temps / fin de match</strong> – combinaison du résultat à la pause et à la fin, par ex. « X/2 » = nul à la mi-temps, l'équipe à l'extérieur gagne à la fin.</li>
+<li><strong>Scores à la mi-temps</strong> et <strong>Scores exacts</strong> – combien de fois exactement 1:0, 1:1, 2:1, etc.</li>
+<li><strong>Corners</strong> – corners du match plus/moins de 7,5 à 12,5, corners du club et de l'adversaire plus/moins de 3,5 à 6,5, et « plus de corners » (qui en a eu le plus).</li>
+<li><strong>Cartons (jaunes + rouges)</strong> – cartons sur tout le match et par club, plus/moins. Jaunes et rouges sont additionnés.</li>
+<li><strong>Cotes (avant-match)</strong> – cotes moyennes des bookmakers avant le match, combien de fois le favori (cote la plus basse) ou l'outsider a gagné, et combien de fois le club lui-même était favori.</li>
+</ul>
+<p class="tip">💡 S'il manque un type de données pour un pays (par ex. les corners en Autriche), le groupe affiche « pas de données ». Les pourcentages ne comptent que les matchs pour lesquels la valeur existe.</p><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-trend" class="ch"><h2>9. Marchés de paris – tendance</h2><p>Ici, vous voyez comment les fréquences évoluent dans le temps pour tout un championnat – pas pour un club, mais pour tous les matchs du filtre.</p>
+<figure><a href="anleitung-bilder/fr_12_trend.jpg" target="_blank"><img src="anleitung-bilder/fr_12_trend.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Marché</strong> – le groupe affiché (les mêmes groupes qu'au chapitre 8).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Ligne =</strong> – comment les lignes sont formées : par journée, mois, saison ou année.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Tableau</strong> – chaque nombre est un pourcentage des matchs de la ligne. Plus la case est foncée, plus c'est fréquent. En passant la souris sur un nombre, vous voyez « résultats/matchs ». La dernière ligne « Total » résume tout.</span></p>
+<p class="tip">💡 Exemple : marché « Résultat », ligne « Saison » montre si les victoires à domicile en Belgique augmentent ou diminuent d'une saison à l'autre.</p><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-suche" class="ch"><h2>10. Recherche</h2><p>La recherche répond à des questions comme « Combien de fois y a-t-il eu … ? ». Vous choisissez les pays et la période, définissez des conditions, et la page compte dans combien de matchs <strong>toutes</strong> les conditions se sont réalisées en même temps.</p>
+<h3>Exemple 1 : Turquie 2024 – nul à la mi-temps, victoire de l'équipe à l'extérieur à la fin</h3>
+<figure><a href="anleitung-bilder/fr_13_suche1.jpg" target="_blank"><img src="anleitung-bilder/fr_13_suche1.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Pays</strong> – cliquez sur « Turquie ». Vous pouvez choisir plusieurs pays ou « Tous les pays ».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Période</strong> – choisissez « Année civile » puis <strong>2024</strong> à côté.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Conditions</strong> – le plus rapide : le modèle rapide <strong>« MT X / Fin 2 »</strong>. Il crée deux conditions : résultat à la mi-temps = X et résultat final = 2. « × » supprime une condition, « + condition » en ajoute une.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Rechercher</strong> – lance le comptage.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Résultat</strong> – <strong>31 résultats</strong> sur <strong>363</strong> matchs = <strong>8,5 %</strong>. « sans données » sont les matchs où il manque une valeur nécessaire (par ex. pas de mi-temps) ; ils ne sont pas comptés.</span></p>
+<ul>
+<li>En dessous : les tableaux « Par championnat » et « Par mois » (« Par année » si plusieurs années).</li>
+</ul>
+<h3>Exemple 2 : plus de 2,5 buts et les deux marquent – Angleterre, 2 dernières années</h3>
+<figure><a href="anleitung-bilder/fr_14_suche2.jpg" target="_blank"><img src="anleitung-bilder/fr_14_suche2.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Pays</strong> – « Angleterre ».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Période</strong> – « dernières … années », <strong>2</strong> à côté.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Modèle rapide</strong> – « Plus de 2,5 et les deux marquent » crée « total de buts à partir de 3 » et « les deux marquent = oui ».</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Résultat</strong> – nombre de résultats, part en pourcentage et nombre de matchs.</span></p>
+<h3>Exemple 3 : plus de 10,5 corners pour un club – et export CSV</h3>
+<figure><a href="anleitung-bilder/fr_15_suche3.jpg" target="_blank"><img src="anleitung-bilder/fr_15_suche3.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Club (facultatif)</strong> – tapez par ex. <strong>Arsenal</strong>. À côté, choisissez « domicile ou extérieur », « domicile seulement » ou « extérieur seulement ».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Condition</strong> – avec « + condition », choisissez <strong>« Corners total »</strong> et saisissez <strong>11</strong> dans « de » (= plus de 10,5). Laisser « à » vide = pas de limite haute.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Enregistrer en CSV</strong> – télécharge tous les matchs trouvés dans le fichier « Suche_Fussball.csv », qui s'ouvre dans Excel.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Trier la liste</strong> – un clic sur un en-tête de colonne trie la liste, un second clic inverse l'ordre (▼ ▲).</span></p>
+<p><strong>Toutes les conditions en un coup d'œil :</strong></p>
+<ul>
+<li>Résultat à la mi-temps, final et de la 2e mi-temps (1 / X / 2)</li>
+<li>Score exact à la mi-temps et score final exact (par ex. 1:1)</li>
+<li>Total de buts, buts à domicile, buts à l'extérieur, buts en 1re et 2e mi-temps (de – à)</li>
+<li>Les deux marquent et les deux marquent en 1re mi-temps (oui/non)</li>
+<li>Corners total, domicile, extérieur ; cartons total, domicile, extérieur (de – à)</li>
+<li>Carton rouge dans le match (oui/non)</li>
+<li>Cote 1, cote X, cote 2 (de – à) et « le favori gagne » (oui/non)</li>
+</ul>
+<p class="tip">💡 Vous pouvez aussi régler le championnat, la journée de/à et la phase. La recherche a ses propres filtres, indépendants de la comparaison de clubs.</p><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-excel" class="ch"><h2>11. Fichier Excel et notes Obsidian</h2><p><strong>STATİSTİKEN.csv</strong> – tous les matchs dans un tableau (une ligne par match). Pour l'ouvrir : double-clic, il s'ouvre dans Excel. Les colonnes sont séparées par des points-virgules ; les accents sont conservés. Avec « Données → Filtrer », vous pouvez filtrer par pays, saison, club, etc.</p>
+<p><strong>Notes Obsidian</strong> dans le même dossier :</p>
+<ul>
+<li><strong>Fußball Belgien</strong> – note d'accueil avec des liens vers tout.</li>
+<li><strong>Datenstand</strong> – le même tableau que sur la page web.</li>
+<li>Dossier <strong>Länder</strong> – une note par pays avec championnats, sources et lacunes.</li>
+<li>Dossier <strong>Saisons</strong> – tableaux et résultats par saison.</li>
+<li>Dossier <strong>Vereine</strong> – une note par club avec matchs et valeurs.</li>
+<li><strong>Teamnamen</strong> – quelles orthographes des sources correspondent à quel nom de club.</li>
+<li>Dossier <strong>Gemini-Import</strong> – données trouvées en plus et rapport de contrôle.</li>
+</ul><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-aktualisieren" class="ch"><h2>12. Mettre à jour les données</h2><p>Les données ne se mettent pas à jour toutes seules. Voici comment faire :</p>
+<ul>
+<li>Demandez simplement à Claude : <strong>« Mets à jour les statistiques de football »</strong> (en allemand : „Aktualisiere die Fußball-Statistik“).</li>
+<li>Claude charge alors les nouveaux matchs depuis les sources gratuites, les contrôle et recrée daten.js, STATİSTİKEN.csv, les notes et l'état des données (script daten_aktualisieren.py).</li>
+<li>Rechargez ensuite la page dans le navigateur (touche F5). L'état des données affiche la nouvelle date.</li>
+</ul>
+<p class="tip">💡 Idéalement une fois par semaine, par ex. lundi ou mardi après les journées du week-end.</p><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-faq" class="ch"><h2>13. Questions fréquentes et limites</h2><ul>
+<li><strong>Pourquoi « pas de données » ou « – » ?</strong> Les sources gratuites n'ont pas cette valeur pour ce championnat ou cette saison, par ex. corners et cartons en Tchéquie, Slovaquie, Ukraine, Autriche ou dans les nouvelles données de 2e division. Les pourcentages ne comptent alors que les matchs avec données.</li>
+<li><strong>Pourquoi des saisons entières manquent-elles ?</strong> Pour certains championnats, il n'existe pas de source gratuite (voir état des données, colonne « Saisons manquantes »). Les sources payantes ne sont pas utilisées.</li>
+<li><strong>Pourquoi une journée diffère-t-elle de la journée officielle ?</strong> Les journées sont calculées d'après l'ordre des matchs ; les matchs reportés peuvent donc être décalés.</li>
+<li><strong>Pourquoi la page ne trouve-t-elle pas un club ?</strong> Il joue peut-être dans un autre pays ou seulement dans un championnat qui manque. Tapez seulement les premières lettres et choisissez dans les propositions.</li>
+<li><strong>Que signifie « Play-off »/« PO » ?</strong> Les matchs après la saison régulière, par ex. play-offs pour le titre ou pour le maintien.</li>
+<li><strong>Quelque chose change-t-il si je change de langue ?</strong> Seulement les textes, pas les chiffres.</li>
+<li><strong>Pourquoi la recherche est-elle parfois un peu lente ?</strong> Avec « Tous les pays », plus de 37 000 matchs sont parcourus – cela prend quelques secondes.</li>
+</ul><p class="up"><a href="#top">↑ haut de page</a></p></section><section id="fr-hinweis" class="ch warn"><h2>Remarque importante</h2><p>Toutes les valeurs montrent seulement la fréquence d'un événement dans le <strong>passé</strong>. Elles ne sont <strong>pas une prédiction</strong> pour les matchs à venir. Si vous pariez, ne misez que l'argent que vous pouvez vous permettre de perdre – jouez de manière responsable.</p><p class="up"><a href="#top">↑ haut de page</a></p></section></article><article lang="es" data-lang="es" data-title="Manual de uso – Comparación de clubes de fútbol" hidden><h1>📖 Manual de uso – Comparación de clubes de fútbol</h1><p class="intro">Este manual explica paso a paso cada función de la página «Fútbol – comparación de clubes» (archivo Vergleich.html). Los números rojos de las imágenes corresponden a las explicaciones numeradas que hay justo debajo.</p><nav class="toc card"><h2>Índice</h2><ol><li><a href="#es-aufbau">1. Abrir la página y su estructura</a></li><li><a href="#es-sprache">2. Elegir el idioma</a></li><li><a href="#es-land">3. Elegir el país</a></li><li><a href="#es-datenstand">4. Leer el estado de los datos</a></li><li><a href="#es-filter">5. Ajustar los filtros</a></li><li><a href="#es-vergleich">6. Comparación de clubes paso a paso</a></li><li><a href="#es-spieltag">7. Resumen de la jornada y navegación</a></li><li><a href="#es-maerkte">8. Entender los mercados de apuestas</a></li><li><a href="#es-trend">9. Mercados de apuestas – tendencia</a></li><li><a href="#es-suche">10. Búsqueda</a></li><li><a href="#es-excel">11. Archivo de Excel y notas de Obsidian</a></li><li><a href="#es-aktualisieren">12. Actualizar los datos</a></li><li><a href="#es-faq">13. Preguntas frecuentes y límites</a></li><li><a href="#es-hinweis">Aviso importante</a></li></ol></nav><section id="es-aufbau" class="ch"><h2>1. Abrir la página y su estructura</h2><p><strong>Cómo abrir la página:</strong> en la carpeta «02 Projeler/Fußball Belgien», haz doble clic en el archivo <strong>Vergleich.html</strong>. Se abre en el navegador (Edge, Chrome o Firefox). No necesitas internet: todos los datos están en los archivos daten_….js de la misma carpeta. En Obsidian también puedes hacer clic en el enlace de la nota de inicio «Fußball Belgien».</p>
+<p>La página está ordenada de arriba abajo: cabecera → estado de los datos → selección (país, clubes, filtros) → resultados de la comparación → resumen de la jornada → mercados de apuestas – tendencia → búsqueda.</p>
+<figure><a href="anleitung-bilder/es_01_aufbau.jpg" target="_blank"><img src="anleitung-bilder/es_01_aufbau.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Botones de idioma</strong> – DE, EN, FR, ES, TR, IT. Un clic cambia toda la página (ver capítulo 2).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Ayuda</strong> – abre este manual en el idioma elegido.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Estado de los datos</strong> – muestra hasta qué día llegan los datos de cada país (capítulo 4).</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Botones de país</strong> – aquí eliges el país, p. ej. Bélgica (capítulo 3).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Club A y club B</strong> – los dos clubes que quieres comparar. El club A es el local, el club B el visitante.</span></p>
+<p class="mk"><span class="num">6</span><span><strong>Comparar</strong> – inicia la comparación. Debajo aparecen los resultados en cinco apartados.</span></p>
+<p class="tip">💡 Bajo el título hay una línea corta, p. ej. «Bélgica: 1754 partidos … último partido 06/12/26». Así ves enseguida cuántos partidos hay para el país elegido.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-sprache" class="ch"><h2>2. Elegir el idioma</h2><figure><a href="anleitung-bilder/es_02_sprache.jpg" target="_blank"><img src="anleitung-bilder/es_02_sprache.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span>Haz clic en uno de los seis códigos: <strong>DE</strong> alemán, <strong>EN</strong> inglés, <strong>FR</strong> francés, <strong>ES</strong> español, <strong>TR</strong> turco, <strong>IT</strong> italiano. El botón elegido tiene fondo blanco.</span></p>
+<ul>
+<li>Todos los textos, tablas, términos de apuestas, nombres de meses y de países se traducen al momento, también los resultados que aparecen después.</li>
+<li>Los números se escriben según el idioma: en español con coma (2,5), en inglés con punto (2.5).</li>
+<li>La página recuerda tu elección. La próxima vez se abre en el mismo idioma.</li>
+<li>Los nombres de los clubes no se traducen (Club Brugge sigue siendo Club Brugge).</li>
+</ul><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-land" class="ch"><h2>3. Elegir el país</h2><figure><a href="anleitung-bilder/es_03_land.jpg" target="_blank"><img src="anleitung-bilder/es_03_land.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Botones de país</strong> – 16 países: Azerbaiyán, Bélgica, Alemania, Inglaterra, Francia, Grecia, Italia, Países Bajos, Noruega, Austria, Portugal, Eslovaquia, España, Chequia, Turquía, Ucrania. El país elegido aparece en oscuro.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Lista «País»</strong> – hace lo mismo que los botones, pero como lista desplegable.</span></p>
+<ul>
+<li>Al cambiar, las listas de clubes, las temporadas, el resumen de la jornada y la tendencia de mercados pasan al nuevo país.</li>
+<li>En los campos «Club A» y «Club B» basta con escribir las primeras letras: la página propone clubes del país elegido.</li>
+</ul><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-datenstand" class="ch"><h2>4. Leer el estado de los datos</h2><p>Haz clic en la línea «Estado de los datos (¿hasta cuándo?)». La tabla se abre; un segundo clic la cierra.</p>
+<figure><a href="anleitung-bilder/es_04_datenstand.jpg" target="_blank"><img src="anleitung-bilder/es_04_datenstand.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Cabecera</strong> – «Actualizado el …» es el día de la última actualización, «último partido …» el partido más reciente de todos los datos.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Último partido</strong> – los datos de esta liga llegan hasta esta fecha. Los partidos posteriores aún faltan.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Temporadas que faltan</strong> – estas temporadas no están porque no se encontró ninguna fuente gratuita. «–» significa que no falta nada.</span></p>
+<ul>
+<li>La columna «Partidos» indica cuántos partidos hay en total.</li>
+<li>«todas» en esta columna significa: no existe fuente gratuita para esta liga. Las fuentes figuran en la nota de inicio «Fußball Belgien» y en las notas de cada país.</li>
+</ul>
+<p class="tip">💡 Revisa el estado de los datos antes de comparar cifras: si falta una temporada, sus partidos faltan también en todas las estadísticas.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-filter" class="ch"><h2>5. Ajustar los filtros</h2><p>Los filtros valen para la comparación de clubes, el resumen de la jornada y la tendencia de mercados. Tras cada cambio, vuelve a pulsar <strong>Comparar</strong>.</p>
+<figure><a href="anleitung-bilder/es_05_filter.jpg" target="_blank"><img src="anleitung-bilder/es_05_filter.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Liga</strong> – «Todas las ligas», solo la 1.ª o solo la 2.ª división.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Temporadas</strong> – marca o desmarca. Solo cuentan los partidos de las temporadas marcadas. Una temporada va del verano a la primavera (p. ej. 2024/25). En Noruega, una temporada es un año natural (p. ej. 2025).</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Partidos de forma</strong> – cuántos partidos recientes cuentan para la «Forma actual» y la columna «últimos …»: 5, 10 o 20.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Fase</strong> – «todas», solo «temporada regular» o solo «Play-offs» (p. ej. la fase por el título en Bélgica).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Periodo</strong> – limita por fecha:</span></p>
+<ul>
+<li><strong>todo (temporadas elegidas)</strong> – sin límite adicional.</li>
+<li><strong>últimos … años desde hoy</strong> – elige al lado de 1 a 5 años, p. ej. «2» = los dos últimos años hasta hoy.</li>
+<li><strong>Año natural</strong> – un año de enero a diciembre, p. ej. 2024.</li>
+<li><strong>Mes</strong> – un solo mes, p. ej. marzo de 2025.</li>
+<li><strong>Fecha desde/hasta</strong> – introduce dos fechas.</li>
+</ul>
+<p class="mk"><span class="num">6</span><span><strong>Jornada desde … hasta</strong> – solo partidos de esas jornadas, p. ej. de 1 a 10 = las diez primeras jornadas. Vacío = todas.</span></p>
+<p class="tip">💡 Todos los filtros actúan juntos. Ejemplo: temporadas 2023/24 + 2024/25, fase «temporada regular», jornadas 20 a 30 = solo las jornadas 20–30 de la temporada regular de esos dos años.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-vergleich" class="ch"><h2>6. Comparación de clubes paso a paso</h2><p><strong>Ejemplo: Club Brugge contra Anderlecht</strong></p>
+<ul>
+<li>Paso 1: haz clic en el país <strong>Bélgica</strong>.</li>
+<li>Paso 2: escribe <strong>Club Brugge</strong> en «Club A (local)» y elige la propuesta.</li>
+<li>Paso 3: escribe <strong>Anderlecht</strong> en «Club B (visitante)».</li>
+<li>Paso 4: ajusta los filtros (capítulo 5) o déjalos como están.</li>
+<li>Paso 5: pulsa <strong>Comparar</strong>. Con «⇄ intercambiar» cambias local y visitante.</li>
+</ul>
+<h3>6.1 Enfrentamientos directos</h3>
+<figure><a href="anleitung-bilder/es_06_duelle.jpg" target="_blank"><img src="anleitung-bilder/es_06_duelle.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Fichas</strong> – victorias del club A (azul), empates, victorias del club B (naranja), promedio de goles por partido, porcentaje de más de 2,5 goles, porcentaje de «ambos marcan», promedio de goles en la 1.ª parte, de córners y de tarjetas – solo de los partidos entre los dos clubes.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Lista de todos los enfrentamientos</strong> – cada partido: fecha, temporada, liga, jornada («PO» = play-off), local, visitante, resultado final (en negrita), descanso, córners, amarillas, rojas, tiros y las cuotas 1 / X / 2 antes del partido.</span></p>
+<h3>6.2 Forma actual</h3>
+<figure><a href="anleitung-bilder/es_07_form.jpg" target="_blank"><img src="anleitung-bilder/es_07_form.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Racha</strong> – los últimos partidos como casillas, el más reciente a la izquierda: <strong>G</strong> = victoria (verde), <strong>E</strong> = empate (gris), <strong>P</strong> = derrota (rojo). Encima aparecen los puntos de esos partidos.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Tabla de forma</strong> – fecha, jornada, H/A (H = en casa, A = fuera), rival, resultado, descanso, córners y tarjetas. Todo desde el punto de vista del club: «5:1» significa que el club marcó 5 goles.</span></p>
+<h3>6.3 Promedios</h3>
+<figure><a href="anleitung-bilder/es_08_durchschnitt.jpg" target="_blank"><img src="anleitung-bilder/es_08_durchschnitt.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Selector local/visitante</strong> – «Todos los partidos» cuenta cada partido. «Club Brugge local + Anderlecht visitante» cuenta solo los partidos en casa de A y fuera de B: justo la situación del próximo partido. El tercer botón muestra la situación contraria. El selector vale también para los mercados de apuestas (6.5).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Tabla</strong> – dos columnas por club: «todas» (todos los partidos del filtro) y «últimos 10» (solo los partidos de forma). Los valores con «%» son porcentajes de partidos; los demás, promedios por partido.</span></p>
+<ul>
+<li>Un recuadro amarillo encima de la tabla avisa si faltan córners, tarjetas, etc. en algunos partidos. Esos partidos no cuentan para ese valor.</li>
+</ul>
+<h3>6.4 Evolución por temporada (gráficos)</h3>
+<figure><a href="anleitung-bilder/es_09_verlauf.jpg" target="_blank"><img src="anleitung-bilder/es_09_verlauf.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Leyenda</strong> – azul = club A, naranja = club B.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Gráfico</strong> – cada barra es una temporada (21/22 a 26/27). El número encima es el valor. Así ves si un club mejora o empeora. Hay gráficos de goles, goles en contra, goles por partido, porcentaje de más de 2,5, goles en la 1.ª parte, córners, córners propios y tarjetas propias.</span></p>
+<ul>
+<li>Sin barra = ningún partido o sin datos esa temporada (p. ej. el club jugaba en otra liga).</li>
+</ul>
+<h3>6.5 Mercados de apuestas</h3>
+<p>Ver capítulo 8: allí se explica cada grupo en detalle.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-spieltag" class="ch"><h2>7. Resumen de la jornada y navegación</h2><p>Esta parte muestra todos los partidos de una jornada de una liga, sin depender de los clubes de arriba.</p>
+<figure><a href="anleitung-bilder/es_11_spieltag.jpg" target="_blank"><img src="anleitung-bilder/es_11_spieltag.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Liga</strong> – 1.ª o 2.ª división del país elegido.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Temporada</strong> – la temporada.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Jornada</strong> – la jornada de la lista. «PO» son jornadas de play-off.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Flechas ◀ ▶</strong> – retroceden o avanzan una jornada.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Fichas</strong> – número de partidos, promedio de goles, goles en la 1.ª parte, córners y tarjetas de esa jornada.</span></p>
+<ul>
+<li>Debajo: tabla de todos los partidos (resultado final, descanso, córners, amarillas, rojas, tiros, cuotas).</li>
+<li>Al final: <strong>Mercados para esta jornada</strong> – cada mercado dos veces: a la izquierda solo esta jornada, a la derecha toda la temporada para comparar.</li>
+</ul>
+<p class="tip">💡 Las jornadas se calculan según el orden de los partidos. Con partidos aplazados, un partido puede quedar en otra jornada distinta de la oficial.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-maerkte" class="ch"><h2>8. Entender los mercados de apuestas</h2><p>El apartado «5. Mercados de apuestas» muestra para muchos tipos de apuesta <strong>con qué frecuencia</strong> se cumplieron en el pasado. Cada grupo se abre y se cierra con un clic.</p>
+<figure><a href="anleitung-bilder/es_10_maerkte.jpg" target="_blank"><img src="anleitung-bilder/es_10_maerkte.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Punto de vista</strong> – todo desde el club correspondiente: «Victoria» es victoria de ese club, «rival» es su rival. El selector local/visitante del 6.3 también vale aquí.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Grupo</strong> – un clic en el título abre o cierra el grupo.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Cómo leer un valor</strong> – «53 % 9/17» significa: se cumplió en 9 de 17 partidos, es decir, el 53 %. La barra muestra lo mismo en imagen. Columnas: enfrentamientos, club A todos los partidos, club A últimos 10, club B todos, club B últimos 10.</span></p>
+<p><strong>Los grupos en detalle:</strong></p>
+<ul>
+<li><strong>Resultado: 1X2, doble oportunidad, empate no válido</strong> – 1 = gana local, X = empate, 2 = gana visitante. La doble oportunidad cubre dos de los tres resultados (1X = gana local o empate; X2 = empate o gana visitante; 12 = sin empate). Empate no válido (draw no bet): si hay empate se devuelve la apuesta; por eso aquí solo cuentan los partidos sin empate.</li>
+<li><strong>Goles totales</strong> – más/menos de 0,5 a 4,5 goles (p. ej. «más de 2,5» = al menos 3 goles), rangos de goles (0–1, 2–3, 4–6, 7+) y número de goles par/impar.</li>
+<li><strong>Goles por equipo</strong> – solo los goles de un club o de su rival, p. ej. «goles del equipo más de 1,5» = el club marca al menos 2 goles.</li>
+<li><strong>Ambos marcan, portería a cero</strong> – «Ambos marcan» = cada equipo marca al menos un gol. «Portería a cero» = el club no recibe goles. «Victoria a cero» = gana sin recibir goles.</li>
+<li><strong>1.ª parte</strong> – victoria, empate o derrota al descanso y goles más/menos solo en la primera parte.</li>
+<li><strong>2.ª parte</strong> – calculada como resultado final menos resultado al descanso.</li>
+<li><strong>Descanso / final</strong> – combinación del resultado al descanso y al final, p. ej. «X/2» = empate al descanso, al final gana el visitante.</li>
+<li><strong>Resultados al descanso</strong> y <strong>Resultados exactos</strong> – cuántas veces exactamente 1:0, 1:1, 2:1, etc.</li>
+<li><strong>Córners</strong> – córners del partido más/menos de 7,5 a 12,5, córners del club y del rival más/menos de 3,5 a 6,5, y «más córners» (quién tuvo más).</li>
+<li><strong>Tarjetas (amarillas + rojas)</strong> – tarjetas en todo el partido y por club, más/menos. Se suman amarillas y rojas.</li>
+<li><strong>Cuotas (antes del partido)</strong> – cuotas medias de las casas de apuestas antes del partido, cuántas veces ganó el favorito (cuota más baja) o el no favorito, y cuántas veces el propio club era favorito.</li>
+</ul>
+<p class="tip">💡 Si en un país falta un tipo de dato (p. ej. córners en Austria), el grupo indica «sin datos». Los porcentajes solo cuentan partidos en los que existe el valor.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-trend" class="ch"><h2>9. Mercados de apuestas – tendencia</h2><p>Aquí ves cómo cambian las frecuencias con el tiempo en toda una liga: no para un club, sino para todos los partidos del filtro.</p>
+<figure><a href="anleitung-bilder/es_12_trend.jpg" target="_blank"><img src="anleitung-bilder/es_12_trend.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Mercado</strong> – qué grupo se muestra (los mismos grupos del capítulo 8).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Fila =</strong> – cómo se forman las filas: por jornada, mes, temporada o año.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Tabla</strong> – cada número es un porcentaje de los partidos de esa fila. Cuanto más oscura la casilla, más frecuente. Si pasas el ratón por un número, ves «aciertos/partidos». La última fila «Total» lo resume todo.</span></p>
+<p class="tip">💡 Ejemplo: mercado «Resultado», fila «Temporada» muestra si en Bélgica las victorias locales aumentan o disminuyen de una temporada a otra.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-suche" class="ch"><h2>10. Búsqueda</h2><p>Con la búsqueda respondes preguntas como «¿Cuántas veces hubo …?». Eliges países y periodo, defines condiciones y la página cuenta en cuántos partidos se cumplieron <strong>todas</strong> las condiciones a la vez.</p>
+<h3>Ejemplo 1: Turquía 2024 – empate al descanso, gana el visitante al final</h3>
+<figure><a href="anleitung-bilder/es_13_suche1.jpg" target="_blank"><img src="anleitung-bilder/es_13_suche1.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Países</strong> – haz clic en «Turquía». Puedes elegir varios países o «Todos los países».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Periodo</strong> – elige «Año natural» y al lado <strong>2024</strong>.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Condiciones</strong> – lo más rápido es la plantilla <strong>«Desc. X / Final 2»</strong>. Crea dos condiciones: resultado al descanso = X y resultado final = 2. «×» borra una condición, «+ condición» añade otra.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Buscar</strong> – inicia el recuento.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Resultado</strong> – <strong>31 aciertos</strong> en <strong>363</strong> partidos = <strong>8,5 %</strong>. «sin datos» son partidos a los que les falta un valor necesario (p. ej. sin descanso); no se cuentan.</span></p>
+<ul>
+<li>Debajo están las tablas «Por liga» y «Por mes» («Por año» si hay varios años).</li>
+</ul>
+<h3>Ejemplo 2: más de 2,5 goles y ambos marcan – Inglaterra, últimos 2 años</h3>
+<figure><a href="anleitung-bilder/es_14_suche2.jpg" target="_blank"><img src="anleitung-bilder/es_14_suche2.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Países</strong> – «Inglaterra».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Periodo</strong> – «últimos … años desde hoy», al lado <strong>2</strong>.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Plantilla rápida</strong> – «Más de 2,5 y ambos marcan» crea «goles totales desde 3» y «ambos marcan = sí».</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Resultado</strong> – aciertos, porcentaje y número de partidos.</span></p>
+<h3>Ejemplo 3: más de 10,5 córners en un club – y exportar CSV</h3>
+<figure><a href="anleitung-bilder/es_15_suche3.jpg" target="_blank"><img src="anleitung-bilder/es_15_suche3.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Club (opcional)</strong> – escribe p. ej. <strong>Arsenal</strong>. Al lado eliges «local o visitante», «solo local» o «solo visitante».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Condición</strong> – con «+ condición» elige <strong>«Córners totales»</strong> y escribe <strong>11</strong> en «desde» (= más de 10,5). «hasta» vacío = sin límite superior.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Guardar como CSV</strong> – descarga todos los partidos encontrados en el archivo «Suche_Fussball.csv», que se abre con Excel.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Ordenar la lista</strong> – un clic en el encabezado de una columna ordena la lista; un segundo clic invierte el orden (▼ ▲).</span></p>
+<p><strong>Todas las condiciones de un vistazo:</strong></p>
+<ul>
+<li>Resultado al descanso, final y de la 2.ª parte (1 / X / 2)</li>
+<li>Resultado exacto al descanso y resultado final exacto (p. ej. 1:1)</li>
+<li>Goles totales, goles del local, goles del visitante, goles en la 1.ª y 2.ª parte (desde – hasta)</li>
+<li>Ambos marcan y ambos marcan en la 1.ª parte (sí/no)</li>
+<li>Córners totales, del local y del visitante; tarjetas totales, del local y del visitante (desde – hasta)</li>
+<li>Tarjeta roja en el partido (sí/no)</li>
+<li>Cuota 1, cuota X, cuota 2 (desde – hasta) y «gana el favorito» (sí/no)</li>
+</ul>
+<p class="tip">💡 También puedes ajustar liga, jornada desde/hasta y fase. La búsqueda tiene sus propios filtros, independientes de la comparación de clubes.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-excel" class="ch"><h2>11. Archivo de Excel y notas de Obsidian</h2><p><strong>STATİSTİKEN.csv</strong> – todos los partidos en una tabla (una fila por partido). Para abrirlo: doble clic, se abre en Excel. Las columnas están separadas por punto y coma; los acentos se conservan. Con «Datos → Filtro» puedes filtrar en Excel por país, temporada, club, etc.</p>
+<p><strong>Notas de Obsidian</strong> en la misma carpeta:</p>
+<ul>
+<li><strong>Fußball Belgien</strong> – nota de inicio con enlaces a todo.</li>
+<li><strong>Datenstand</strong> – la misma tabla que en la página web.</li>
+<li>Carpeta <strong>Länder</strong> – una nota por país con ligas, fuentes y lagunas.</li>
+<li>Carpeta <strong>Saisons</strong> – tablas y resultados por temporada.</li>
+<li>Carpeta <strong>Vereine</strong> – una nota por club con partidos y valores.</li>
+<li><strong>Teamnamen</strong> – qué grafías de las fuentes corresponden a cada nombre de club.</li>
+<li>Carpeta <strong>Gemini-Import</strong> – datos encontrados adicionalmente y el informe de control.</li>
+</ul><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-aktualisieren" class="ch"><h2>12. Actualizar los datos</h2><p>Los datos no se actualizan solos. Se hace así:</p>
+<ul>
+<li>Pide simplemente a Claude: <strong>«Actualiza las estadísticas de fútbol»</strong> (en alemán: „Aktualisiere die Fußball-Statistik“).</li>
+<li>Claude carga los partidos nuevos de las fuentes gratuitas, los comprueba y vuelve a crear daten.js, STATİSTİKEN.csv, las notas y el estado de los datos (script daten_aktualisieren.py).</li>
+<li>Después recarga la página en el navegador (tecla F5). En el estado de los datos verás la nueva fecha.</li>
+</ul>
+<p class="tip">💡 Lo ideal es una vez por semana, p. ej. lunes o martes tras las jornadas del fin de semana.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-faq" class="ch"><h2>13. Preguntas frecuentes y límites</h2><ul>
+<li><strong>¿Por qué pone «sin datos» o «–»?</strong> Las fuentes gratuitas no tienen ese valor para esa liga o temporada, p. ej. córners y tarjetas en Chequia, Eslovaquia, Ucrania, Austria o en los datos nuevos de 2.ª división. Los porcentajes cuentan entonces solo partidos con datos.</li>
+<li><strong>¿Por qué faltan temporadas enteras?</strong> Para algunas ligas no hay fuente gratuita (ver estado de los datos, columna «Temporadas que faltan»). No se usan fuentes de pago.</li>
+<li><strong>¿Por qué una jornada no coincide con la oficial?</strong> Las jornadas se calculan por el orden de los partidos; los aplazados pueden quedar desplazados.</li>
+<li><strong>¿Por qué la página no encuentra un club?</strong> Quizá juega en otro país o solo en una liga que falta. Escribe solo las primeras letras y elige entre las propuestas.</li>
+<li><strong>¿Qué significa «Play-off»/«PO»?</strong> Partidos tras la temporada regular, p. ej. fase por el título o por la permanencia.</li>
+<li><strong>¿Cambia algo al cambiar de idioma?</strong> Solo los textos, no las cifras.</li>
+<li><strong>¿Por qué la búsqueda a veces tarda un poco?</strong> Con «Todos los países» se revisan más de 37.000 partidos; tarda unos segundos.</li>
+</ul><p class="up"><a href="#top">↑ volver arriba</a></p></section><section id="es-hinweis" class="ch warn"><h2>Aviso importante</h2><p>Todos los valores muestran solo con qué frecuencia ocurrió algo en el <strong>pasado</strong>. <strong>No son una predicción</strong> de los próximos partidos. Si apuestas, juega solo con dinero que puedas permitirte perder – juega con responsabilidad.</p><p class="up"><a href="#top">↑ volver arriba</a></p></section></article><article lang="tr" data-lang="tr" data-title="Kullanım kılavuzu – Futbol takım karşılaştırması" hidden><h1>📖 Kullanım kılavuzu – Futbol takım karşılaştırması</h1><p class="intro">Bu kılavuz, «Futbol – takım karşılaştırması» sayfasının (Vergleich.html dosyası) her işlevini adım adım anlatır. Resimlerdeki kırmızı numaralar, hemen altındaki numaralı açıklamalara aittir.</p><nav class="toc card"><h2>İçindekiler</h2><ol><li><a href="#tr-aufbau">1. Sayfayı açmak ve sayfanın yapısı</a></li><li><a href="#tr-sprache">2. Dil seçmek</a></li><li><a href="#tr-land">3. Ülke seçmek</a></li><li><a href="#tr-datenstand">4. Veri durumunu okumak</a></li><li><a href="#tr-filter">5. Filtreleri ayarlamak</a></li><li><a href="#tr-vergleich">6. Adım adım takım karşılaştırması</a></li><li><a href="#tr-spieltag">7. Hafta özeti ve sayfalama</a></li><li><a href="#tr-maerkte">8. Bahis marketlerini anlamak</a></li><li><a href="#tr-trend">9. Bahis marketleri – trend</a></li><li><a href="#tr-suche">10. Arama</a></li><li><a href="#tr-excel">11. Excel dosyası ve Obsidian notları</a></li><li><a href="#tr-aktualisieren">12. Verileri güncellemek</a></li><li><a href="#tr-faq">13. Sık sorulan sorular ve sınırlar</a></li><li><a href="#tr-hinweis">Önemli not</a></li></ol></nav><section id="tr-aufbau" class="ch"><h2>1. Sayfayı açmak ve sayfanın yapısı</h2><p><strong>Sayfayı açmak için:</strong> «02 Projeler/Fußball Belgien» klasöründe <strong>Vergleich.html</strong> dosyasına çift tıklayın. Sayfa tarayıcıda (Edge, Chrome veya Firefox) açılır. İnternet gerekmez; bütün veriler aynı klasördeki daten_….js dosyalarındadır. Obsidian'da «Fußball Belgien» başlangıç notundaki bağlantıya da tıklayabilirsiniz.</p>
+<p>Sayfa yukarıdan aşağıya şöyle sıralanır: başlık → veri durumu → seçim (ülke, takımlar, filtreler) → karşılaştırma sonuçları → hafta özeti → bahis marketleri – trend → arama.</p>
+<figure><a href="anleitung-bilder/tr_01_aufbau.jpg" target="_blank"><img src="anleitung-bilder/tr_01_aufbau.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Dil düğmeleri</strong> – DE, EN, FR, ES, TR, IT. Tek tıklama bütün sayfayı değiştirir (bkz. bölüm 2).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Kılavuz</strong> – bu kullanım kılavuzunu seçili dilde açar.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Veri durumu</strong> – her ülkenin verilerinin hangi güne kadar gittiğini gösterir (bölüm 4).</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Ülke düğmeleri</strong> – ülkeyi buradan seçersiniz, örn. Belçika (bölüm 3).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Takım A ve Takım B</strong> – karşılaştırmak istediğiniz iki takım. Takım A ev sahibi, Takım B deplasman takımıdır.</span></p>
+<p class="mk"><span class="num">6</span><span><strong>Karşılaştır</strong> – karşılaştırmayı başlatır. Sonuçlar aşağıda beş bölüm hâlinde çıkar.</span></p>
+<p class="tip">💡 Başlığın altında kısa bir satır vardır, örn. «Belçika: 1754 maç … son maç 06.12.26». Seçili ülke için kaç maç olduğunu hemen görürsünüz.</p><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-sprache" class="ch"><h2>2. Dil seçmek</h2><figure><a href="anleitung-bilder/tr_02_sprache.jpg" target="_blank"><img src="anleitung-bilder/tr_02_sprache.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span>Altı kısaltmadan birine tıklayın: <strong>DE</strong> Almanca, <strong>EN</strong> İngilizce, <strong>FR</strong> Fransızca, <strong>ES</strong> İspanyolca, <strong>TR</strong> Türkçe, <strong>IT</strong> İtalyanca. Seçili düğmenin arka planı beyazdır.</span></p>
+<ul>
+<li>Bütün yazılar, tablolar, bahis terimleri, ay ve ülke adları hemen çevrilir; sonradan çıkan sonuçlar da.</li>
+<li>Sayılar dile göre yazılır: Türkçede virgülle (2,5), İngilizcede noktayla (2.5).</li>
+<li>Sayfa seçiminizi hatırlar. Bir dahaki açılışta aynı dil seçili olur.</li>
+<li>Takım adları çevrilmez (Club Brugge, Club Brugge olarak kalır).</li>
+</ul><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-land" class="ch"><h2>3. Ülke seçmek</h2><figure><a href="anleitung-bilder/tr_03_land.jpg" target="_blank"><img src="anleitung-bilder/tr_03_land.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Ülke düğmeleri</strong> – 16 ülke: Azerbaycan, Belçika, Almanya, İngiltere, Fransa, Yunanistan, İtalya, Hollanda, Norveç, Avusturya, Portekiz, Slovakya, İspanya, Çekya, Türkiye, Ukrayna. Seçili ülke koyu renkte görünür.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>«Ülke» listesi</strong> – düğmelerle aynı işi yapar, yalnızca açılır liste olarak.</span></p>
+<ul>
+<li>Ülke değişince takım listeleri, sezonlar, hafta özeti ve bahis marketleri trendi yeni ülkeye geçer.</li>
+<li>«Takım A» ve «Takım B» alanlarına ilk harfleri yazmanız yeterli; sayfa seçili ülkeden uygun takımları önerir.</li>
+</ul><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-datenstand" class="ch"><h2>4. Veri durumunu okumak</h2><p>«Veri durumu (veriler ne zamana kadar?)» satırına tıklayın. Tablo açılır; ikinci tıklama tabloyu kapatır.</p>
+<figure><a href="anleitung-bilder/tr_04_datenstand.jpg" target="_blank"><img src="anleitung-bilder/tr_04_datenstand.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Başlık satırı</strong> – «Güncelleme: …» son güncellemenin tarihi, «en yeni maç …» bütün verilerdeki en son maçtır.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Son maç</strong> – bu ligin verileri bu tarihe kadar gider. Sonraki maçlar henüz yoktur.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Eksik sezonlar</strong> – ücretsiz kaynak bulunamadığı için bu sezonlar yoktur. «–» hiçbir şey eksik değil demektir.</span></p>
+<ul>
+<li>«Maç» sütunu toplam kaç maç olduğunu gösterir.</li>
+<li>Bu sütunda «hepsi» yazıyorsa bu lig için ücretsiz kaynak yok demektir. Kaynaklar «Fußball Belgien» başlangıç notunda ve ülke notlarında yazılıdır.</li>
+</ul>
+<p class="tip">💡 Sayıları karşılaştırmadan önce veri durumuna bakın: bir sezon eksikse o sezonun maçları bütün istatistiklerde de eksiktir.</p><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-filter" class="ch"><h2>5. Filtreleri ayarlamak</h2><p>Filtreler takım karşılaştırması, hafta özeti ve bahis marketleri trendi için geçerlidir. Her değişiklikten sonra yeniden <strong>Karşılaştır</strong>'a tıklayın.</p>
+<figure><a href="anleitung-bilder/tr_05_filter.jpg" target="_blank"><img src="anleitung-bilder/tr_05_filter.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Lig</strong> – «Tüm ligler», sadece 1. lig veya sadece 2. lig.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Sezonlar</strong> – işaretleyin veya işareti kaldırın. Yalnızca işaretli sezonların maçları sayılır. Bir sezon yazdan ilkbahara kadar sürer (örn. 2024/25). Norveç'te sezon bir takvim yılıdır (örn. 2025).</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Form maçları</strong> – «Güncel form» ve «son …» sütunu için kaç son maçın sayılacağı: 5, 10 veya 20.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Aşama</strong> – «hepsi», sadece «normal sezon» veya sadece «Play-off» (örn. Belçika'daki şampiyonluk grubu).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Zaman aralığı</strong> – tarihe göre sınırlar:</span></p>
+<ul>
+<li><strong>hepsi (seçili sezonlar)</strong> – ek bir sınır yok.</li>
+<li><strong>bugünden itibaren son … yıl</strong> – yanında 1 ile 5 yıl arası seçin, örn. «2» = bugüne kadarki son iki yıl.</li>
+<li><strong>Takvim yılı</strong> – ocaktan aralığa bir yıl, örn. 2024.</li>
+<li><strong>Ay</strong> – tek bir ay, örn. Mart 2025.</li>
+<li><strong>Tarih başlangıç/bitiş</strong> – iki tarih girin.</li>
+</ul>
+<p class="mk"><span class="num">6</span><span><strong>Hafta başlangıç … bitiş</strong> – sadece bu haftaların maçları, örn. 1'den 10'a = ilk on hafta. Boş bırakırsanız hepsi.</span></p>
+<p class="tip">💡 Bütün filtreler birlikte çalışır. Örnek: 2023/24 + 2024/25 sezonları, aşama «normal sezon», hafta 20–30 = bu iki yılda normal sezonun sadece 20–30. haftaları.</p><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-vergleich" class="ch"><h2>6. Adım adım takım karşılaştırması</h2><p><strong>Örnek: Club Brugge – Anderlecht</strong></p>
+<ul>
+<li>Adım 1: <strong>Belçika</strong> ülkesine tıklayın.</li>
+<li>Adım 2: «Takım A (ev sahibi)» alanına <strong>Club Brugge</strong> yazın ve öneriyi seçin.</li>
+<li>Adım 3: «Takım B (deplasman)» alanına <strong>Anderlecht</strong> yazın.</li>
+<li>Adım 4: Filtreleri ayarlayın (bölüm 5) ya da olduğu gibi bırakın.</li>
+<li>Adım 5: <strong>Karşılaştır</strong>'a tıklayın. «⇄ değiştir» ile ev sahibi ve deplasman takımlarının yerini değiştirirsiniz.</li>
+</ul>
+<h3>6.1 Aralarındaki maçlar</h3>
+<figure><a href="anleitung-bilder/tr_06_duelle.jpg" target="_blank"><img src="anleitung-bilder/tr_06_duelle.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Kutucuklar</strong> – Takım A'nın galibiyetleri (mavi), beraberlikler, Takım B'nin galibiyetleri (turuncu), maç başına ortalama gol, 2,5 Üst oranı, «Karşılıklı gol» oranı, ilk yarı ortalama gol, ortalama korner ve ortalama kart – sadece iki takımın birbiriyle oynadığı maçlardan.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Bütün maçların listesi</strong> – her maç tek tek: tarih, sezon, lig, hafta («PO» = play-off), ev sahibi, deplasman, maç sonucu (kalın), ilk yarı (İY), korner, sarı, kırmızı, şut ve maç öncesi 1 / X / 2 oranları.</span></p>
+<h3>6.2 Güncel form</h3>
+<figure><a href="anleitung-bilder/tr_07_form.jpg" target="_blank"><img src="anleitung-bilder/tr_07_form.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Form dizisi</strong> – son maçlar kutucuk olarak, en yenisi en solda: <strong>G</strong> = galibiyet (yeşil), <strong>B</strong> = beraberlik (gri), <strong>M</strong> = mağlubiyet (kırmızı). Üstünde bu maçlardan alınan puanlar yazar.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Form tablosu</strong> – tarih, hafta, H/A (H = iç saha, A = deplasman), rakip, sonuç, ilk yarı, korner ve kartlar. Bütün değerler takımın gözünden: «5:1» takımın 5 gol attığı anlamına gelir.</span></p>
+<h3>6.3 Ortalamalar</h3>
+<figure><a href="anleitung-bilder/tr_08_durchschnitt.jpg" target="_blank"><img src="anleitung-bilder/tr_08_durchschnitt.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>İç saha/deplasman düğmeleri</strong> – «Tüm maçlar» her maçı sayar. «Club Brugge ev + Anderlecht deplasman» sadece A'nın iç saha ve B'nin deplasman maçlarını sayar; yani tam olarak oynanacak maçın durumu. Üçüncü düğme ters durumu gösterir. Bu seçim bahis marketleri için de geçerlidir (6.5).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Tablo</strong> – her takım için iki sütun: «hepsi» (filtredeki bütün maçlar) ve «son 10» (sadece form maçları). «%» olan değerler maçların oranıdır, diğerleri maç başına ortalamadır.</span></p>
+<ul>
+<li>Tablonun üstündeki sarı kutu, bazı maçlarda korner, kart vb. eksikse bunu söyler. O maçlar bu değerde sayılmaz.</li>
+</ul>
+<h3>6.4 Sezon bazında gidişat (grafikler)</h3>
+<figure><a href="anleitung-bilder/tr_09_verlauf.jpg" target="_blank"><img src="anleitung-bilder/tr_09_verlauf.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Açıklama</strong> – mavi = Takım A, turuncu = Takım B.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Grafik</strong> – her çubuk bir sezondur (21/22 ile 26/27 arası). Çubuğun üstündeki sayı değerdir. Böylece bir takımın iyiye mi kötüye mi gittiğini görürsünüz. Ortalama gol, yenilen gol, maç başına gol, 2,5 Üst oranı, ilk yarı golleri, kornerler, kendi kornerleri ve kendi kartları için grafikler vardır.</span></p>
+<ul>
+<li>Çubuk yoksa = o sezonda maç veya veri yok (örn. takım başka ligde oynadı).</li>
+</ul>
+<h3>6.5 Bahis marketleri</h3>
+<p>Bkz. bölüm 8: her grup orada ayrıntılı anlatılır.</p><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-spieltag" class="ch"><h2>7. Hafta özeti ve sayfalama</h2><p>Bu bölüm bir ligin bir haftasındaki bütün maçları gösterir; yukarıdaki takımlardan bağımsızdır.</p>
+<figure><a href="anleitung-bilder/tr_11_spieltag.jpg" target="_blank"><img src="anleitung-bilder/tr_11_spieltag.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Lig</strong> – seçili ülkenin 1. veya 2. ligi.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Sezon</strong> – sezon.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Hafta</strong> – listeden hafta. «PO» play-off haftalarıdır.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Oklar ◀ ▶</strong> – bir hafta geri veya ileri gider.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Kutucuklar</strong> – bu haftanın maç sayısı, ortalama gol, ilk yarı golü, korner ve kart ortalaması.</span></p>
+<ul>
+<li>Altında: bütün maçların tablosu (maç sonucu, İY, korner, sarı, kırmızı, şut, oranlar).</li>
+<li>En altta: <strong>Bu haftanın bahis marketleri</strong> – her market iki kez: solda sadece bu hafta, sağda karşılaştırma için bütün sezon.</li>
+</ul>
+<p class="tip">💡 Haftalar maçların sırasına göre hesaplanır. Ertelenen maçlar bu yüzden resmî haftadan farklı bir haftada görünebilir.</p><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-maerkte" class="ch"><h2>8. Bahis marketlerini anlamak</h2><p>«5. Bahis marketleri» bölümü birçok bahis türü için geçmişte <strong>ne kadar sık</strong> tuttuğunu gösterir. Her grup bir tıklamayla açılıp kapanır.</p>
+<figure><a href="anleitung-bilder/tr_10_maerkte.jpg" target="_blank"><img src="anleitung-bilder/tr_10_maerkte.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Bakış açısı</strong> – her şey ilgili takımın gözünden: «Galibiyet» o takımın galibiyeti, «rakip» onun rakibidir. 6.3'teki iç saha/deplasman seçimi burada da geçerlidir.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Grup</strong> – başlığa tıklamak grubu açar veya kapatır.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Bir değer nasıl okunur</strong> – «53 % 9/17»: 17 maçın 9'unda tuttu, yani %53. Çubuk aynı şeyi resim olarak gösterir. Sütunlar: aralarındaki maçlar, Takım A tüm maçlar, Takım A son 10, Takım B tümü, Takım B son 10.</span></p>
+<p><strong>Gruplar tek tek:</strong></p>
+<ul>
+<li><strong>Maç sonucu: 1X2, çifte şans, beraberlikte iade</strong> – 1 = ev sahibi kazanır, X = beraberlik, 2 = deplasman kazanır. Çifte şans üç sonuçtan ikisini kapsar (1X = ev sahibi kazanır veya beraberlik; X2 = beraberlik veya deplasman kazanır; 12 = beraberlik yok). Beraberlikte iade (draw no bet): maç berabere biterse yatırılan para geri ödenir; bu yüzden burada sadece berabere bitmeyen maçlar sayılır.</li>
+<li><strong>Toplam gol</strong> – 0,5 ile 4,5 arası Alt/Üst (örn. «2,5 Üst» = en az 3 gol), gol aralıkları (0–1, 2–3, 4–6, 7+) ve tek/çift gol sayısı.</li>
+<li><strong>Takım golleri</strong> – sadece bir takımın veya rakibinin golleri, örn. «takım golü 1,5 üst» = takım en az 2 gol atar.</li>
+<li><strong>Karşılıklı gol, gol yemeden</strong> – «Karşılıklı gol» = iki takım da en az bir gol atar. «Gol yemeden» = takım hiç gol yemez. «Gol yemeden galibiyet» = gol yemeden kazanır.</li>
+<li><strong>İlk yarı (İY)</strong> – devrede galibiyet, beraberlik veya mağlubiyet ve sadece ilk yarıdaki gollerin Alt/Üst'ü.</li>
+<li><strong>İkinci yarı</strong> – maç sonucu eksi ilk yarı skoru olarak hesaplanır.</li>
+<li><strong>İY/MS</strong> – devre arası ve maç sonu sonucunun birleşimi, örn. «X/2» = ilk yarı berabere, maçı deplasman takımı kazanır.</li>
+<li><strong>İlk yarı skorları</strong> ve <strong>Kesin skor</strong> – tam olarak 1:0, 1:1, 2:1 vb. kaç kez olduğu.</li>
+<li><strong>Korner</strong> – maçtaki korner 7,5 ile 12,5 arası Alt/Üst, takımın ve rakibin kornerleri 3,5 ile 6,5 arası Alt/Üst ve «daha çok korner» (kim daha çok kullandı).</li>
+<li><strong>Kartlar (sarı + kırmızı)</strong> – bütün maçta ve takım başına kart Alt/Üst. Sarı ve kırmızı birlikte sayılır.</li>
+<li><strong>Oranlar (maç öncesi)</strong> – bahis şirketlerinin maç öncesi ortalama oranları, favorinin (en düşük oran) veya sürprizin ne sıklıkla kazandığı ve takımın kendisinin ne sıklıkla favori olduğu.</li>
+</ul>
+<p class="tip">💡 Bir ülkede bir veri türü yoksa (örn. Avusturya'da korner), grupta «veri yok» yazar. Yüzdeler her zaman sadece değeri olan maçları sayar.</p><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-trend" class="ch"><h2>9. Bahis marketleri – trend</h2><p>Burada bütün bir ligde oranların zamanla nasıl değiştiğini görürsünüz; tek bir takım için değil, filtredeki bütün maçlar için.</p>
+<figure><a href="anleitung-bilder/tr_12_trend.jpg" target="_blank"><img src="anleitung-bilder/tr_12_trend.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Market</strong> – hangi grubun gösterildiği (bölüm 8'deki gruplarla aynı).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Satır =</strong> – satırların nasıl oluşturulacağı: haftaya, aya, sezona veya yıla göre.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Tablo</strong> – her sayı o satırdaki maçların yüzdesidir. Kutu ne kadar koyuysa o kadar sık. Fareyi bir sayının üstüne getirince «tutan/maç» görünür. Son satır «Toplam» hepsini özetler.</span></p>
+<p class="tip">💡 Örnek: market «Maç sonucu», satır «Sezon» Belçika'da ev sahibi galibiyetlerinin sezondan sezona artıp azaldığını gösterir.</p><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-suche" class="ch"><h2>10. Arama</h2><p>Arama ile «… kaç kez oldu?» gibi sorulara cevap bulursunuz. Ülkeleri ve zaman aralığını seçer, koşulları belirlersiniz; sayfa <strong>bütün</strong> koşulların aynı anda gerçekleştiği maçları sayar.</p>
+<h3>Örnek 1: Türkiye 2024 – ilk yarı berabere, maç sonunda deplasman kazanır</h3>
+<figure><a href="anleitung-bilder/tr_13_suche1.jpg" target="_blank"><img src="anleitung-bilder/tr_13_suche1.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Ülkeler</strong> – «Türkiye»ye tıklayın. Birden çok ülke veya «Tüm ülkeler» seçebilirsiniz.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Zaman aralığı</strong> – «Takvim yılı» seçin, yanında <strong>2024</strong>.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Koşullar</strong> – en hızlısı <strong>«İY X / MS 2»</strong> hazır şablonu. İki koşul koyar: ilk yarı sonucu = X ve maç sonucu = 2. «×» bir koşulu siler, «+ koşul» yeni koşul ekler.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Ara</strong> – saymayı başlatır.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Sonuç</strong> – <strong>363</strong> maçta <strong>31 tutan</strong> = <strong>%8,5</strong>. «verisi yok» gereken bir değeri eksik olan maçlardır (örn. ilk yarı skoru yok); bunlar sayılmaz.</span></p>
+<ul>
+<li>Altında «Lige göre» ve «Aya göre» tabloları vardır (birden çok yıl seçilirse «Yıla göre»).</li>
+</ul>
+<h3>Örnek 2: 2,5 Üst ve karşılıklı gol – İngiltere, son 2 yıl</h3>
+<figure><a href="anleitung-bilder/tr_14_suche2.jpg" target="_blank"><img src="anleitung-bilder/tr_14_suche2.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Ülkeler</strong> – «İngiltere».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Zaman aralığı</strong> – «bugünden itibaren son … yıl», yanında <strong>2</strong>.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Hazır şablon</strong> – «2,5 Üst ve KG Var», «toplam gol en az 3» ve «karşılıklı gol = evet» koşullarını koyar.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Sonuç</strong> – tutan sayısı, yüzde oranı ve maç sayısı.</span></p>
+<h3>Örnek 3: Bir takımda 10,5 üst korner – ve CSV dışa aktarma</h3>
+<figure><a href="anleitung-bilder/tr_15_suche3.jpg" target="_blank"><img src="anleitung-bilder/tr_15_suche3.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Takım (isteğe bağlı)</strong> – örn. <strong>Arsenal</strong> yazın. Yanında «ev veya deplasman», «sadece ev» veya «sadece deplasman» seçin.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Koşul</strong> – «+ koşul» ile <strong>«Toplam korner»</strong> seçin ve «başlangıç» alanına <strong>11</strong> yazın (= 10,5 üst). «bitiş» boş = üst sınır yok.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>CSV olarak kaydet</strong> – bulunan bütün maçları «Suche_Fussball.csv» dosyası olarak indirir; Excel ile açılır.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Listeyi sıralamak</strong> – bir sütun başlığına tıklamak listeyi sıralar, ikinci tıklama sırayı ters çevirir (▼ ▲).</span></p>
+<p><strong>Bütün koşullar bir bakışta:</strong></p>
+<ul>
+<li>İlk yarı, maç sonu ve ikinci yarı sonucu (1 / X / 2)</li>
+<li>İlk yarı kesin skor ve maç sonu kesin skor (örn. 1:1)</li>
+<li>Toplam gol, ev sahibi golü, deplasman golü, ilk ve ikinci yarı golü (başlangıç – bitiş)</li>
+<li>Karşılıklı gol ve ilk yarıda karşılıklı gol (evet/hayır)</li>
+<li>Toplam, ev sahibi ve deplasman korneri; toplam, ev sahibi ve deplasman kartı (başlangıç – bitiş)</li>
+<li>Maçta kırmızı kart (evet/hayır)</li>
+<li>Oran 1, oran X, oran 2 (başlangıç – bitiş) ve «favori kazanır» (evet/hayır)</li>
+</ul>
+<p class="tip">💡 Ayrıca lig, hafta başlangıç/bitiş ve aşama da ayarlanabilir. Aramanın kendi filtreleri vardır, yukarıdaki takım karşılaştırmasından bağımsızdır.</p><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-excel" class="ch"><h2>11. Excel dosyası ve Obsidian notları</h2><p><strong>STATİSTİKEN.csv</strong> – bütün maçlar tek tabloda (her maç bir satır). Açmak için çift tıklayın, Excel'de açılır. Sütunlar noktalı virgülle ayrılmıştır; Türkçe harfler korunur. Excel'de «Veri → Filtre» ile ülkeye, sezona, takıma vb. göre süzebilirsiniz.</p>
+<p>Aynı klasördeki <strong>Obsidian notları</strong>:</p>
+<ul>
+<li><strong>Fußball Belgien</strong> – her şeye bağlantı veren başlangıç notu.</li>
+<li><strong>Datenstand</strong> – web sayfasındaki tablonun aynısı.</li>
+<li><strong>Länder</strong> klasörü – her ülke için lig, kaynak ve eksikleri gösteren bir not.</li>
+<li><strong>Saisons</strong> klasörü – sezon bazında tablolar ve sonuçlar.</li>
+<li><strong>Vereine</strong> klasörü – her takım için maçlar ve değerlerle bir not.</li>
+<li><strong>Teamnamen</strong> – kaynaklardaki hangi yazılışın hangi takım adına ait olduğu.</li>
+<li><strong>Gemini-Import</strong> klasörü – ek olarak bulunan veriler ve kontrol raporu.</li>
+</ul><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-aktualisieren" class="ch"><h2>12. Verileri güncellemek</h2><p>Veriler kendiliğinden güncellenmez. Şöyle yapılır:</p>
+<ul>
+<li>Claude'a sadece şunu yazın: <strong>«Futbol istatistiğini güncelle»</strong> (Almancası: „Aktualisiere die Fußball-Statistik“).</li>
+<li>Claude yeni maçları ücretsiz kaynaklardan indirir, kontrol eder ve daten.js, STATİSTİKEN.csv, notları ve veri durumunu yeniden oluşturur (daten_aktualisieren.py betiği).</li>
+<li>Sonra sayfayı tarayıcıda yenileyin (F5 tuşu). Veri durumunda yeni tarihi görürsünüz.</li>
+</ul>
+<p class="tip">💡 En iyisi haftada bir, örn. hafta sonu maçlarından sonra pazartesi veya salı.</p><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-faq" class="ch"><h2>13. Sık sorulan sorular ve sınırlar</h2><ul>
+<li><strong>Neden «veri yok» veya «–» yazıyor?</strong> Ücretsiz kaynaklarda bu lig veya sezon için o değer yok; örn. Çekya, Slovakya, Ukrayna, Avusturya'da veya yeni 2. lig verilerinde korner ve kart. Yüzdeler o zaman sadece verisi olan maçları sayar.</li>
+<li><strong>Neden bütün sezonlar eksik?</strong> Bazı ligler için ücretsiz kaynak yok (bkz. veri durumu, «Eksik sezonlar» sütunu). Ücretli kaynaklar kullanılmaz.</li>
+<li><strong>Bir hafta neden resmî haftadan farklı?</strong> Haftalar maçların sırasına göre hesaplanır; ertelenen maçlar bu yüzden kayabilir.</li>
+<li><strong>Sayfa bir takımı neden bulamıyor?</strong> Takım başka bir ülkede veya sadece eksik olan bir ligde oynuyor olabilir. Sadece ilk harfleri yazıp önerilerden seçin.</li>
+<li><strong>«Play-off»/«PO» ne demek?</strong> Normal sezondan sonraki maçlar, örn. şampiyonluk veya küme düşme grubu.</li>
+<li><strong>Dili değiştirince bir şey değişir mi?</strong> Sadece yazılar değişir, sayılar değişmez.</li>
+<li><strong>Arama neden bazen biraz yavaş?</strong> «Tüm ülkeler» seçilince 37.000'den fazla maç taranır; bu birkaç saniye sürer.</li>
+</ul><p class="up"><a href="#top">↑ yukarı</a></p></section><section id="tr-hinweis" class="ch warn"><h2>Önemli not</h2><p>Bütün değerler sadece bir şeyin <strong>geçmişte</strong> ne sıklıkla olduğunu gösterir. Gelecek maçlar için <strong>tahmin değildir</strong>. Bahis oynarsanız sadece kaybetmeyi göze alabileceğiniz parayla oynayın – sorumlu bahis oynayın.</p><p class="up"><a href="#top">↑ yukarı</a></p></section></article><article lang="it" data-lang="it" data-title="Guida all&#x27;uso – Confronto squadre di calcio" hidden><h1>📖 Guida all&#x27;uso – Confronto squadre di calcio</h1><p class="intro">Questa guida spiega passo per passo ogni funzione della pagina «Calcio – confronto squadre» (file Vergleich.html). I numeri rossi nelle immagini corrispondono alle spiegazioni numerate subito sotto.</p><nav class="toc card"><h2>Indice</h2><ol><li><a href="#it-aufbau">1. Aprire la pagina e struttura</a></li><li><a href="#it-sprache">2. Scegliere la lingua</a></li><li><a href="#it-land">3. Scegliere il paese</a></li><li><a href="#it-datenstand">4. Leggere lo stato dei dati</a></li><li><a href="#it-filter">5. Impostare i filtri</a></li><li><a href="#it-vergleich">6. Confronto squadre passo per passo</a></li><li><a href="#it-spieltag">7. Riepilogo giornata e scorrimento</a></li><li><a href="#it-maerkte">8. Capire i mercati scommesse</a></li><li><a href="#it-trend">9. Mercati scommesse – tendenza</a></li><li><a href="#it-suche">10. Ricerca</a></li><li><a href="#it-excel">11. File Excel e note di Obsidian</a></li><li><a href="#it-aktualisieren">12. Aggiornare i dati</a></li><li><a href="#it-faq">13. Domande frequenti e limiti</a></li><li><a href="#it-hinweis">Avvertenza importante</a></li></ol></nav><section id="it-aufbau" class="ch"><h2>1. Aprire la pagina e struttura</h2><p><strong>Come aprire la pagina:</strong> nella cartella «02 Projeler/Fußball Belgien» fai doppio clic sul file <strong>Vergleich.html</strong>. Si apre nel browser (Edge, Chrome o Firefox). Non serve internet: tutti i dati sono nei file daten_….js nella stessa cartella. In Obsidian puoi anche cliccare sul link nella nota iniziale «Fußball Belgien».</p>
+<p>La pagina è ordinata dall'alto in basso: intestazione → stato dei dati → selezione (paese, squadre, filtri) → risultati del confronto → riepilogo giornata → mercati scommesse – tendenza → ricerca.</p>
+<figure><a href="anleitung-bilder/it_01_aufbau.jpg" target="_blank"><img src="anleitung-bilder/it_01_aufbau.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Pulsanti lingua</strong> – DE, EN, FR, ES, TR, IT. Un clic cambia tutta la pagina (vedi capitolo 2).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Guida</strong> – apre questa guida nella lingua scelta.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Stato dei dati</strong> – mostra fino a quale giorno arrivano i dati di ogni paese (capitolo 4).</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Pulsanti paese</strong> – qui scegli il paese, ad es. Belgio (capitolo 3).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Squadra A e squadra B</strong> – le due squadre da confrontare. La squadra A gioca in casa, la squadra B in trasferta.</span></p>
+<p class="mk"><span class="num">6</span><span><strong>Confronta</strong> – avvia il confronto. Sotto compaiono i risultati in cinque sezioni.</span></p>
+<p class="tip">💡 Sotto il titolo c'è una riga breve, ad es. «Belgio: 1754 partite … ultima partita 06/12/26». Vedi subito quante partite ci sono per il paese scelto.</p><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-sprache" class="ch"><h2>2. Scegliere la lingua</h2><figure><a href="anleitung-bilder/it_02_sprache.jpg" target="_blank"><img src="anleitung-bilder/it_02_sprache.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span>Clicca su uno dei sei codici: <strong>DE</strong> tedesco, <strong>EN</strong> inglese, <strong>FR</strong> francese, <strong>ES</strong> spagnolo, <strong>TR</strong> turco, <strong>IT</strong> italiano. Il pulsante scelto ha lo sfondo bianco.</span></p>
+<ul>
+<li>Tutti i testi, le tabelle, i termini delle scommesse, i nomi dei mesi e dei paesi vengono tradotti subito, anche i risultati che compaiono dopo.</li>
+<li>I numeri sono scritti secondo la lingua: in italiano con la virgola (2,5), in inglese con il punto (2.5).</li>
+<li>La pagina ricorda la scelta. Alla prossima apertura è impostata la stessa lingua.</li>
+<li>I nomi delle squadre non vengono tradotti (Club Brugge resta Club Brugge).</li>
+</ul><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-land" class="ch"><h2>3. Scegliere il paese</h2><figure><a href="anleitung-bilder/it_03_land.jpg" target="_blank"><img src="anleitung-bilder/it_03_land.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Pulsanti paese</strong> – 16 paesi: Azerbaigian, Belgio, Germania, Inghilterra, Francia, Grecia, Italia, Paesi Bassi, Norvegia, Austria, Portogallo, Slovacchia, Spagna, Repubblica Ceca, Turchia, Ucraina. Il paese scelto appare scuro.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Elenco «Paese»</strong> – fa la stessa cosa dei pulsanti, come menu a tendina.</span></p>
+<ul>
+<li>Dopo il cambio, gli elenchi delle squadre, le stagioni, il riepilogo giornata e la tendenza dei mercati passano al nuovo paese.</li>
+<li>Nei campi «Squadra A» e «Squadra B» basta scrivere le prime lettere: la pagina propone le squadre del paese scelto.</li>
+</ul><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-datenstand" class="ch"><h2>4. Leggere lo stato dei dati</h2><p>Clicca sulla riga «Stato dei dati (fino a quando?)». La tabella si apre; un secondo clic la richiude.</p>
+<figure><a href="anleitung-bilder/it_04_datenstand.jpg" target="_blank"><img src="anleitung-bilder/it_04_datenstand.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Intestazione</strong> – «Aggiornato il …» è il giorno dell'ultimo aggiornamento, «ultima partita …» la partita più recente di tutti i dati.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Ultima partita</strong> – i dati di questo campionato arrivano fino a questa data. Le partite successive mancano ancora.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Stagioni mancanti</strong> – queste stagioni non ci sono perché non è stata trovata una fonte gratuita. «–» significa che non manca nulla.</span></p>
+<ul>
+<li>La colonna «Partite» indica quante partite ci sono in totale.</li>
+<li>«tutte» in questa colonna significa: per questo campionato non esiste una fonte gratuita. Le fonti sono elencate nella nota iniziale «Fußball Belgien» e nelle note dei paesi.</li>
+</ul>
+<p class="tip">💡 Controlla lo stato dei dati prima di confrontare i numeri: se manca una stagione, le sue partite mancano anche in tutte le statistiche.</p><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-filter" class="ch"><h2>5. Impostare i filtri</h2><p>I filtri valgono per il confronto squadre, il riepilogo giornata e la tendenza dei mercati. Dopo ogni modifica clicca di nuovo su <strong>Confronta</strong>.</p>
+<figure><a href="anleitung-bilder/it_05_filter.jpg" target="_blank"><img src="anleitung-bilder/it_05_filter.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Campionato</strong> – «Tutti i campionati», solo la 1ª o solo la 2ª divisione.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Stagioni</strong> – metti o togli la spunta. Contano solo le partite delle stagioni spuntate. Una stagione va dall'estate alla primavera (ad es. 2024/25). In Norvegia una stagione è un anno solare (ad es. 2025).</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Partite di forma</strong> – quante ultime partite contano per la «Forma attuale» e la colonna «ultime …»: 5, 10 o 20.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Fase</strong> – «tutte», solo «stagione regolare» o solo «Play-off» (ad es. il girone per il titolo in Belgio).</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Periodo</strong> – limita per data:</span></p>
+<ul>
+<li><strong>tutto (stagioni scelte)</strong> – nessun limite in più.</li>
+<li><strong>ultimi … anni da oggi</strong> – accanto scegli da 1 a 5 anni, ad es. «2» = gli ultimi due anni fino a oggi.</li>
+<li><strong>Anno solare</strong> – un anno da gennaio a dicembre, ad es. 2024.</li>
+<li><strong>Mese</strong> – un solo mese, ad es. marzo 2025.</li>
+<li><strong>Data da/a</strong> – inserisci due date.</li>
+</ul>
+<p class="mk"><span class="num">6</span><span><strong>Giornata da … a</strong> – solo le partite di queste giornate, ad es. da 1 a 10 = le prime dieci giornate. Vuoto = tutte.</span></p>
+<p class="tip">💡 Tutti i filtri agiscono insieme. Esempio: stagioni 2023/24 + 2024/25, fase «stagione regolare», giornate da 20 a 30 = solo le giornate 20–30 della stagione regolare di questi due anni.</p><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-vergleich" class="ch"><h2>6. Confronto squadre passo per passo</h2><p><strong>Esempio: Club Brugge contro Anderlecht</strong></p>
+<ul>
+<li>Passo 1: clicca sul paese <strong>Belgio</strong>.</li>
+<li>Passo 2: scrivi <strong>Club Brugge</strong> in «Squadra A (casa)» e scegli il suggerimento.</li>
+<li>Passo 3: scrivi <strong>Anderlecht</strong> in «Squadra B (trasferta)».</li>
+<li>Passo 4: imposta i filtri (capitolo 5) oppure lasciali come sono.</li>
+<li>Passo 5: clicca su <strong>Confronta</strong>. Con «⇄ scambia» inverti squadra di casa e di trasferta.</li>
+</ul>
+<h3>6.1 Scontri diretti</h3>
+<figure><a href="anleitung-bilder/it_06_duelle.jpg" target="_blank"><img src="anleitung-bilder/it_06_duelle.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Riquadri</strong> – vittorie della squadra A (blu), pareggi, vittorie della squadra B (arancione), media gol a partita, quota di Over 2,5, quota di «Goal (entrambe segnano)», media gol nel 1° tempo, media corner e media cartellini – solo dalle partite tra le due squadre.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Elenco di tutti gli scontri</strong> – ogni partita: data, stagione, campionato, giornata («PO» = play-off), casa, trasferta, risultato finale (in grassetto), parziale, corner, gialli, rossi, tiri e le quote 1 / X / 2 pre-partita.</span></p>
+<h3>6.2 Forma attuale</h3>
+<figure><a href="anleitung-bilder/it_07_form.jpg" target="_blank"><img src="anleitung-bilder/it_07_form.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Serie di forma</strong> – le ultime partite come caselle, la più recente a sinistra: <strong>V</strong> = vittoria (verde), <strong>N</strong> = pareggio (grigio), <strong>P</strong> = sconfitta (rosso). Sopra ci sono i punti ottenuti.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Tabella di forma</strong> – data, giornata, H/A (H = in casa, A = in trasferta), avversario, risultato, parziale, corner e cartellini. Tutti i valori dal punto di vista della squadra: «5:1» significa che la squadra ha segnato 5 gol.</span></p>
+<h3>6.3 Medie</h3>
+<figure><a href="anleitung-bilder/it_08_durchschnitt.jpg" target="_blank"><img src="anleitung-bilder/it_08_durchschnitt.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Selettore casa/trasferta</strong> – «Tutte le partite» conta ogni partita. «Club Brugge in casa + Anderlecht in trasferta» conta solo le partite in casa di A e in trasferta di B: proprio la situazione della prossima partita. Il terzo pulsante mostra la situazione opposta. Il selettore vale anche per i mercati scommesse (6.5).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Tabella</strong> – due colonne per squadra: «tutte» (tutte le partite del filtro) e «ultime 10» (solo le partite di forma). I valori con «%» sono quote di partite, gli altri sono medie a partita.</span></p>
+<ul>
+<li>Un riquadro giallo sopra la tabella avvisa se in alcune partite mancano corner, cartellini ecc. Quelle partite non contano per quel valore.</li>
+</ul>
+<h3>6.4 Andamento per stagione (grafici)</h3>
+<figure><a href="anleitung-bilder/it_09_verlauf.jpg" target="_blank"><img src="anleitung-bilder/it_09_verlauf.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Legenda</strong> – blu = squadra A, arancione = squadra B.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Grafico</strong> – ogni barra è una stagione (da 21/22 a 26/27). Il numero sopra la barra è il valore. Così vedi se una squadra migliora o peggiora. Ci sono grafici per media gol, gol subiti, gol a partita, quota Over 2,5, gol nel 1° tempo, corner, corner propri e cartellini propri.</span></p>
+<ul>
+<li>Nessuna barra = nessuna partita o nessun dato in quella stagione (ad es. la squadra giocava in un altro campionato).</li>
+</ul>
+<h3>6.5 Mercati scommesse</h3>
+<p>Vedi capitolo 8: ogni gruppo è spiegato lì nel dettaglio.</p><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-spieltag" class="ch"><h2>7. Riepilogo giornata e scorrimento</h2><p>Questa parte mostra tutte le partite di una giornata di un campionato, indipendentemente dalle squadre scelte sopra.</p>
+<figure><a href="anleitung-bilder/it_11_spieltag.jpg" target="_blank"><img src="anleitung-bilder/it_11_spieltag.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Campionato</strong> – 1ª o 2ª divisione del paese scelto.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Stagione</strong> – la stagione.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Giornata</strong> – la giornata dall'elenco. «PO» sono giornate di play-off.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Frecce ◀ ▶</strong> – vanno indietro o avanti di una giornata.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Riquadri</strong> – numero di partite, media gol, gol nel 1° tempo, corner e cartellini di questa giornata.</span></p>
+<ul>
+<li>Sotto: tabella di tutte le partite (risultato finale, parziale, corner, gialli, rossi, tiri, quote).</li>
+<li>In fondo: <strong>Mercati per questa giornata</strong> – ogni mercato due volte: a sinistra solo questa giornata, a destra tutta la stagione per confronto.</li>
+</ul>
+<p class="tip">💡 Le giornate sono calcolate dall'ordine delle partite. Con i recuperi, una partita può quindi trovarsi in una giornata diversa da quella ufficiale.</p><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-maerkte" class="ch"><h2>8. Capire i mercati scommesse</h2><p>La sezione «5. Mercati scommesse» mostra per molti tipi di scommessa <strong>quanto spesso</strong> si sono verificati in passato. Ogni gruppo si apre e si chiude con un clic.</p>
+<figure><a href="anleitung-bilder/it_10_maerkte.jpg" target="_blank"><img src="anleitung-bilder/it_10_maerkte.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Punto di vista</strong> – tutto dal punto di vista della squadra: «Vittoria» è una vittoria di quella squadra, «avversario» è il suo avversario. Anche qui vale il selettore casa/trasferta del 6.3.</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Gruppo</strong> – un clic sul titolo apre o chiude il gruppo.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Come leggere un valore</strong> – «53 % 9/17» significa: si è verificato in 9 partite su 17, cioè il 53 %. La barra mostra lo stesso in immagine. Colonne: scontri diretti, squadra A tutte le partite, squadra A ultime 10, squadra B tutte, squadra B ultime 10.</span></p>
+<p><strong>I gruppi nel dettaglio:</strong></p>
+<ul>
+<li><strong>Esito finale: 1X2, doppia chance, draw no bet</strong> – 1 = vittoria casa, X = pareggio, 2 = vittoria trasferta. La doppia chance copre due dei tre esiti (1X = vince la casa o pareggio; X2 = pareggio o vince la trasferta; 12 = niente pareggio). Draw no bet: in caso di pareggio la puntata viene rimborsata; per questo qui contano solo le partite senza pareggio.</li>
+<li><strong>Gol totali</strong> – Over/Under da 0,5 a 4,5 gol (ad es. «Over 2,5» = almeno 3 gol), fasce di gol (0–1, 2–3, 4–6, 7+) e numero di gol pari/dispari.</li>
+<li><strong>Gol squadra</strong> – solo i gol di una squadra o del suo avversario, ad es. «gol squadra Over 1,5» = la squadra segna almeno 2 gol.</li>
+<li><strong>Goal/No Goal, porta inviolata</strong> – «Goal» = entrambe le squadre segnano almeno un gol. «Porta inviolata» = la squadra non subisce gol. «Vittoria a porta inviolata» = vince senza subire gol.</li>
+<li><strong>1° tempo</strong> – vittoria, pareggio o sconfitta all'intervallo e gol Over/Under solo nel primo tempo.</li>
+<li><strong>2° tempo</strong> – calcolato come risultato finale meno parziale.</li>
+<li><strong>Parziale/Finale</strong> – combinazione del risultato all'intervallo e alla fine, ad es. «X/2» = pareggio all'intervallo, alla fine vince la squadra in trasferta.</li>
+<li><strong>Risultati esatti 1° tempo</strong> e <strong>Risultati esatti</strong> – quante volte esattamente 1:0, 1:1, 2:1 ecc.</li>
+<li><strong>Corner</strong> – corner della partita Over/Under da 7,5 a 12,5, corner della squadra e dell'avversario Over/Under da 3,5 a 6,5 e «più corner» (chi ne ha avuti di più).</li>
+<li><strong>Cartellini (gialli + rossi)</strong> – cartellini in tutta la partita e per squadra, Over/Under. Gialli e rossi vengono sommati.</li>
+<li><strong>Quote (pre-partita)</strong> – quote medie dei bookmaker prima della partita, quante volte ha vinto la favorita (quota più bassa) o la sfavorita e quante volte la squadra stessa era favorita.</li>
+</ul>
+<p class="tip">💡 Se in un paese manca un tipo di dato (ad es. i corner in Austria), il gruppo indica «nessun dato». Le percentuali contano sempre solo le partite in cui il valore esiste.</p><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-trend" class="ch"><h2>9. Mercati scommesse – tendenza</h2><p>Qui vedi come cambiano le frequenze nel tempo in un intero campionato: non per una squadra, ma per tutte le partite del filtro.</p>
+<figure><a href="anleitung-bilder/it_12_trend.jpg" target="_blank"><img src="anleitung-bilder/it_12_trend.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Mercato</strong> – quale gruppo viene mostrato (gli stessi gruppi del capitolo 8).</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Riga =</strong> – come si formano le righe: per giornata, mese, stagione o anno.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Tabella</strong> – ogni numero è una percentuale delle partite di quella riga. Più la casella è scura, più è frequente. Passando il mouse su un numero vedi «esiti/partite». L'ultima riga «Totale» riassume tutto.</span></p>
+<p class="tip">💡 Esempio: mercato «Esito finale», riga «Stagione» mostra se in Belgio le vittorie in casa aumentano o diminuiscono da una stagione all'altra.</p><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-suche" class="ch"><h2>10. Ricerca</h2><p>Con la ricerca rispondi a domande come «Quante volte c'è stato …?». Scegli paesi e periodo, imposti le condizioni e la pagina conta in quante partite <strong>tutte</strong> le condizioni si sono verificate insieme.</p>
+<h3>Esempio 1: Turchia 2024 – pareggio all'intervallo, alla fine vince la squadra in trasferta</h3>
+<figure><a href="anleitung-bilder/it_13_suche1.jpg" target="_blank"><img src="anleitung-bilder/it_13_suche1.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Paesi</strong> – clicca su «Turchia». Puoi scegliere più paesi o «Tutti i paesi».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Periodo</strong> – scegli «Anno solare» e accanto <strong>2024</strong>.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Condizioni</strong> – la via più rapida è il modello rapido <strong>«Parziale X / Finale 2»</strong>. Imposta due condizioni: risultato 1° tempo = X ed esito finale = 2. «×» elimina una condizione, «+ condizione» ne aggiunge una.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Cerca</strong> – avvia il conteggio.</span></p>
+<p class="mk"><span class="num">5</span><span><strong>Risultato</strong> – <strong>31 esiti</strong> su <strong>363</strong> partite = <strong>8,5 %</strong>. «senza dati» sono le partite a cui manca un valore necessario (ad es. nessun parziale); non vengono contate.</span></p>
+<ul>
+<li>Sotto ci sono le tabelle «Per campionato» e «Per mese» («Per anno» se gli anni sono più di uno).</li>
+</ul>
+<h3>Esempio 2: Over 2,5 e Goal – Inghilterra, ultimi 2 anni</h3>
+<figure><a href="anleitung-bilder/it_14_suche2.jpg" target="_blank"><img src="anleitung-bilder/it_14_suche2.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Paesi</strong> – «Inghilterra».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Periodo</strong> – «ultimi … anni da oggi», accanto <strong>2</strong>.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Modello rapido</strong> – «Over 2,5 e Goal» imposta «gol totali da 3» e «Goal (entrambe segnano) = sì».</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Risultato</strong> – esiti, quota in percentuale e numero di partite.</span></p>
+<h3>Esempio 3: corner Over 10,5 per una squadra – ed esportazione CSV</h3>
+<figure><a href="anleitung-bilder/it_15_suche3.jpg" target="_blank"><img src="anleitung-bilder/it_15_suche3.jpg" alt="" loading="lazy"></a></figure>
+<p class="mk"><span class="num">1</span><span><strong>Squadra (facoltativa)</strong> – scrivi ad es. <strong>Arsenal</strong>. Accanto scegli «casa o trasferta», «solo casa» o «solo trasferta».</span></p>
+<p class="mk"><span class="num">2</span><span><strong>Condizione</strong> – con «+ condizione» scegli <strong>«Corner totali»</strong> e scrivi <strong>11</strong> in «da» (= Over 10,5). «a» vuoto = nessun limite massimo.</span></p>
+<p class="mk"><span class="num">3</span><span><strong>Salva come CSV</strong> – scarica tutte le partite trovate nel file «Suche_Fussball.csv», che si apre con Excel.</span></p>
+<p class="mk"><span class="num">4</span><span><strong>Ordinare l'elenco</strong> – un clic sull'intestazione di una colonna ordina l'elenco, un secondo clic inverte l'ordine (▼ ▲).</span></p>
+<p><strong>Tutte le condizioni in breve:</strong></p>
+<ul>
+<li>Risultato 1° tempo, esito finale e risultato 2° tempo (1 / X / 2)</li>
+<li>Risultato esatto 1° tempo e risultato finale esatto (ad es. 1:1)</li>
+<li>Gol totali, gol casa, gol trasferta, gol nel 1° e nel 2° tempo (da – a)</li>
+<li>Goal (entrambe segnano) e Goal nel 1° tempo (sì/no)</li>
+<li>Corner totali, casa, trasferta; cartellini totali, casa, trasferta (da – a)</li>
+<li>Cartellino rosso nella partita (sì/no)</li>
+<li>Quota 1, quota X, quota 2 (da – a) e «vince la favorita» (sì/no)</li>
+</ul>
+<p class="tip">💡 Puoi impostare anche campionato, giornata da/a e fase. La ricerca ha filtri propri, indipendenti dal confronto squadre.</p><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-excel" class="ch"><h2>11. File Excel e note di Obsidian</h2><p><strong>STATİSTİKEN.csv</strong> – tutte le partite in una tabella (una riga per partita). Per aprirlo: doppio clic, si apre in Excel. Le colonne sono separate da punto e virgola; le lettere accentate restano corrette. Con «Dati → Filtro» puoi filtrare in Excel per paese, stagione, squadra ecc.</p>
+<p><strong>Note di Obsidian</strong> nella stessa cartella:</p>
+<ul>
+<li><strong>Fußball Belgien</strong> – nota iniziale con i link a tutto.</li>
+<li><strong>Datenstand</strong> – la stessa tabella della pagina web.</li>
+<li>Cartella <strong>Länder</strong> – una nota per paese con campionati, fonti e lacune.</li>
+<li>Cartella <strong>Saisons</strong> – tabelle e risultati per stagione.</li>
+<li>Cartella <strong>Vereine</strong> – una nota per squadra con partite e valori.</li>
+<li><strong>Teamnamen</strong> – quali grafie delle fonti appartengono a quale nome di squadra.</li>
+<li>Cartella <strong>Gemini-Import</strong> – dati trovati in più e rapporto di controllo.</li>
+</ul><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-aktualisieren" class="ch"><h2>12. Aggiornare i dati</h2><p>I dati non si aggiornano da soli. Si fa così:</p>
+<ul>
+<li>Chiedi semplicemente a Claude: <strong>«Aggiorna le statistiche di calcio»</strong> (in tedesco: „Aktualisiere die Fußball-Statistik“).</li>
+<li>Claude scarica le nuove partite dalle fonti gratuite, le controlla e ricrea daten.js, STATİSTİKEN.csv, le note e lo stato dei dati (script daten_aktualisieren.py).</li>
+<li>Poi ricarica la pagina nel browser (tasto F5). Nello stato dei dati vedrai la nuova data.</li>
+</ul>
+<p class="tip">💡 L'ideale è una volta a settimana, ad es. lunedì o martedì dopo le giornate del fine settimana.</p><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-faq" class="ch"><h2>13. Domande frequenti e limiti</h2><ul>
+<li><strong>Perché compare «nessun dato» o «–»?</strong> Le fonti gratuite non hanno quel valore per quel campionato o stagione, ad es. corner e cartellini in Repubblica Ceca, Slovacchia, Ucraina, Austria o nei nuovi dati di 2ª divisione. Le percentuali contano allora solo le partite con dati.</li>
+<li><strong>Perché mancano intere stagioni?</strong> Per alcuni campionati non esiste una fonte gratuita (vedi stato dei dati, colonna «Stagioni mancanti»). Le fonti a pagamento non vengono usate.</li>
+<li><strong>Perché una giornata è diversa da quella ufficiale?</strong> Le giornate sono calcolate dall'ordine delle partite; i recuperi possono quindi essere spostati.</li>
+<li><strong>Perché la pagina non trova una squadra?</strong> Forse gioca in un altro paese o solo in un campionato che manca. Scrivi solo le prime lettere e scegli tra i suggerimenti.</li>
+<li><strong>Cosa significa «Play-off»/«PO»?</strong> Partite dopo la stagione regolare, ad es. girone per il titolo o per la salvezza.</li>
+<li><strong>Cambia qualcosa se cambio lingua?</strong> Solo i testi, non i numeri.</li>
+<li><strong>Perché la ricerca a volte è un po' lenta?</strong> Con «Tutti i paesi» vengono esaminate oltre 37.000 partite: ci vogliono alcuni secondi.</li>
+</ul><p class="up"><a href="#top">↑ torna su</a></p></section><section id="it-hinweis" class="ch warn"><h2>Avvertenza importante</h2><p>Tutti i valori mostrano soltanto quanto spesso qualcosa è successo in <strong>passato</strong>. <strong>Non sono una previsione</strong> per le prossime partite. Se scommetti, punta solo denaro che puoi permetterti di perdere – gioca responsabilmente.</p><p class="up"><a href="#top">↑ torna su</a></p></section></article>
+</main>
+<script>
+(function(){
+  const LANGS = ['de', 'en', 'fr', 'es', 'tr', 'it'], NAMES = {'de': 'Deutsch', 'en': 'English', 'fr': 'Français', 'es': 'Español', 'tr': 'Türkçe', 'it': 'Italiano'}, BACK = {'de': 'Zurück zur Statistik-Seite', 'en': 'Back to the statistics page', 'fr': 'Retour à la page de statistiques', 'es': 'Volver a la página de estadísticas', 'tr': 'İstatistik sayfasına dön', 'it': 'Torna alla pagina delle statistiche'};
+  const box = document.getElementById("langBox");
+  LANGS.forEach(l => { const b = document.createElement("button"); b.className = "langbtn"; b.textContent = l.toUpperCase(); b.title = NAMES[l]; b.onclick = () => show(l, true); b.dataset.l = l; box.appendChild(b); });
+  function show(l, save) {
+    if (!LANGS.includes(l)) l = "de";
+    document.querySelectorAll("article").forEach(a => a.hidden = a.dataset.lang !== l);
+    box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+    document.documentElement.lang = l;
+    document.title = document.querySelector('article[data-lang="' + l + '"]').dataset.title;
+    document.querySelector("#backLink span").textContent = BACK[l];
+    if (save) { try { localStorage.setItem("fb-lang", l); } catch (e) {} }
+  }
+  let l = new URLSearchParams(location.search).get("lang");
+  if (!l) { try { l = localStorage.getItem("fb-lang"); } catch (e) {} }
+  show(l || "de", false);
+})();
+</script>
+</body>
+</html>

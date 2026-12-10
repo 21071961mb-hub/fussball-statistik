@@ -1,0 +1,96 @@
+"""Baut die geschützte Online-Webseite.
+Aufruf: python web_bauen.py <seiten-ordner> <daten-ordner> <ziel-ordner>
+Der Zugangscode kommt aus der Umgebungsvariable SEITEN_CODE (bei GitHub als "Secret" hinterlegt).
+
+Was passiert:
+- Vergleich.html wird mit i18n.js, suche.js und allen Daten zu EINER Seite zusammengefügt.
+- Diese Seite (und Anleitung.html) wird gepackt (gzip) und mit dem Code verschlüsselt (AES-256-GCM,
+  Schlüssel aus dem Code über PBKDF2 mit 600.000 Runden). Online liegt nur der verschlüsselte Inhalt.
+- Davor kommt eine kleine Seite mit Code-Abfrage, die im Browser entschlüsselt.
+"""
+import base64, datetime, glob, gzip, json, os, re, shutil, sys
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+
+SEITE, DATEN, ZIEL = sys.argv[1:4]
+CODE = os.environ.get("SEITEN_CODE", "")
+if not CODE:
+    raise SystemExit("SEITEN_CODE fehlt (Zugangscode als Umgebungsvariable setzen)")
+RUNDEN = 600_000
+STAND = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
+
+
+def lies(p):
+    return open(p, encoding="utf-8").read()
+
+
+def inline_js(text):
+    # "</script" darf in eingebettetem Code nicht vorkommen
+    return "<script>\n" + text.replace("</script", "<\\/script") + "\n</script>"
+
+
+def verschluesseln(text):
+    salt, iv = os.urandom(16), os.urandom(12)
+    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=RUNDEN)
+    key = kdf.derive(CODE.encode("utf-8"))
+    roh = gzip.compress(text.encode("utf-8"), 9)
+    return b"FB1" + salt + iv + AESGCM(key).encrypt(iv, roh, None)
+
+
+# ---------- 1) Vergleich-Seite mit allen Daten zusammenbauen ----------
+html = lies(os.path.join(SEITE, "Vergleich.html"))
+lader = lies(os.path.join(DATEN, "daten.js"))
+dateien = re.findall(r'src="(daten_[a-z]+\.js)"', lader)
+assert dateien, "keine Länderdateien in daten.js gefunden"
+lader = "\n".join(z for z in lader.split("\n") if "document.write" not in z)
+daten = lader + "\n" + "\n".join(lies(os.path.join(DATEN, f)) for f in dateien)
+anzahl = daten.count('"land":')
+if anzahl < 30000:  # Schutz: kaputte Daten nicht veröffentlichen, die alte Seite bleibt dann online
+    raise SystemExit(f"Zu wenige Spiele ({anzahl}) – Abbruch")
+print("Spiele:", anzahl)
+
+for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join(SEITE, "i18n.js")))),
+                 ('<script src="daten.js"></script>', inline_js(daten)),
+                 ('<script src="suche.js"></script>', inline_js(lies(os.path.join(SEITE, "suche.js"))))]:
+    assert html.count(alt) == 1, alt
+    html = html.replace(alt, neu)
+
+# Handy: Anleitung-Knopf und Sprachen nicht über den Titel legen
+HANDY_CSS = ("<style>@media(max-width:700px){#topRight{position:static;flex-wrap:wrap;gap:8px;margin-bottom:10px}"
+             "#langBox{flex-wrap:wrap}}</style>\n</head>")
+assert html.count("</head>") == 1
+html = html.replace("</head>", HANDY_CSS)
+
+anleitung = lies(os.path.join(SEITE, "Anleitung.html"))
+
+# ---------- 2) Ausgabe ----------
+os.makedirs(ZIEL, exist_ok=True)
+for alt in os.listdir(ZIEL):  # Inhalt leeren (Ordner selbst bleibt)
+    p = os.path.join(ZIEL, alt)
+    shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+os.makedirs(os.path.join(ZIEL, "inhalt"))
+huelle = lies(os.path.join(os.path.dirname(os.path.abspath(__file__)), "huelle.html"))
+
+for name, inhalt, titel in [("Vergleich", html, "Fußball – Vereinsvergleich"),
+                            ("Anleitung", anleitung, "Gebrauchsanweisung – Fußball-Vereinsvergleich")]:
+    with open(os.path.join(ZIEL, "inhalt", name + ".bin"), "wb") as fh:
+        fh.write(verschluesseln(inhalt))
+    seite = (huelle.replace("%%TITEL%%", titel)
+                   .replace("%%DATEI%%", f"inhalt/{name}.bin?v={STAND}")
+                   .replace("%%RUNDEN%%", str(RUNDEN)))
+    with open(os.path.join(ZIEL, name + ".html"), "w", encoding="utf-8") as fh:
+        fh.write(seite)
+
+shutil.copytree(os.path.join(SEITE, "anleitung-bilder"), os.path.join(ZIEL, "anleitung-bilder"))
+with open(os.path.join(ZIEL, "index.html"), "w", encoding="utf-8") as fh:
+    fh.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
+             '<meta http-equiv="refresh" content="0;url=Vergleich.html"><title>Fußball</title></head>'
+             '<body><script>location.replace("Vergleich.html"+location.search)</script>'
+             '<a href="Vergleich.html">Weiter</a></body></html>')
+with open(os.path.join(ZIEL, "robots.txt"), "w") as fh:
+    fh.write("User-agent: *\nDisallow: /\n")
+open(os.path.join(ZIEL, ".nojekyll"), "w").close()
+
+groesse = sum(os.path.getsize(p) for p in glob.glob(os.path.join(ZIEL, "inhalt", "*.bin")))
+print(f"Fertig: {ZIEL} (verschlüsselt {groesse / 1e6:.1f} MB, Stand {STAND})")

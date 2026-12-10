@@ -1,0 +1,73 @@
+name: Daten aktualisieren und Seite veröffentlichen
+
+on:
+  schedule:
+    - cron: "30 4 * * *"   # jeden Tag 04:30 UTC (05:30 Uhr in Belgien im Winter)
+  workflow_dispatch:         # von Hand starten: Reiter "Actions" -> "Run workflow"
+  push:
+    branches: [main]
+
+permissions:
+  contents: write   # nur für das monatliche "Lebenszeichen" (siehe unten)
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.veroeffentlichen.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Werkzeug installieren
+        run: pip install cryptography
+
+      - name: Rohdaten laden
+        run: python -X utf8 skripte/quellen_laden.py roh
+
+      - name: Statistik berechnen
+        run: |
+          python -X utf8 skripte/openfootball_einlesen.py roh/of roh/of.json
+          python -X utf8 skripte/openfootball_einlesen.py roh/ofmap roh/ofmap.json
+          python -X utf8 skripte/open_matchday_umwandeln.py roh/om roh/imp/Claude-Import
+          mkdir -p daten
+          python -X utf8 -W ignore skripte/daten_aktualisieren.py roh/fd roh/Matches.csv roh/of.json daten roh/ofmap.json roh/imp | grep -E "Gesamt|Fehler|Error" || true
+          cat daten/Datenstand.md | tail -40
+
+      - name: Geschützte Seite bauen
+        env:
+          SEITEN_CODE: ${{ secrets.SEITEN_CODE }}
+        run: python -X utf8 skripte/web_bauen.py seite daten site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: veroeffentlichen
+        uses: actions/deploy-pages@v4
+
+      # GitHub schaltet zeitgesteuerte Abläufe ab, wenn 60 Tage nichts im Projekt passiert.
+      # Darum alle ~45 Tage ein leerer Eintrag als Lebenszeichen.
+      - name: Lebenszeichen
+        if: github.event_name == 'schedule'
+        run: |
+          git fetch --depth=1 origin main
+          letzte=$(git log -1 --format=%ct origin/main)
+          if [ $(( $(date +%s) - letzte )) -gt $(( 45 * 86400 )) ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Lebenszeichen (automatisch)"
+            git push origin HEAD:main
+          fi

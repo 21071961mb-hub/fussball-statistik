@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fußball – Vereinsvergleich</title>
+<style>
+  :root{--a:#1f6fd1;--b:#e8780c;--s:#2e9e4f;--u:#9a9a9a;--n:#d33c3c;--bg:#f5f6f8;--card:#fff;--line:#e2e5ea;--txt:#1d2330;--muted:#677084}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Segoe UI,system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+  header{background:#14213d;color:#fff;padding:14px 20px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;color:#c9d2e3;font-size:13px}
+  main{max-width:1250px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+  h2{font-size:17px;margin:0 0 10px}
+  h3{font-size:15px;margin:14px 0 8px}
+  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
+  input[type=text]{font-size:15px;padding:8px 10px;border:1px solid #bfc6d1;border-radius:6px;width:250px}
+  #teamA{border-left:5px solid var(--a)} #teamB{border-left:5px solid var(--b)}
+  .hint{color:var(--muted);font-size:12px;font-weight:400;min-height:16px}
+  .group{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px}
+  .group b{margin-right:4px}
+  button{font-size:14px;padding:8px 16px;border:0;border-radius:6px;background:#14213d;color:#fff;cursor:pointer}
+  button.sec{background:#e9edf3;color:var(--txt)}
+  button.on{background:#14213d;color:#fff}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .tile{border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+  .tile .v{font-size:22px;font-weight:700}
+  .tile .l{font-size:12px;color:var(--muted)}
+  .tile.a .v{color:var(--a)} .tile.b .v{color:var(--b)}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+  th{background:#f0f2f6;font-weight:600;position:sticky;top:0}
+  td.l,th.l{text-align:left}
+  tr:hover td{background:#fafbfd}
+  .ta{color:var(--a);font-weight:700} .tb{color:var(--b);font-weight:700}
+  .form{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 10px}
+  .fx{width:26px;height:26px;border-radius:5px;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:default}
+  .fx.S{background:var(--s)} .fx.U{background:var(--u)} .fx.N{background:var(--n)}
+  .res-S{color:var(--s);font-weight:700} .res-U{color:var(--u);font-weight:700} .res-N{color:var(--n);font-weight:700}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){.two{grid-template-columns:1fr}}
+  .charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+  .chart{border:1px solid var(--line);border-radius:8px;padding:8px}
+  .chart h4{margin:0 0 4px;font-size:13px}
+  .legend{display:flex;gap:16px;font-size:13px;margin-bottom:8px}
+  .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .legend .la::before{background:var(--a)} .legend .lb::before{background:var(--b)}
+  .warn{background:#fff6e0;border:1px solid #f0d58a;border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px}
+  details{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:0 10px}
+  details>summary{cursor:pointer;font-weight:600;padding:8px 0}
+  details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+  td.mk{text-align:left;min-width:150px}
+  .bar{display:inline-block;width:60px;height:8px;background:#eceff4;border-radius:4px;margin-right:6px;vertical-align:middle;overflow:hidden}
+  .bar span{display:block;height:100%}
+  table.season td,table.season th{padding:4px 6px;font-size:12px}
+  .zr input[type=date],.zr select,.zr input[type=number]{font-size:13px;padding:3px}
+  .empty{color:var(--muted);font-style:italic}
+  .muted{color:var(--muted)}
+  header{position:relative}
+  #topRight{position:absolute;top:12px;right:16px;display:flex;gap:12px;align-items:center}
+  #langBox{display:flex;gap:4px}
+  #helpBtn{color:#14213d;background:#ffd166;border-radius:5px;padding:4px 10px;font-size:13px;font-weight:700;text-decoration:none}
+  #helpBtn:hover{background:#ffe09a}
+  .langbtn{background:transparent;color:#c9d2e3;border:1px solid #5a6a8a;border-radius:4px;padding:3px 7px;font-size:12px;cursor:pointer}
+  .langbtn.on{background:#fff;color:#14213d;border-color:#fff;font-weight:bold}
+</style>
+<script src="i18n.js"></script>
+</head>
+<body>
+<header>
+  <div id="topRight"><a id="helpBtn" href="Anleitung.html" onclick="this.href='Anleitung.html?lang='+(document.documentElement.lang||'de')">📖 <span>Anleitung</span></a><div id="langBox"></div></div>
+  <h1>Fußball – Vereinsvergleich</h1>
+  <p id="info">Daten werden geladen …</p>
+</header>
+<main>
+  <details class="card" id="dsBox" hidden><summary><b>Datenstand (bis wann reichen die Daten?)</b> <span id="dsSum" class="muted"></span></summary><div id="dsOut" style="overflow-x:auto;margin-top:10px"></div></details>
+  <section class="card">
+    <div class="group" style="margin-bottom:12px"><b>Land wählen:</b><span id="landBtns" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
+    <div class="row">
+      <label class="f">Verein A (Heimteam)
+        <input type="text" id="teamA" list="teams" placeholder="z. B. Club Brugge" autocomplete="off">
+        <span class="hint" id="hintA"></span>
+      </label>
+      <label class="f">Verein B (Gastteam)
+        <input type="text" id="teamB" list="teams" placeholder="z. B. Anderlecht" autocomplete="off">
+        <span class="hint" id="hintB"></span>
+      </label>
+      <button id="go">Vergleichen</button>
+      <button class="sec" id="swap" title="A und B tauschen">⇄ tauschen</button>
+    </div>
+    <datalist id="teams"></datalist>
+    <div class="row" style="margin-top:12px">
+      <div class="group"><b>Land:</b><select id="land"></select></div>
+      <div class="group"><b>Liga:</b><select id="liga"></select></div>
+      <div class="group"><b>Saisons:</b><span id="seasons"></span></div>
+      <div class="group"><b>Formspiele:</b>
+        <select id="nform"><option>5</option><option selected>10</option><option>20</option></select>
+      </div>
+      <div class="group"><b>Phase:</b>
+        <select id="phase"><option value="">alle</option><option value="Regulär">regulär</option><option value="Play-offs">Play-offs</option></select>
+      </div>
+      <div class="group zr"><b>Zeitraum:</b>
+        <select id="zrMode">
+          <option value="alle">alles (gewählte Saisons)</option>
+          <option value="jahre">letzte … Jahre ab heute</option>
+          <option value="kj">Kalenderjahr</option>
+          <option value="monat">Monat</option>
+          <option value="datum">Datum von/bis</option>
+        </select>
+        <span id="zrJahre" hidden><select id="zrN"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select> Jahre</span>
+        <span id="zrKJ" hidden><select id="zrJahr"></select></span>
+        <span id="zrMon" hidden><select id="zrMonat"></select><select id="zrMonJahr"></select></span>
+        <span id="zrDat" hidden><input type="date" id="zrVon"> bis <input type="date" id="zrBis"></span>
+      </div>
+      <div class="group"><b>Spieltag von</b><input type="number" id="stVon" min="1" max="60" style="width:60px"><b>bis</b><input type="number" id="stBis" min="1" max="60" style="width:60px"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Spieltag-Übersicht</h2>
+    <div class="row">
+      <div class="group"><b>Liga:</b><select id="mdLiga"></select></div>
+      <div class="group"><b>Saison:</b><select id="mdSaison"></select></div>
+      <div class="group"><b>Spieltag:</b><select id="mdTag"></select></div>
+      <button class="sec" id="mdPrev">◀</button><button class="sec" id="mdNext">▶</button>
+    </div>
+    <div id="mdOut" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <h2>Wettmärkte – Trend</h2>
+    <p class="muted" style="margin-top:0">Gilt für das gewählte Land, die Liga, die Saisons, den Zeitraum, die Phase und die Spieltage von oben.</p>
+    <div class="row">
+      <div class="group"><b>Markt:</b><select id="trGruppe"></select></div>
+      <div class="group"><b>Zeile =</b><select id="trBy"><option value="spieltag">Spieltag</option><option value="monat">Monat</option><option value="saison" selected>Saison</option><option value="jahr">Jahr</option></select></div>
+    </div>
+    <div id="trOut" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card" id="suBox">
+    <h2>Suche</h2>
+    <p class="muted" style="margin-top:0">Wie oft kam etwas vor? Bedingungen frei kombinieren, alle müssen gleichzeitig zutreffen.</p>
+    <div class="group" style="margin-bottom:8px"><b>Länder:</b><span id="suLaender" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
+    <div class="row zr">
+      <div class="group"><b>Liga:</b><select id="suLiga"><option value="">Alle Ligen</option><option value="1">1. Liga</option><option value="2">2. Liga</option></select></div>
+      <div class="group"><b>Zeitraum:</b><select id="suZr"><option value="alle">alle Jahre</option><option value="jahr">Kalenderjahr</option><option value="saison">Saison</option><option value="monat">Monat</option><option value="datum">Datum von/bis</option><option value="jahre">letzte … Jahre ab heute</option></select>
+        <span id="suZrJahr"><select id="suJahr"></select></span>
+        <span id="suZrSaison" hidden><select id="suSaison"></select></span>
+        <span id="suZrMonat" hidden><select id="suMonat"></select> <select id="suMonJahr"></select></span>
+        <span id="suZrDatum" hidden><input type="date" id="suVon"> <span>bis</span> <input type="date" id="suBis"></span>
+        <span id="suZrN" hidden><select id="suN"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select> <span>Jahre</span></span></div>
+      <div class="group"><b>Spieltag von</b><input type="number" id="suStVon" min="1" style="width:60px"> <span>bis</span> <input type="number" id="suStBis" min="1" style="width:60px"></div>
+      <div class="group"><b>Phase:</b><select id="suPhase"><option value="">alle</option><option value="Regulär">regulär</option><option value="Play-offs">Play-offs</option></select></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="group"><b>Verein (optional):</b><input type="text" id="suTeam" list="suTeams" placeholder="z. B. Galatasaray" style="width:200px"><datalist id="suTeams"></datalist>
+        <select id="suWo"><option value="egal">heim oder auswärts</option><option value="heim">nur heim</option><option value="auswaerts">nur auswärts</option></select></div>
+    </div>
+    <h3>Bedingungen</h3>
+    <div class="group" style="margin-bottom:6px"><b>Schnellvorlagen:</b><span id="suVorlagen" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
+    <div id="suConds" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div class="row" style="margin-top:8px"><button class="sec" id="suAdd">+ Bedingung</button><button id="suGo">Suchen</button></div>
+    <div id="suOut"></div>
+  </section>
+
+  <div id="out"><section class="card"><p class="empty">Gib oben zwei Vereine ein und klicke auf „Vergleichen“.</p></section></div>
+</main>
+
+<script src="daten.js"></script>
+<script>
+"use strict";
+const ALL = (window.SPIELE || []).slice().sort((x, y) => x.datum < y.datum ? -1 : x.datum > y.datum ? 1 : 0);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ALL.forEach(g => { if (!g.land) g.land = "Belgien"; });
+const LAENDER = [...new Set(ALL.map(g => g.land))].sort((a, b) => a.localeCompare(b, "de"));
+const LIGA_NAMEN = window.LIGANAMEN || { Belgien: { 1: "Pro League", 2: "Challenger Pro League" } };
+const ligaName = (land, l) => { const n = (LIGA_NAMEN[land] || {})[l]; return n ? `${l}. Liga (${n})` : `${l}. Liga`; };
+const stLabel = g => g.spieltag == null ? "–" : (g.phase === "Play-offs" ? "PO " : "") + g.spieltag;
+let TEAMS = [], SEASONS = [], lastA = null, lastB = null, GAMECOUNT = {};
+const landGames = () => ALL.filter(g => g.land === $("land").value);
+function setLand() {
+  const lg = landGames();
+  document.querySelectorAll(".lb").forEach(b => b.classList.toggle("on", b.dataset.l === $("land").value));
+  TEAMS = [...new Set(lg.flatMap(g => [g.heim, g.gast]))].sort((a, b) => a.localeCompare(b, "de"));
+  GAMECOUNT = {}; lg.forEach(g => { GAMECOUNT[g.heim] = (GAMECOUNT[g.heim] || 0) + 1; GAMECOUNT[g.gast] = (GAMECOUNT[g.gast] || 0) + 1; });
+  SEASONS = [...new Set(lg.map(g => g.saison))].sort();
+  const names = LIGA_NAMEN[$("land").value] || {};
+  const ligen = [...new Set([...lg.map(g => g.liga), ...Object.keys(names).map(Number)])].sort((a, b) => a - b);
+  $("liga").innerHTML = `<option value="0">Alle Ligen</option>` + ligen.map(l => `<option value="${l}">${esc(ligaName($("land").value, l))}${lg.some(g => g.liga === l) ? "" : " – keine Daten"}</option>`).join("");
+  const dl = [...new Set(lg.map(g => g.liga))].sort((a, b) => a - b);
+  $("mdLiga").innerHTML = dl.map(l => `<option value="${l}">${esc(ligaName($("land").value, l))}</option>`).join("");
+  mdSeasons();
+  $("teams").innerHTML = TEAMS.map(t => `<option value="${esc(t)}">`).join("");
+  $("seasons").innerHTML = SEASONS.map(s => `<label><input type="checkbox" class="ss" value="${s}" checked> ${s}</label>`).join(" ");
+  document.querySelectorAll(".ss").forEach(el => el.addEventListener("change", () => { trendShow(); if (lastA && lastB) run(); }));
+  const yrs = [...new Set(lg.map(g => g.datum.slice(0, 4)))].sort().reverse();
+  $("zrJahr").innerHTML = yrs.map(y => `<option>${y}</option>`).join("");
+  $("zrMonJahr").innerHTML = yrs.map(y => `<option>${y}</option>`).join("");
+  $("zrMonat").innerHTML = MONATE.map((m, i) => `<option value="${String(i + 1).padStart(2, "0")}">${m}</option>`).join("");
+  if (lg.length) { const last = lg[lg.length - 1].datum; $("zrMonat").value = last.slice(5, 7); $("zrMonJahr").value = last.slice(0, 4); }
+  setTimeout(trendShow, 0);
+  $("teamA").value = ""; $("teamB").value = ""; $("hintA").textContent = ""; $("hintB").textContent = "";
+  lastA = lastB = null;
+  const l1 = lg.filter(g => g.liga === 1).length, l2 = lg.filter(g => g.liga === 2).length;
+  $("info").textContent = lg.length ? `${$("land").value}: ${lg.length} Spiele (1. Liga: ${l1}, 2. Liga: ${l2}), Saisons ${SEASONS[0]} bis ${SEASONS[SEASONS.length - 1]}, letztes Spiel ${deDate(lg[lg.length - 1].datum)}` : "Keine Spiele für dieses Land.";
+  $("out").innerHTML = `<section class="card"><p class="empty">Gib oben zwei Vereine ein und klicke auf „Vergleichen“.</p></section>`;
+}
+let venueMode = "alle";
+
+// ---------- Kopf, Auswahllisten ----------
+function dsShow() {
+  const D = window.DATENSTAND;
+  if (!D) return;
+  $("dsBox").hidden = false;
+  const last = D.zeilen.filter(r => r.letztes).map(r => r.letztes).sort().pop();
+  $("dsSum").innerHTML = `<span>Aktualisiert am ${deDate(D.stand)}</span> · <span>neuestes Spiel ${deDate(last)}</span>`;
+  $("dsOut").innerHTML = `<table><thead><tr><th>Land</th><th>Liga</th><th>Erste Saison</th><th>Letztes Spiel</th><th>Spiele</th><th>Fehlende Saisons</th></tr></thead><tbody>` +
+    D.zeilen.map(r => `<tr><td>${esc(r.land)}</td><td>${esc(r.liga + ". Liga (" + r.name + ")")}</td><td>${r.erste || "–"}</td><td>${r.letztes ? deDate(r.letztes) : "–"}</td><td>${r.spiele}</td><td>${esc(r.fehlt)}</td></tr>`).join("") +
+    `</tbody></table><p class="muted">„alle“ = für diese Liga gibt es keine freie Quelle, die von diesem PC erreichbar ist.</p>`;
+}
+
+function init() {
+  if (!ALL.length) { $("info").textContent = "Keine Daten gefunden. Liegt daten.js im selben Ordner?"; return; }
+  dsShow();
+  $("land").innerHTML = LAENDER.map(l => `<option value="${esc(l)}"${l === "Belgien" ? " selected" : ""}>${esc(l)}</option>`).join("");
+  $("land").addEventListener("change", setLand);
+  $("landBtns").innerHTML = LAENDER.map(l => `<button class="sec lb" data-l="${esc(l)}">${esc(l)}</button>`).join("");
+  document.querySelectorAll(".lb").forEach(b => b.onclick = () => { $("land").value = b.dataset.l; setLand(); });
+  $("mdLiga").addEventListener("change", mdSeasons);
+  $("mdSaison").addEventListener("change", mdDays);
+  $("mdTag").addEventListener("change", mdShow);
+  $("mdPrev").onclick = () => { const e = $("mdTag"); if (e.selectedIndex > 0) { e.selectedIndex--; mdShow(); } };
+  $("mdNext").onclick = () => { const e = $("mdTag"); if (e.selectedIndex < e.options.length - 1) { e.selectedIndex++; mdShow(); } };
+  setLand();
+  $("go").onclick = run;
+  $("swap").onclick = () => { const a = $("teamA").value; $("teamA").value = $("teamB").value; $("teamB").value = a; run(); };
+  ["teamA", "teamB"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") run(); }));
+  document.querySelectorAll("#zrMode, #zrN, #zrJahr, #zrMonat, #zrMonJahr, #zrVon, #zrBis").forEach(el => el.addEventListener("change", zrChanged));
+  $("trGruppe").innerHTML = marketGroups(null).map((g, i) => `<option value="${i}">${g.name}</option>`).join("");
+  $("trGruppe").addEventListener("change", trendShow); $("trBy").addEventListener("change", trendShow);
+  document.querySelectorAll("#liga, #phase, #stVon, #stBis").forEach(el => el.addEventListener("change", trendShow));
+  document.querySelectorAll("#liga, #nform, #phase, #stVon, #stBis").forEach(el => el.addEventListener("change", () => { if (lastA && lastB) run(); }));
+}
+
+// ---------- Wettmärkte ----------
+// Spiel aus Sicht des Heimteams (team = null) oder eines Vereins (team = Name)
+function P(g, team) {
+  const h = !team || g.heim === team;
+  const pick = (x, y) => h ? x : y;
+  return {
+    h: pick(g.toreH, g.toreA), a: pick(g.toreA, g.toreH),
+    hh: pick(g.htH, g.htA), ha: pick(g.htA, g.htH),
+    ch: pick(g.eckenH, g.eckenA), ca: pick(g.eckenA, g.eckenH),
+    yh: pick(g.gelbH, g.gelbA), ya: pick(g.gelbA, g.gelbH),
+    rh: pick(g.rotH, g.rotA), ra: pick(g.rotA, g.rotH),
+    q1: pick(g.quote1, g.quote2), qx: g.quoteX, q2: pick(g.quote2, g.quote1)
+  };
+}
+const nn = (...v) => v.some(x => x == null);
+const res = (x, y) => x > y ? "1" : x < y ? "2" : "X";
+const k1 = v => String(v).replace(".", ",");
+function OU(label, f, lines) {   // Über/Unter-Zeilen
+  const r = [];
+  for (const l of lines) {
+    r.push([`${label} über ${k1(l)}`, o => { const v = f(o); return v == null ? null : v > l; }]);
+    r.push([`${label} unter ${k1(l)}`, o => { const v = f(o); return v == null ? null : v < l; }]);
+  }
+  return r;
+}
+const sh = o => nn(o.h, o.a, o.hh, o.ha) ? null : (o.h - o.hh);   // Tore Heim 2. HZ
+const sa = o => nn(o.h, o.a, o.hh, o.ha) ? null : (o.a - o.ha);
+const cardsH = o => nn(o.yh, o.rh) ? null : o.yh + o.rh;
+const cardsA = o => nn(o.ya, o.ra) ? null : o.ya + o.ra;
+const cardsT = o => nn(o.yh, o.rh, o.ya, o.ra) ? null : o.yh + o.rh + o.ya + o.ra;
+const cornT = o => nn(o.ch, o.ca) ? null : o.ch + o.ca;
+
+function marketGroups(team) {
+  const L = team ? { 1: "Sieg", X: "Remis", 2: "Niederlage", H: "Team", A: "Gegner" }
+                 : { 1: "Heimsieg (1)", X: "Remis (X)", 2: "Auswärtssieg (2)", H: "Heim", A: "Gast" };
+  const r1 = o => nn(o.h, o.a) ? null : res(o.h, o.a);
+  const rh = o => nn(o.hh, o.ha) ? null : res(o.hh, o.ha);
+  const r2 = o => sh(o) == null ? null : res(sh(o), sa(o));
+  const tot = o => nn(o.h, o.a) ? null : o.h + o.a;
+  const tot1 = o => nn(o.hh, o.ha) ? null : o.hh + o.ha;
+  const tot2 = o => sh(o) == null ? null : sh(o) + sa(o);
+  const is = (f, v) => o => { const x = f(o); return x == null ? null : x === v; };
+  return [
+    { name: "Ergebnis: 1X2, Doppelte Chance, Draw no Bet", open: true, rows: [
+      [L[1], is(r1, "1")], [L.X, is(r1, "X")], [L[2], is(r1, "2")],
+      [team ? "Doppelte Chance: Sieg oder Remis" : "Doppelte Chance 1X", o => { const x = r1(o); return x == null ? null : x !== "2"; }],
+      [team ? "Doppelte Chance: Remis oder Niederlage" : "Doppelte Chance X2", o => { const x = r1(o); return x == null ? null : x !== "1"; }],
+      [team ? "Doppelte Chance: kein Remis" : "Doppelte Chance 12", o => { const x = r1(o); return x == null ? null : x !== "X"; }],
+      [`Draw no Bet: ${L[1]} (ohne Remis)`, o => { const x = r1(o); return x == null || x === "X" ? null : x === "1"; }],
+      [`Draw no Bet: ${L[2]} (ohne Remis)`, o => { const x = r1(o); return x == null || x === "X" ? null : x === "2"; }]] },
+    { name: "Tore gesamt", open: true, rows: [
+      ...OU("Tore", tot, [0.5, 1.5, 2.5, 3.5, 4.5]),
+      ["0–1 Tore", o => { const t = tot(o); return t == null ? null : t <= 1; }],
+      ["2–3 Tore", o => { const t = tot(o); return t == null ? null : t >= 2 && t <= 3; }],
+      ["4–6 Tore", o => { const t = tot(o); return t == null ? null : t >= 4 && t <= 6; }],
+      ["7+ Tore", o => { const t = tot(o); return t == null ? null : t >= 7; }],
+      ["Tore gerade", o => { const t = tot(o); return t == null ? null : t % 2 === 0; }],
+      ["Tore ungerade", o => { const t = tot(o); return t == null ? null : t % 2 === 1; }]] },
+    { name: "Team-Tore", rows: [...OU(`Tore ${L.H}`, o => o.h, [0.5, 1.5, 2.5]), ...OU(`Tore ${L.A}`, o => o.a, [0.5, 1.5, 2.5])] },
+    { name: "Beide treffen, Zu Null", open: true, rows: [
+      ["Beide treffen: ja", o => nn(o.h, o.a) ? null : o.h > 0 && o.a > 0],
+      ["Beide treffen: nein", o => nn(o.h, o.a) ? null : !(o.h > 0 && o.a > 0)],
+      ["Beide treffen in der 1. HZ", o => nn(o.hh, o.ha) ? null : o.hh > 0 && o.ha > 0],
+      ["Beide treffen in der 2. HZ", o => sh(o) == null ? null : sh(o) > 0 && sa(o) > 0],
+      [`Zu Null ${L.H} (${L.A} trifft nicht)`, o => o.a == null ? null : o.a === 0],
+      [`Zu Null ${L.A} (${L.H} trifft nicht)`, o => o.h == null ? null : o.h === 0],
+      [`Sieg zu Null ${L.H}`, o => nn(o.h, o.a) ? null : o.h > 0 && o.a === 0],
+      [`Sieg zu Null ${L.A}`, o => nn(o.h, o.a) ? null : o.a > 0 && o.h === 0]] },
+    { name: "1. Halbzeit", rows: [
+      [`HZ ${L[1]}`, is(rh, "1")], [`HZ ${L.X}`, is(rh, "X")], [`HZ ${L[2]}`, is(rh, "2")],
+      ...OU("Tore 1. HZ", tot1, [0.5, 1.5, 2.5])] },
+    { name: "2. Halbzeit (Endstand minus Halbzeit)", rows: [
+      [`2. HZ ${L[1]}`, is(r2, "1")], [`2. HZ ${L.X}`, is(r2, "X")], [`2. HZ ${L[2]}`, is(r2, "2")],
+      ...OU("Tore 2. HZ", tot2, [0.5, 1.5, 2.5]),
+      ["Mehr Tore in der 1. HZ", o => tot2(o) == null ? null : tot1(o) > tot2(o)],
+      ["Mehr Tore in der 2. HZ", o => tot2(o) == null ? null : tot2(o) > tot1(o)],
+      ["Gleich viele Tore in beiden HZ", o => tot2(o) == null ? null : tot1(o) === tot2(o)]] },
+    { name: "Halbzeit / Endstand", rows: ["1", "X", "2"].flatMap(a => ["1", "X", "2"].map(b =>
+      [`${a}/${b}` + (team ? ` (${{ 1: "S", X: "U", 2: "N" }[a]}/${{ 1: "S", X: "U", 2: "N" }[b]})` : ""),
+        o => rh(o) == null || r1(o) == null ? null : rh(o) === a && r1(o) === b])) },
+    { name: "Halbzeit-Ergebnisse", dyn: o => nn(o.hh, o.ha) ? null : `${o.hh}:${o.ha}`, prefix: "HZ " },
+    { name: "Exakte Endergebnisse", dyn: o => nn(o.h, o.a) ? null : `${o.h}:${o.a}`, prefix: "" },
+    { name: "Ecken", rows: [
+      ...OU("Ecken gesamt", cornT, [7.5, 8.5, 9.5, 10.5, 11.5, 12.5]),
+      ...OU(`Ecken ${L.H}`, o => o.ch, [3.5, 4.5, 5.5, 6.5]),
+      ...OU(`Ecken ${L.A}`, o => o.ca, [3.5, 4.5, 5.5, 6.5]),
+      [`Mehr Ecken ${L.H}`, o => nn(o.ch, o.ca) ? null : o.ch > o.ca],
+      [`Mehr Ecken ${L.A}`, o => nn(o.ch, o.ca) ? null : o.ca > o.ch],
+      ["Gleich viele Ecken", o => nn(o.ch, o.ca) ? null : o.ch === o.ca]] },
+    { name: "Karten (Gelb + Rot)", rows: [
+      ...OU("Karten gesamt", cardsT, [2.5, 3.5, 4.5, 5.5, 6.5]),
+      ...OU(`Karten ${L.H}`, cardsH, [0.5, 1.5, 2.5, 3.5]),
+      ...OU(`Karten ${L.A}`, cardsA, [0.5, 1.5, 2.5, 3.5]),
+      ["Rote Karte im Spiel: ja", o => nn(o.rh, o.ra) ? null : o.rh + o.ra > 0],
+      ["Rote Karte im Spiel: nein", o => nn(o.rh, o.ra) ? null : o.rh + o.ra === 0]] },
+    { name: "Quoten (vor dem Spiel)", rows: [
+      [`Ø Quote ${L[1]}`, o => o.q1, "avg"], [`Ø Quote ${L.X}`, o => o.qx, "avg"], [`Ø Quote ${L[2]}`, o => o.q2, "avg"],
+      ["Favorit gewinnt", o => nn(o.q1, o.q2, o.h, o.a) || o.q1 === o.q2 ? null : (o.q1 < o.q2 ? o.h > o.a : o.a > o.h)],
+      ["Außenseiter gewinnt", o => nn(o.q1, o.q2, o.h, o.a) || o.q1 === o.q2 ? null : (o.q1 < o.q2 ? o.a > o.h : o.h > o.a)],
+      ["Remis", o => nn(o.q1, o.q2, o.h, o.a) || o.q1 === o.q2 ? null : o.h === o.a],
+      ...(team ? [["Team war Favorit", o => nn(o.q1, o.q2) ? null : o.q1 < o.q2]] : [])] }
+  ];
+}
+// Zeilen einer Gruppe (dynamische Gruppen: häufigste Spielstände über alle Spalten)
+function groupRows(gr, cols) {
+  if (!gr.dyn) return gr.rows;
+  const cnt = {};
+  cols.forEach(c => c.objs.forEach(o => { const k = gr.dyn(o); if (k) cnt[k] = (cnt[k] || 0) + 1; }));
+  const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 10);
+  const rows = top.map(k => [gr.prefix + k, o => { const x = gr.dyn(o); return x == null ? null : x === k; }]);
+  if (Object.keys(cnt).length > 10) rows.push(["andere", o => { const x = gr.dyn(o); return x == null ? null : !top.includes(x); }]);
+  return rows;
+}
+function cellStat(f, objs, kind) {
+  const v = objs.map(f).filter(x => x != null);
+  if (!v.length) return null;
+  if (kind === "avg") return { avg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length };
+  const k = v.filter(Boolean).length;
+  return { k, n: v.length, p: 100 * k / v.length };
+}
+function cellHtml(st, color) {
+  if (!st) return `<td class="mk">–</td>`;
+  if (st.avg != null) return `<td class="mk"><b>${st.avg.toFixed(2).replace(".", ",")}</b> <small>(${st.n})</small></td>`;
+  return `<td class="mk"><div class="bar"><span style="width:${st.p.toFixed(0)}%;background:${color}"></span></div><b>${Math.round(st.p)} %</b> <small>${st.k}/${st.n}</small></td>`;
+}
+// cols: [{title, objs, color}]
+function renderMarkets(cols, team) {
+  let s = `<div class="markets">`;
+  for (const gr of marketGroups(team)) {
+    const rows = groupRows(gr, cols);
+    const any = rows.some(([, f, kind]) => cols.some(c => cellStat(f, c.objs, kind)));
+    s += `<details${gr.open && any ? " open" : ""}><summary>${gr.name}${any ? "" : ` <span class="muted">– keine Daten</span>`}</summary>`;
+    if (!any) { s += `<p class="empty">Für diese Auswahl gibt es in der Quelle keine Daten dazu.</p></details>`; continue; }
+    s += `<div class="tablewrap"><table><tr><th class="l">Markt</th>${cols.map(c => `<th>${c.title}</th>`).join("")}</tr>`;
+    for (const [label, f, kind] of rows) s += `<tr><td class="l">${esc(label)}</td>${cols.map(c => cellHtml(cellStat(f, c.objs, kind), c.color || "#5b6b8c")).join("")}</tr>`;
+    s += `</table></div></details>`;
+  }
+  return s + `</div><p class="muted">Prozent = Anteil der Spiele mit Daten, dahinter Anzahl Treffer/Spiele. Über/Unter: z. B. „über 2,5“ = 3 oder mehr.</p>`;
+}
+
+// Trend-Tabelle: Zeile = Spieltag / Monat / Saison / Jahr, Spalten = Märkte einer Gruppe
+const MONATE = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+function trendKey(g, by) {
+  if (by === "monat") return [g.datum.slice(0, 7), MONATE[+g.datum.slice(5, 7) - 1] + " " + g.datum.slice(0, 4)];
+  if (by === "jahr") return [g.datum.slice(0, 4), g.datum.slice(0, 4)];
+  if (by === "saison") return [g.saison, g.saison];
+  const po = g.phase === "Play-offs";
+  return [(po ? "P" : "R") + String(g.spieltag).padStart(3, "0"), (po ? "Play-off " : "Spieltag ") + g.spieltag];
+}
+function renderTrend(gs, groupIdx, by) {
+  const gr = marketGroups(null)[groupIdx];
+  const objsAll = gs.map(g => P(g));
+  const rows = groupRows(gr, [{ objs: objsAll }]);
+  const any = rows.some(([, f, kind]) => cellStat(f, objsAll, kind));
+  if (!gs.length) return `<p class="empty">Keine Spiele mit diesen Filtern.</p>`;
+  if (!any) return `<p class="empty">Keine Daten für „${gr.name}“ mit diesen Filtern (die Quelle hat diese Werte nicht).</p>`;
+  const groups = new Map();
+  for (const g of gs) { const [k, lab] = trendKey(g, by); if (!groups.has(k)) groups.set(k, { lab, gs: [] }); groups.get(k).gs.push(g); }
+  const keys = [...groups.keys()].sort();
+  const pc = (f, objs, kind) => { const st = cellStat(f, objs, kind); if (!st) return `<td>–</td>`;
+    if (st.avg != null) return `<td>${st.avg.toFixed(2).replace(".", ",")}</td>`;
+    return `<td style="background:rgba(31,111,209,${(st.p / 100 * 0.55).toFixed(2)})" title="${st.k}/${st.n}">${Math.round(st.p)}</td>`; };
+  let s = `<div class="tablewrap"><table class="season"><tr><th class="l">${{ spieltag: "Spieltag", monat: "Monat", saison: "Saison", jahr: "Jahr" }[by]}</th><th>Spiele</th>${rows.map(r => `<th>${esc(r[0])}</th>`).join("")}</tr>`;
+  for (const k of keys) {
+    const objs = groups.get(k).gs.map(g => P(g));
+    s += `<tr><td class="l">${groups.get(k).lab}</td><td>${objs.length}</td>${rows.map(([, f, kind]) => pc(f, objs, kind)).join("")}</tr>`;
+  }
+  s += `<tr style="font-weight:700"><td class="l">Gesamt</td><td>${objsAll.length}</td>${rows.map(([, f, kind]) => pc(f, objsAll, kind)).join("")}</tr>`;
+  return s + `</table></div><p class="muted">Werte in Prozent der Spiele je Zeile (Quoten: Durchschnitt). Je dunkler, desto häufiger. Maus auf eine Zahl zeigt Treffer/Spiele. 1 = Heimsieg, 2 = Auswärtssieg.</p>`;
+}
+
+// ---------- Zeitraum ----------
+function isoToday() { const d = new Date(); return d.toISOString().slice(0, 10); }
+function dateRange() {
+  const m = $("zrMode").value;
+  if (m === "jahre") { const d = new Date(); d.setFullYear(d.getFullYear() - +$("zrN").value); return [d.toISOString().slice(0, 10), "9999"]; }
+  if (m === "kj") { const y = $("zrJahr").value; return [`${y}-01-01`, `${y}-12-31`]; }
+  if (m === "monat") { const p = `${$("zrMonJahr").value}-${$("zrMonat").value}`; return [`${p}-01`, `${p}-31`]; }
+  if (m === "datum") return [$("zrVon").value || "0000", $("zrBis").value || "9999"];
+  return ["0000", "9999"];
+}
+function zrChanged() {
+  const m = $("zrMode").value;
+  $("zrJahre").hidden = m !== "jahre"; $("zrKJ").hidden = m !== "kj"; $("zrMon").hidden = m !== "monat"; $("zrDat").hidden = m !== "datum";
+  trendShow();
+  if (lastA && lastB) run();
+}
+function trendShow() {
+  if (!$("trGruppe").options.length) return;
+  $("trOut").innerHTML = renderTrend(filtered(), +$("trGruppe").value, $("trBy").value);
+}
+
+// ---------- Spieltag-Übersicht ----------
+function mdGames() { const l = +$("mdLiga").value; return landGames().filter(g => g.liga === l); }
+function mdSeasons() {
+  const ss = [...new Set(mdGames().map(g => g.saison))].sort();
+  $("mdSaison").innerHTML = ss.map(s => `<option>${s}</option>`).join("");
+  if (ss.length) $("mdSaison").value = ss[ss.length - 1];
+  mdDays();
+}
+function mdDays() {
+  const gs = mdGames().filter(g => g.saison === $("mdSaison").value);
+  const keys = [...new Set(gs.map(g => (g.phase === "Play-offs" ? "P" : "R") + "|" + g.spieltag))]
+    .sort((a, b) => a[0] === b[0] ? +a.slice(2) - +b.slice(2) : (a[0] === "R" ? -1 : 1));
+  $("mdTag").innerHTML = keys.map(k => `<option value="${k}">${k[0] === "R" ? "Spieltag " : "Play-off "}${k.slice(2)}</option>`).join("");
+  // zuletzt gespielter Spieltag vorauswählen
+  if (keys.length) { const last = gs[gs.length - 1]; $("mdTag").value = (last.phase === "Play-offs" ? "P" : "R") + "|" + last.spieltag; }
+  mdShow();
+}
+function mdShow() {
+  const k = $("mdTag").value;
+  if (!k) { $("mdOut").innerHTML = `<p class="empty">Keine Spiele.</p>`; return; }
+  const ph = k[0] === "R" ? "Regulär" : "Play-offs", st = +k.slice(2);
+  const gs = mdGames().filter(g => g.saison === $("mdSaison").value && g.phase === ph && g.spieltag === st);
+  const avgOf = f => { const v = gs.map(f).filter(x => x != null); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(2).replace(".", ",") : "–"; };
+  const tiles = [[gs.length, "Spiele"], [avgOf(g => g.toreH + g.toreA), "Ø Tore"], [avgOf(g => g.htH == null ? null : g.htH + g.htA), "Ø Tore 1. HZ"],
+    [avgOf(g => g.eckenH == null ? null : g.eckenH + g.eckenA), "Ø Ecken"],
+    [avgOf(g => g.gelbH == null || g.rotH == null ? null : g.gelbH + g.gelbA + g.rotH + g.rotA), "Ø Karten"]];
+  let s = `<div class="tiles">` + tiles.map(t => `<div class="tile"><div class="v">${t[0]}</div><div class="l">${t[1]}</div></div>`).join("") + `</div>`;
+  s += `<div class="tablewrap" style="margin-top:10px"><table><tr><th>Datum</th><th class="l">Heim</th><th class="l">Gast</th><th>Endstand</th><th>HZ</th><th>Ecken</th><th>Gelb</th><th>Rot</th><th>Schüsse</th><th>Quote 1</th><th>X</th><th>2</th></tr>`;
+  for (const g of gs) s += `<tr><td>${deDate(g.datum)}</td><td class="l">${esc(g.heim)}</td><td class="l">${esc(g.gast)}</td><td><b>${dash(g.toreH, g.toreA)}</b></td><td>${dash(g.htH, g.htA)}</td><td>${dash(g.eckenH, g.eckenA)}</td><td>${dash(g.gelbH, g.gelbA)}</td><td>${dash(g.rotH, g.rotA)}</td><td>${dash(g.schuesseH, g.schuesseA)}</td><td>${q(g.quote1)}</td><td>${q(g.quoteX)}</td><td>${q(g.quote2)}</td></tr>`;
+  s += `</table></div><p class="muted">Spieltage sind aus der Reihenfolge der Spiele berechnet und können bei Nachholspielen vom offiziellen Spieltag abweichen.</p>`;
+  const season = mdGames().filter(g => g.saison === $("mdSaison").value);
+  s += `<h3>Wettmärkte für diesen Spieltag</h3>` + renderMarkets([
+    { title: `${k[0] === "R" ? "Spieltag" : "Play-off"} ${st}<br><small>${gs.length} Spiele</small>`, objs: gs.map(g => P(g)), color: "#1f6fd1" },
+    { title: `Ganze Saison ${esc($("mdSaison").value)}<br><small>${season.length} Spiele</small>`, objs: season.map(g => P(g)), color: "#8a94a8" }], null);
+  $("mdOut").innerHTML = s;
+}
+
+function deDate(iso) { const [y, m, d] = iso.split("-"); return `${d}.${m}.${y.slice(2)}`; }
+
+// ---------- Tippfehler-tolerante Suche ----------
+function norm(s) {
+  return s.toLowerCase().replace(/ı/g, "i").replace(/ß/g, "ss").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ə/g, "e").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+const ALIAS = { brugge: "Club Brugge", clubbrugge: "Club Brugge", brugges: "Club Brugge", union: "Union SG", unionsg: "Union SG", stgilloise: "Union SG", saintgilloise: "Union SG", usg: "Union SG", standardluik: "Standard", standardliege: "Standard", standardluttich: "Standard", luttich: "Standard", liege: "Standard", leuven: "OH Leuven", ohl: "OH Leuven", oudheverleeleuven: "OH Leuven", sinttruiden: "St. Truiden", sttruiden: "St. Truiden", stvv: "St. Truiden", truiden: "St. Truiden", waregem: "Zulte Waregem", zulte: "Zulte Waregem", essevee: "Zulte Waregem", cercle: "Cercle Brugge", royalantwerp: "Antwerp", antwerpen: "Antwerp", rsca: "Anderlecht", krcgenk: "Genk", kaagent: "Gent", kvmechelen: "Mechelen", lalouviere: "La Louviere", raal: "La Louviere", molenbeek: "RWD Molenbeek", rwdm: "RWD Molenbeek", beerschotva: "Beerschot", kortryk: "Kortrijk" };
+function resolveTeam(input) {
+  const q = norm(input || "");
+  if (!q) return { team: null, note: "" };
+  if (ALIAS[q] && TEAMS.includes(ALIAS[q])) return { team: ALIAS[q], note: ALIAS[q] !== input ? `→ ${ALIAS[q]}` : "" };
+  let exact = TEAMS.find(t => norm(t) === q);
+  if (exact) return { team: exact, note: "" };
+  const part = TEAMS.filter(t => norm(t).includes(q) || (q.length >= 4 && q.includes(norm(t))));
+  if (part.length === 1) return { team: part[0], note: `→ ${part[0]}` };
+  if (part.length > 1) {
+    // mehrere Treffer: den Verein mit den meisten Spielen nehmen, die anderen nennen
+    part.sort((a, b) => (GAMECOUNT[b] || 0) - (GAMECOUNT[a] || 0));
+    return { team: part[0], note: `→ ${part[0]} (oder: ${part.slice(1, 4).join(", ")})` };
+  }
+  let best = null, bestScore = 1e9;
+  for (const t of TEAMS) {
+    const nt = norm(t);
+    let sc = lev(q, nt);
+    // Teilwort-Vergleich (z. B. "brüge" gegen "brugge")
+    for (const w of t.toLowerCase().split(/[\s.\-]+/)) sc = Math.min(sc, lev(q, norm(w)) + 1);
+    if (sc < bestScore) { bestScore = sc; best = t; }
+  }
+  // Auch die Kurznamen prüfen (z. B. "bruge" -> "brugge" -> Club Brugge)
+  for (const [k, t] of Object.entries(ALIAS)) {
+    const sc = lev(q, k);
+    if (sc < bestScore && TEAMS.includes(t)) { bestScore = sc; best = t; }
+  }
+  if (best && bestScore <= Math.max(2, Math.floor(q.length / 3))) return { team: best, note: `→ ${best} (meintest du das?)` };
+  if (part.length > 1) return { team: null, note: "Mehrdeutig: " + part.join(", ") };
+  return { team: null, note: "Nicht gefunden" };
+}
+
+// ---------- Filter ----------
+function filtered() {
+  const liga = +$("liga").value, land = $("land").value, ph = $("phase").value;
+  const von = +$("stVon").value || 0, bis = +$("stBis").value || 999;
+  const [dv, db] = dateRange();
+  const ss = new Set([...document.querySelectorAll(".ss:checked")].map(e => e.value));
+  return ALL.filter(g => g.land === land && (!liga || g.liga === liga) && ss.has(g.saison) && (!ph || g.phase === ph)
+    && (g.spieltag == null || (g.spieltag >= von && g.spieltag <= bis)) && g.datum >= dv && g.datum <= db);
+}
+
+// ---------- Sicht eines Teams auf ein Spiel ----------
+function view(team, g) {
+  const h = g.heim === team; if (!h && g.gast !== team) return null;
+  const S = h ? "H" : "A", O = h ? "A" : "H";
+  const sum = (a, b) => a == null || b == null ? null : a + b;
+  const r = {
+    g, heim: h, gegner: h ? g.gast : g.heim,
+    tore: g["tore" + S], gegen: g["tore" + O],
+    hz: g["ht" + S], hzg: g["ht" + O],
+    ecken: g["ecken" + S], eckenG: g["ecken" + O],
+    gelb: g["gelb" + S], rot: g["rot" + S], gelbG: g["gelb" + O], rotG: g["rot" + O],
+    sch: g["schuesse" + S], aufs: g["aufsTor" + S]
+  };
+  r.ges = sum(r.tore, r.gegen);
+  r.hzges = sum(r.hz, r.hzg);
+  r.eckenGes = sum(r.ecken, r.eckenG);
+  r.karten = r.gelb == null || r.rot == null ? null : r.gelb + r.rot;
+  r.kartenGes = [r.gelb, r.rot, r.gelbG, r.rotG].some(v => v == null) ? null : r.gelb + r.rot + r.gelbG + r.rotG;
+  r.res = r.tore == null ? null : r.tore > r.gegen ? "S" : r.tore < r.gegen ? "N" : "U";
+  return r;
+}
+function teamRows(team, games) { return games.map(g => view(team, g)).filter(Boolean); }
+
+// ---------- Kennzahlen ----------
+function mean(rows, f) { const v = rows.map(f).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+function share(rows, f, cond) { const v = rows.map(f).filter(x => x != null); return v.length ? 100 * v.filter(cond).length / v.length : null; }
+const METRICS = [
+  ["Spiele", rows => rows.length, "n"],
+  ["Tore", rows => mean(rows, r => r.tore)],
+  ["Gegentore", rows => mean(rows, r => r.gegen)],
+  ["Tore im Spiel", rows => mean(rows, r => r.ges)],
+  ["Über 1,5 Tore", rows => share(rows, r => r.ges, v => v > 1.5), "%"],
+  ["Über 2,5 Tore", rows => share(rows, r => r.ges, v => v > 2.5), "%"],
+  ["Über 3,5 Tore", rows => share(rows, r => r.ges, v => v > 3.5), "%"],
+  ["Beide treffen", rows => share(rows, r => r.tore == null ? null : (r.tore > 0 && r.gegen > 0 ? 1 : 0), v => v === 1), "%"],
+  ["Zu Null (kein Gegentor)", rows => share(rows, r => r.gegen, v => v === 0), "%"],
+  ["HZ-Tore (eigene)", rows => mean(rows, r => r.hz)],
+  ["HZ-Tore im Spiel", rows => mean(rows, r => r.hzges)],
+  ["HZ über 0,5", rows => share(rows, r => r.hzges, v => v > 0.5), "%"],
+  ["HZ über 1,5", rows => share(rows, r => r.hzges, v => v > 1.5), "%"],
+  ["Führung zur HZ", rows => share(rows, r => r.hz == null ? null : r.hz - r.hzg, v => v > 0), "%"],
+  ["Ecken eigene", rows => mean(rows, r => r.ecken), "", "ecken"],
+  ["Ecken Gegner", rows => mean(rows, r => r.eckenG), "", "ecken"],
+  ["Ecken gesamt", rows => mean(rows, r => r.eckenGes), "", "ecken"],
+  ["Ecken über 8,5", rows => share(rows, r => r.eckenGes, v => v > 8.5), "%", "ecken"],
+  ["Ecken über 9,5", rows => share(rows, r => r.eckenGes, v => v > 9.5), "%", "ecken"],
+  ["Ecken über 10,5", rows => share(rows, r => r.eckenGes, v => v > 10.5), "%", "ecken"],
+  ["Gelbe Karten (eigene)", rows => mean(rows, r => r.gelb), "", "karten"],
+  ["Rote Karten (eigene)", rows => mean(rows, r => r.rot), "", "karten"],
+  ["Karten gesamt im Spiel", rows => mean(rows, r => r.kartenGes), "", "karten"],
+  ["Karten über 3,5", rows => share(rows, r => r.kartenGes, v => v > 3.5), "%", "karten"],
+  ["Karten über 4,5", rows => share(rows, r => r.kartenGes, v => v > 4.5), "%", "karten"],
+  ["Schüsse", rows => mean(rows, r => r.sch)],
+  ["Schüsse aufs Tor", rows => mean(rows, r => r.aufs)]
+];
+function fmt(v, unit) {
+  if (v == null) return "–";
+  if (unit === "n") return String(v);
+  if (unit === "%") return Math.round(v) + " %";
+  return v.toFixed(2).replace(".", ",");
+}
+const dash = (a, b) => a == null || b == null ? "–" : `${a}:${b}`;
+const q = v => v == null ? "–" : v.toFixed(2).replace(".", ",");
+
+// ---------- Hauptlauf ----------
+function run() {
+  const ra = resolveTeam($("teamA").value), rb = resolveTeam($("teamB").value);
+  $("hintA").textContent = ra.note; $("hintB").textContent = rb.note;
+  if (!ra.team || !rb.team) {
+    $("out").innerHTML = `<section class="card"><p class="empty">Bitte zwei gültige Vereine eingeben. Die Vorschlagsliste erscheint beim Tippen.</p></section>`;
+    return;
+  }
+  if (ra.team === rb.team) { $("out").innerHTML = `<section class="card"><p class="empty">Bitte zwei verschiedene Vereine wählen.</p></section>`; return; }
+  const A = lastA = ra.team, B = lastB = rb.team;
+  const N = +$("nform").value;
+  const games = filtered();
+  const rowsA = teamRows(A, games), rowsB = teamRows(B, games);
+  let html = "";
+  html += h2hSection(A, B, games);
+  html += formSection(A, B, rowsA, rowsB, N);
+  html += avgSection(A, B, rowsA, rowsB, N);
+  html += chartSection(A, B, rowsA, rowsB);
+  html += marketSection(A, B, rowsA, rowsB, N, games);
+  $("out").innerHTML = html;
+  document.querySelectorAll(".vm").forEach(b => b.onclick = () => { venueMode = b.dataset.m; run(); });
+}
+
+function missingNote(rows, label) {
+  if (!rows.length) return "";
+  const noC = rows.filter(r => r.eckenGes == null).length, noK = rows.filter(r => r.kartenGes == null).length;
+  const parts = [];
+  if (noC) parts.push(`Ecken fehlen in ${noC} von ${rows.length} Spielen`);
+  if (noK) parts.push(`Karten fehlen in ${noK} von ${rows.length} Spielen`);
+  return parts.length ? `<div class="warn">${label}: ${parts.join(", ")}. Durchschnitte zählen nur Spiele mit Daten.</div>` : "";
+}
+
+// 1) Direkte Duelle
+function h2hSection(A, B, games) {
+  const h = games.filter(g => (g.heim === A && g.gast === B) || (g.heim === B && g.gast === A));
+  let s = `<section class="card"><h2>1. Direkte Duelle: <span class="ta">${esc(A)}</span> gegen <span class="tb">${esc(B)}</span></h2>`;
+  if (!h.length) return s + `<p class="empty">Keine direkten Duelle mit den gewählten Filtern.</p></section>`;
+  const rows = h.map(g => view(A, g));
+  const wA = rows.filter(r => r.res === "S").length, d = rows.filter(r => r.res === "U").length, wB = rows.filter(r => r.res === "N").length;
+  const tiles = [
+    [wA, `Siege ${A}`, "a"], [d, "Remis", ""], [wB, `Siege ${B}`, "b"],
+    [fmt(mean(rows, r => r.ges)), "Ø Tore"],
+    [fmt(share(rows, r => r.ges, v => v > 2.5), "%"), "Über 2,5"],
+    [fmt(share(rows, r => r.tore == null ? null : (r.tore > 0 && r.gegen > 0 ? 1 : 0), v => v === 1), "%"), "Beide treffen"],
+    [fmt(mean(rows, r => r.hzges)), "Ø Tore 1. HZ"],
+    [fmt(mean(rows, r => r.eckenGes)), "Ø Ecken"],
+    [fmt(mean(rows, r => r.kartenGes)), "Ø Karten"]
+  ];
+  s += `<div class="tiles">` + tiles.map(t => `<div class="tile ${t[2] || ""}"><div class="v">${t[0]}</div><div class="l">${esc(t[1])}</div></div>`).join("") + `</div>`;
+  s += missingNote(rows, "Direkte Duelle");
+  s += `<h3>Alle Duelle (${h.length})</h3><div class="tablewrap"><table><tr><th>Datum</th><th>Saison</th><th>Liga</th><th>Spieltag</th><th class="l">Heim</th><th class="l">Gast</th><th>Endstand</th><th>HZ</th><th>Ecken</th><th>Gelb</th><th>Rot</th><th>Schüsse</th><th>Quote 1</th><th>X</th><th>2</th></tr>`;
+  for (const g of h.slice().reverse()) {
+    const cls = t => t === A ? "ta" : "tb";
+    s += `<tr><td>${deDate(g.datum)}</td><td>${g.saison}</td><td>${g.liga}</td><td>${stLabel(g)}</td><td class="l ${cls(g.heim)}">${esc(g.heim)}</td><td class="l ${cls(g.gast)}">${esc(g.gast)}</td><td><b>${dash(g.toreH, g.toreA)}</b></td><td>${dash(g.htH, g.htA)}</td><td>${dash(g.eckenH, g.eckenA)}</td><td>${dash(g.gelbH, g.gelbA)}</td><td>${dash(g.rotH, g.rotA)}</td><td>${dash(g.schuesseH, g.schuesseA)}</td><td>${q(g.quote1)}</td><td>${q(g.quoteX)}</td><td>${q(g.quote2)}</td></tr>`;
+  }
+  return s + `</table></div></section>`;
+}
+
+// 2) Form
+function formSection(A, B, rowsA, rowsB, N) {
+  const one = (T, rows, cls) => {
+    const last = rows.slice(-N).reverse();
+    if (!last.length) return `<div><h3 class="${cls}">${esc(T)}</h3><p class="empty">Keine Spiele mit diesen Filtern.</p></div>`;
+    const pts = last.reduce((a, r) => a + (r.res === "S" ? 3 : r.res === "U" ? 1 : 0), 0);
+    let s = `<div><h3 class="${cls}">${esc(T)} <span class="muted" style="font-weight:400">– letzte ${last.length} Spiele, ${pts} Punkte (neuestes links)</span></h3><div class="form">`;
+    s += last.map(r => `<span class="fx ${r.res}" title="${deDate(r.g.datum)} ${esc(r.g.heim)} ${dash(r.g.toreH, r.g.toreA)} ${esc(r.g.gast)}">${r.res}</span>`).join("");
+    s += `</div><div class="tablewrap"><table><tr><th>Datum</th><th>Spieltag</th><th>H/A</th><th class="l">Gegner</th><th>Erg.</th><th>HZ</th><th>Ecken</th><th>Karten</th></tr>`;
+    for (const r of last) s += `<tr><td>${deDate(r.g.datum)}</td><td>${stLabel(r.g)}</td><td>${r.heim ? "H" : "A"}</td><td class="l">${esc(r.gegner)}</td><td class="res-${r.res}">${dash(r.tore, r.gegen)}</td><td>${dash(r.hz, r.hzg)}</td><td>${dash(r.ecken, r.eckenG)}</td><td>${r.karten == null ? "–" : r.karten}</td></tr>`;
+    return s + `</table></div></div>`;
+  };
+  return `<section class="card"><h2>2. Aktuelle Form</h2><p class="muted">S = Sieg, U = Unentschieden, N = Niederlage. Ergebnis, HZ und Ecken aus Sicht des Vereins (eigene:Gegner).</p><div class="two">${one(A, rowsA, "ta")}${one(B, rowsB, "tb")}</div></section>`;
+}
+
+// 3) Durchschnittswerte
+function marketSection(A, B, rowsA, rowsB, N, games) {
+  let fa = rowsA, fb = rowsB, la = "alle", lb = "alle";
+  if (venueMode === "abh") { fa = rowsA.filter(r => r.heim); fb = rowsB.filter(r => !r.heim); la = "heim"; lb = "auswärts"; }
+  if (venueMode === "aah") { fa = rowsA.filter(r => !r.heim); fb = rowsB.filter(r => r.heim); la = "auswärts"; lb = "heim"; }
+  const h = games.filter(g => (g.heim === A && g.gast === B) || (g.heim === B && g.gast === A));
+  const cols = [
+    { title: `Direkte Duelle<br><small>Sicht ${esc(A)}, ${h.length} Spiele</small>`, objs: h.map(g => P(g, A)), color: "#6b4fbb" },
+    { title: `<span class="ta">${esc(A)}</span><br><small>${la}, ${fa.length} Spiele</small>`, objs: fa.map(r => P(r.g, A)), color: "#1f6fd1" },
+    { title: `<span class="ta">${esc(A)}</span><br><small>letzte ${Math.min(N, fa.length)} (${la})</small>`, objs: fa.slice(-N).map(r => P(r.g, A)), color: "#1f6fd1" },
+    { title: `<span class="tb">${esc(B)}</span><br><small>${lb}, ${fb.length} Spiele</small>`, objs: fb.map(r => P(r.g, B)), color: "#e8780c" },
+    { title: `<span class="tb">${esc(B)}</span><br><small>letzte ${Math.min(N, fb.length)} (${lb})</small>`, objs: fb.slice(-N).map(r => P(r.g, B)), color: "#e8780c" }];
+  return `<section class="card"><h2>5. Wettmärkte</h2><p class="muted">Alles aus Sicht des jeweiligen Vereins: „Team“ = der Verein, „Gegner“ = sein Gegner. Heim/Auswärts-Umschalter von Abschnitt 3 gilt auch hier.</p>${renderMarkets(cols, true)}</section>`;
+}
+
+function avgSection(A, B, rowsA, rowsB, N) {
+  let fa = rowsA, fb = rowsB, la = "alle", lb = "alle";
+  if (venueMode === "abh") { fa = rowsA.filter(r => r.heim); fb = rowsB.filter(r => !r.heim); la = "nur heim"; lb = "nur auswärts"; }
+  if (venueMode === "aah") { fa = rowsA.filter(r => !r.heim); fb = rowsB.filter(r => r.heim); la = "nur auswärts"; lb = "nur heim"; }
+  const lastA = fa.slice(-N), lastB = fb.slice(-N);
+  const btn = (m, t) => `<button class="sec vm ${venueMode === m ? "on" : ""}" data-m="${m}">${t}</button>`;
+  let s = `<section class="card"><h2>3. Durchschnittswerte</h2><div class="row" style="margin-bottom:10px">${btn("alle", "Alle Spiele")}${btn("abh", `${esc(A)} heim + ${esc(B)} auswärts`)}${btn("aah", `${esc(A)} auswärts + ${esc(B)} heim`)}</div>`;
+  s += missingNote(fa, A) + missingNote(fb, B);
+  s += `<div class="tablewrap"><table><tr><th class="l">Wert</th><th class="ta">${esc(A)}<br><small>${la}</small></th><th class="ta">${esc(A)}<br><small>letzte ${N} (${la})</small></th><th class="tb">${esc(B)}<br><small>${lb}</small></th><th class="tb">${esc(B)}<br><small>letzte ${N} (${lb})</small></th></tr>`;
+  for (const [name, f, unit] of METRICS) {
+    s += `<tr><td class="l">${name}</td><td>${fmt(f(fa), unit)}</td><td>${fmt(f(lastA), unit)}</td><td>${fmt(f(fb), unit)}</td><td>${fmt(f(lastB), unit)}</td></tr>`;
+  }
+  return s + `</table></div><p class="muted">Ø = Durchschnitt pro Spiel. Prozent = Anteil der Spiele. „Karten gesamt“ zählt gelbe und rote Karten beider Teams.</p></section>`;
+}
+
+// 4) Diagramme
+const CHARTS = [
+  ["Ø Tore", rows => mean(rows, r => r.tore)],
+  ["Ø Gegentore", rows => mean(rows, r => r.gegen)],
+  ["Ø Tore im Spiel", rows => mean(rows, r => r.ges)],
+  ["Anteil Über 2,5 Tore (%)", rows => share(rows, r => r.ges, v => v > 2.5), "%"],
+  ["Ø Tore 1. Halbzeit (Spiel)", rows => mean(rows, r => r.hzges)],
+  ["Ø Ecken gesamt (Spiel)", rows => mean(rows, r => r.eckenGes)],
+  ["Ø eigene Ecken", rows => mean(rows, r => r.ecken)],
+  ["Ø eigene Karten (gelb + rot)", rows => mean(rows, r => r.karten)]
+];
+function chartSection(A, B, rowsA, rowsB) {
+  const seasons = [...new Set([...rowsA, ...rowsB].map(r => r.g.saison))].sort();
+  if (!seasons.length) return "";
+  let s = `<section class="card"><h2>4. Verlauf pro Saison</h2><div class="legend"><span class="la">${esc(A)}</span><span class="lb">${esc(B)}</span></div><div class="charts">`;
+  for (const [title, f, unit] of CHARTS) {
+    const data = seasons.map(se => [se, f(rowsA.filter(r => r.g.saison === se)), f(rowsB.filter(r => r.g.saison === se))]);
+    s += `<div class="chart"><h4>${title}</h4>${barSvg(data, unit)}</div>`;
+  }
+  return s + `</div><p class="muted">Kein Balken = in dieser Saison keine Spiele oder keine Daten (z. B. andere Liga).</p></section>`;
+}
+function barSvg(data, unit) {
+  const W = 360, H = 190, L = 34, R = 6, T = 14, Bm = 26;
+  let max = Math.max(0, ...data.flatMap(d => [d[1] || 0, d[2] || 0]));
+  if (unit === "%") max = 100; else max = niceMax(max);
+  const pw = W - L - R, ph = H - T - Bm, gw = pw / data.length, bw = Math.min(22, gw / 2 - 4);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = max * i / 4, y = T + ph - ph * i / 4;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#e7e9ee"/><text x="${L - 4}" y="${y + 4}" font-size="10" text-anchor="end" fill="#677084">${fmtAxis(v)}</text>`;
+  }
+  data.forEach((d, i) => {
+    const cx = L + gw * i + gw / 2;
+    [[d[1], "#1f6fd1", -1], [d[2], "#e8780c", 1]].forEach(([v, col, side]) => {
+      if (v == null) return;
+      const h = max ? ph * v / max : 0, x = side < 0 ? cx - bw - 1 : cx + 1, y = T + ph - h;
+      const lbl = unit === "%" ? Math.round(v) + "%" : v.toFixed(1).replace(".", ",");
+      s += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h, 0.5)}" rx="2" fill="${col}"><title>${d[0]}: ${lbl}</title></rect>`;
+      if (bw >= 14) s += `<text x="${x + bw / 2}" y="${y - 3}" font-size="9" text-anchor="middle" fill="#3a4152">${lbl}</text>`;
+    });
+    s += `<text x="${cx}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#3a4152">${d[0].replace("20", "")}</text>`;
+  });
+  return s + `</svg>`;
+}
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v * 1.08) return m * p; return 10 * p; }
+function fmtAxis(v) { return (Math.round(v * 10) / 10).toString().replace(".", ","); }
+init();
+</script>
+<script src="suche.js"></script>
+</body>
+</html>
