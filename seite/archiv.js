@@ -13,10 +13,10 @@
   function code() {
     try { return sessionStorage.getItem("fb-z") || localStorage.getItem("fb-zugang"); } catch (e) { return null; }
   }
-  async function hole() {
+  async function hole(datei = "archiv") {
     const c = code() || prompt("Zugangscode");
     if (!c) throw new Error("code");
-    const buf = await (await fetch("inhalt/archiv.bin?v=" + (window.ARCHIV_STAND || ""), { cache: "no-cache" })).arrayBuffer();
+    const buf = await (await fetch("inhalt/" + datei + ".bin?v=" + (window.ARCHIV_STAND || ""), { cache: "no-cache" })).arrayBuffer();
     const b = new Uint8Array(buf);
     if (b.length < 40 || String.fromCharCode(b[0], b[1], b[2]) !== "FB1") throw new Error("netz");
     const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(c), "PBKDF2", false, ["deriveKey"]);
@@ -25,7 +25,7 @@
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(19, 31) }, key, b.slice(31));
     const txt = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     const d = JSON.parse(txt);
-    d.vn = d.vereine.map(norm);
+    if (d.vereine) d.vn = d.vereine.map(norm);
     return d;
   }
   function f(i, c) { return A.s[c][i]; }
@@ -118,6 +118,58 @@
     $("arZu").onclick = zu;
   }
   $("arGo").onclick = suche;
+
+  // ---------- Schiedsrichter-Liste (FIFA 2026 + Liga-Schiedsrichter) ----------
+  let SR = null;
+  const key = (ini, nach) => (ini || "").slice(0, 1).toLowerCase() + "|" + norm(nach);
+  function datenKey(n) { const t = n.trim().split(/\s+/); return t.length < 2 ? "|" + norm(t[0]) : key(t[0], t[t.length - 1]); }
+  function listenKey(n) {  // FIFA-Schreibweise: NACHNAME Vorname
+    const t = n.trim().split(/\s+/), gross = t.filter(x => x === x.toUpperCase() && /[A-ZÀ-Þ]/.test(x)), rest = t.filter(x => !gross.includes(x));
+    if (!gross.length) return datenKey(n);  // normale Schreibweise: Vorname Nachname
+    if (!rest.length) return "|" + norm(t[t.length - 1]);
+    return key(rest[0], gross[gross.length - 1]);
+  }
+  function statistik() {
+    const m = {};
+    for (const g of (window.SPIELE || [])) {
+      if (!g.schiri) continue;
+      const k = g.land + "#" + datenKey(g.schiri), s = m[k] || (m[k] = { name: g.schiri, n: 0, nk: 0, gelb: 0, rot: 0, heim: 0 });
+      s.n++; if (g.toreH > g.toreA) s.heim++;
+      if (g.gelbH != null) { s.nk++; s.gelb += g.gelbH + g.gelbA; s.rot += g.rotH + g.rotA; }
+    }
+    return m;
+  }
+  const lsel = $("srLand");
+  if (lsel) {
+    lsel.innerHTML += Object.keys(window.LIGANAMEN || {}).sort((a, b) => a.localeCompare(b, "de")).map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+    $("srGo").onclick = async () => {
+      const out = $("srOut"), l = lsel.value, rolle = $("srRolle").value;
+      if (!l) { out.innerHTML = `<p class="warn"><span>Bitte ein Land wählen.</span></p>`; return; }
+      if (!SR) {
+        out.innerHTML = `<p class="muted"><span>Liste wird geladen …</span></p>`;
+        try { SR = await hole("schiris"); SR.stat = statistik(); }
+        catch (e) { out.innerHTML = `<p class="warn"><span>Die Liste konnte nicht geladen werden.</span></p>`; return; }
+      }
+      const ord = { "Schiedsrichter": 0, "VAR": 1, "Assistent": 2 };
+      const rows = SR.r.filter(r => r[0] === l && (!rolle || r[2] === rolle))
+        .sort((a, b) => (ord[a[2]] - ord[b[2]]) || (b[5] - a[5]) || a[1].localeCompare(b[1]));
+      if (!rows.length) { out.innerHTML = `<p class="warn"><span>Für dieses Land gibt es keine Einträge.</span></p>`; return; }
+      const k1 = x => x == null ? "–" : x.toFixed(2).replace(".", ",");
+      out.innerHTML = `<p class="muted"><b>${rows.length}</b> <span>Einträge</span> · <span>Klick auf einen Namen mit Spielen zeigt seine Spiele in der Suche.</span></p>
+        <div class="tablewrap" style="max-height:560px;overflow:auto"><table><thead><tr><th class="l">Name</th><th>Aufgabe</th><th>FIFA seit</th><th class="l">Status</th><th>Spiele bei uns</th><th>Ø Gelb</th><th>Ø Rot</th><th>Heimsiege</th></tr></thead><tbody>` +
+        rows.map(r => {
+          const s = SR.stat[l + "#" + listenKey(r[1])];
+          return `<tr${s ? ` data-n="${esc(s.name)}" style="cursor:pointer"` : ""}><td class="l">${s ? `<a href="#suBox">${esc(r[1])}</a>` : esc(r[1])}${r[4] ? " ♀" : ""}</td><td><span>${esc(r[2])}</span></td><td>${r[3] || "–"}</td>` +
+            `<td class="l">${r[5] ? "FIFA" : `<span>Liga</span>: ${esc(r[6])}`}</td><td>${s ? s.n : "–"}</td><td>${s && s.nk ? k1(s.gelb / s.nk) : "–"}</td><td>${s && s.nk ? k1(s.rot / s.nk) : "–"}</td><td>${s ? Math.round(100 * s.heim / s.n) + " %" : "–"}</td></tr>`;
+        }).join("") + `</tbody></table></div><p class="muted" style="font-size:12px"><span>Quelle: FIFA-Liste der internationalen Schiedsrichter 2026 und Listen der Ligen 2026/27. Nur privat, nicht kommerziell. „Spiele bei uns“ nur, wo unsere Daten Schiedsrichter enthalten.</span></p>`;
+      out.querySelectorAll("tr[data-n]").forEach(tr => tr.onclick = ev => {
+        ev.preventDefault();
+        $("suSchiri").value = tr.dataset.n;
+        $("suBox").scrollIntoView({ behavior: "smooth" });
+        $("suGo").click();
+      });
+    };
+  }
   ["arA", "arB"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") suche(); }));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && $("arModal")) $("arModal").remove(); });
 })();

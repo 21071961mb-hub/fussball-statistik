@@ -88,6 +88,8 @@ archiv = os.path.join(DATEN, "archiv.json")
 if os.path.exists(archiv):  # Spielarchiv (optional): gleich verschlüsselt, wird erst beim Suchen geladen
     with open(os.path.join(ZIEL, "inhalt", "archiv.bin"), "wb") as fh:
         fh.write(verschluesseln(lies(archiv)))
+if os.path.exists(os.path.join(SEITE, "schiris.bin")):  # Schiedsrichterliste (schon verschlüsselt, siehe schiri_liste_umwandeln.py)
+    shutil.copy(os.path.join(SEITE, "schiris.bin"), os.path.join(ZIEL, "inhalt", "schiris.bin"))
 shutil.copytree(os.path.join(SEITE, "anleitung-bilder"), os.path.join(ZIEL, "anleitung-bilder"))
 with open(os.path.join(ZIEL, "index.html"), "w", encoding="utf-8") as fh:
     fh.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
