@@ -140,6 +140,8 @@
     "Länder:": ["Countries:", "Pays :", "Países:", "Ülkeler:", "Paesi:"],
     "Alle Länder": ["All countries", "Tous les pays", "Todos los países", "Tüm ülkeler", "Tutti i paesi"],
     "alle Jahre": ["all years", "toutes les années", "todos los años", "tüm yıllar", "tutti gli anni"],
+    "Schiedsrichter (optional):": ["Referee (optional):", "Arbitre (facultatif) :", "Árbitro (opcional):", "Hakem (isteğe bağlı):", "Arbitro (facoltativo):"],
+    "Schiedsrichter": ["Referee", "Arbitre", "Árbitro", "Hakem", "Arbitro"],
     "Verein (optional):": ["Club (optional):", "Club (facultatif) :", "Club (opcional):", "Takım (isteğe bağlı):", "Squadra (facoltativa):"],
     "heim oder auswärts": ["home or away", "domicile ou extérieur", "local o visitante", "ev veya deplasman", "casa o trasferta"],
     "Bedingungen": ["Conditions", "Conditions", "Condiciones", "Koşullar", "Condizioni"],

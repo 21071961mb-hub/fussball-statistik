@@ -145,7 +145,8 @@ def load_fd(code):
                     "aufsTorH": num(r.get("HST")), "aufsTorA": num(r.get("AST")),
                     "quote1": num(r.get("AvgH"), float) or num(r.get("B365H"), float),
                     "quoteX": num(r.get("AvgD"), float) or num(r.get("B365D"), float),
-                    "quote2": num(r.get("AvgA"), float) or num(r.get("B365A"), float)}))
+                    "quote2": num(r.get("AvgA"), float) or num(r.get("B365A"), float),
+                    "schiri": (r.get("Referee") or "").strip() or None}))
     return out
 
 
@@ -377,6 +378,42 @@ for key, gs in groups.items():
         else:
             g["phase"], g["spieltag"] = "Regulär", md
 
+# ---------- Schiedsrichter von football-data.org (optional, Ordner in Umgebungsvariable SCHIRI_DIR) ----------
+SCHIRI_DIR = os.environ.get("SCHIRI_DIR")
+if SCHIRI_DIR and os.path.isdir(SCHIRI_DIR):
+    import difflib
+    WETTB = {"BL1": ("Deutschland", 1), "PD": ("Spanien", 1), "SA": ("Italien", 1), "FL1": ("Frankreich", 1),
+             "DED": ("Niederlande", 1), "PPL": ("Portugal", 1), "BSA": ("Brasilien", 1)}
+    norm = lambda t: _re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower())
+    idx = collections.defaultdict(list)
+    for g in games:
+        if g.get("toreH") is not None:
+            idx[(g["land"], g["liga"], g["datum"], g["toreH"], g["toreA"])].append(g)
+    sc_n = collections.Counter(); sc_ok = collections.Counter()
+    for fn in sorted(glob.glob(os.path.join(SCHIRI_DIR, "*.json"))):
+        comp = os.path.basename(fn).split("_")[0]
+        if comp not in WETTB:
+            continue
+        land, liga = WETTB[comp]
+        for m in json.load(open(fn, encoding="utf-8")).get("matches", []):
+            refs = [r.get("name") for r in m.get("referees") or [] if r.get("type") == "REFEREE" and r.get("name")]
+            ft = (m.get("score") or {}).get("fullTime") or {}
+            if not refs or ft.get("home") is None:
+                continue
+            sc_n[land] += 1
+            d0 = datetime.date.fromisoformat(m["utcDate"][:10])
+            kand = []
+            for dd in (d0, d0 - datetime.timedelta(days=1), d0 + datetime.timedelta(days=1)):
+                kand += idx.get((land, liga, dd.isoformat(), ft["home"], ft["away"]), [])
+            hns = [norm(m["homeTeam"].get(k) or "") for k in ("shortName", "name", "tla")]
+            aehnl = lambda g: max(difflib.SequenceMatcher(None, norm(g["heim"]), x).ratio() for x in hns if x) if any(hns) else 0
+            kand = sorted(kand, key=aehnl, reverse=True)[:1]
+            kand = [g for g in kand if aehnl(g) >= 0.4 or any(x and (x in norm(g["heim"]) or norm(g["heim"]) in x) for x in hns[:2])]
+            if kand and not kand[0].get("schiri"):
+                kand[0]["schiri"] = refs[0]; sc_ok[land] += 1
+    for l in sc_n:
+        print("Schiedsrichter", l, sc_ok[l], "von", sc_n[l], "zugeordnet")
+
 # ---------- Daten-Dateien ----------
 by_land = collections.OrderedDict((l, [g for g in games if g["land"] == l]) for l in LAENDER)
 stamp = datetime.date.today().isoformat()
@@ -389,7 +426,7 @@ for land, gs in by_land.items():
     files.append(fn)
     with open(os.path.join(OUT, fn), "w", encoding="utf-8") as fh:
         fh.write(f"// {land}, Stand {stamp}\n(window.SPIELE = window.SPIELE || []).push(\n")
-        fh.write(",\n".join(json.dumps({k: g[k] for k in KEYS}, ensure_ascii=False, separators=(",", ":")) for g in gs))
+        fh.write(",\n".join(json.dumps(dict({k: g[k] for k in KEYS}, **({"schiri": g["schiri"]} if g.get("schiri") else {})), ensure_ascii=False, separators=(",", ":")) for g in gs))
         fh.write("\n);\n")
 with open(os.path.join(OUT, "daten.js"), "w", encoding="utf-8") as fh:
     fh.write(f"// Lädt alle Länder-Dateien (eine pro Land). Stand {stamp}\nwindow.SPIELE = window.SPIELE || [];\n")

@@ -37,13 +37,18 @@ jobs:
       - name: Rohdaten laden
         run: python -X utf8 skripte/quellen_laden.py roh
 
+      - name: Schiedsrichter laden (football-data.org, optional)
+        env:
+          FOOTBALL_DATA_ORG: ${{ secrets.FOOTBALL_DATA_ORG }}
+        run: python -X utf8 skripte/schiri_laden.py roh/schiri || true
+
       - name: Statistik berechnen
         run: |
           python -X utf8 skripte/openfootball_einlesen.py roh/of roh/of.json
           python -X utf8 skripte/openfootball_einlesen.py roh/ofmap roh/ofmap.json
           python -X utf8 skripte/open_matchday_umwandeln.py roh/om roh/imp/Claude-Import
           mkdir -p daten
-          python -X utf8 -W ignore skripte/daten_aktualisieren.py roh/fd roh/Matches.csv roh/of.json daten roh/ofmap.json roh/imp | grep -E "Gesamt|Fehler|Error" || true
+          SCHIRI_DIR=roh/schiri python -X utf8 -W ignore skripte/daten_aktualisieren.py roh/fd roh/Matches.csv roh/of.json daten roh/ofmap.json roh/imp | grep -E "Gesamt|Fehler|Error|Schiedsrichter" || true
           cat daten/Datenstand.md | tail -40
 
       - name: Geschützte Seite bauen

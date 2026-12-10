@@ -67,6 +67,7 @@
   $("suSaison").innerHTML = seasons.map(s => `<option>${s}</option>`).join("");
   $("suSaison").value = seasons[seasons.length - 1];
   $("suTeams").innerHTML = teams.map(t => `<option value="${esc(t)}">`).join("");
+  $("suSchiris").innerHTML = [...new Set(ALL.map(g => g.schiri).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de")).map(t => `<option value="${esc(t)}">`).join("");
   const zr = () => {
     const m = $("suZr").value;
     for (const [id, on] of [["suZrJahr", m === "jahr"], ["suZrSaison", m === "saison"], ["suZrMonat", m === "monat"], ["suZrDatum", m === "datum"], ["suZrN", m === "jahre"]]) $(id).hidden = !on;
@@ -116,12 +117,14 @@
       if (hit.length === 1) team = hit[0]; else tErr = true;
     }
     const wo = $("suWo").value;
+    const schiri = $("suSchiri").value.trim().toLowerCase();
     const gs = ALL.filter(g => (!lands.size || lands.has(g.land)) && (!liga || g.liga === +liga)
       && (m !== "saison" || g.saison === $("suSaison").value)
       && (!von || g.datum >= von) && (!bis || g.datum <= bis)
       && (!phase || g.phase === phase)
       && (sv == null || (g.spieltag != null && g.spieltag >= sv)) && (sb == null || (g.spieltag != null && g.spieltag <= sb))
-      && (!team || tErr || (wo === "heim" ? g.heim === team : wo === "auswaerts" ? g.gast === team : (g.heim === team || g.gast === team))));
+      && (!team || tErr || (wo === "heim" ? g.heim === team : wo === "auswaerts" ? g.gast === team : (g.heim === team || g.gast === team)))
+      && (!schiri || (g.schiri || "").toLowerCase().includes(schiri)));
     return { gs, team, tErr, monthly: m === "jahr" || m === "monat" || m === "saison" };
   }
   function readConds() {
@@ -179,16 +182,16 @@
     liste();
   }
   const COLS = [["datum", "Datum"], ["land", "Land"], ["liga", "Liga"], ["saison", "Saison"], ["spieltag", "Spieltag"], ["heim", "Heim"], ["gast", "Gast"],
-    ["ht", "HZ"], ["ft", "Endstand"], ["ecken", "Ecken"], ["karten", "Karten"], ["quote1", "1"], ["quoteX", "X"], ["quote2", "2"]];
+    ["ht", "HZ"], ["ft", "Endstand"], ["ecken", "Ecken"], ["karten", "Karten"], ["quote1", "1"], ["quoteX", "X"], ["quote2", "2"], ["schiri", "Schiedsrichter"]];
   const sortVal = (g, k) => k === "ht" ? (g.htH == null ? -1 : g.htH * 100 + g.htA) : k === "ft" ? g.toreH * 100 + g.toreA
     : k === "ecken" ? (g.eckenH == null ? -1 : g.eckenH + g.eckenA) : k === "karten" ? (g.gelbH == null ? -1 : g.gelbH + g.gelbA + g.rotH + g.rotA)
-    : k === "spieltag" ? (g.phase === "Play-offs" ? 1000 : 0) + (g.spieltag || 0) : (g[k] == null ? -1 : g[k]);
+    : k === "spieltag" ? (g.phase === "Play-offs" ? 1000 : 0) + (g.spieltag || 0) : k === "schiri" ? (g.schiri || "") : (g[k] == null ? -1 : g[k]);
   function liste() {
     const arr = HITS.slice().sort((a, b) => { const x = sortVal(a, sortKey), y = sortVal(b, sortKey); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
     const MAX = 500;
     $("suList").innerHTML = (arr.length > MAX ? `<p class="muted"><span>Angezeigt werden die ersten 500 Spiele. Die CSV-Datei enthält alle.</span></p>` : "") +
       `<div class="tablewrap" style="max-height:520px;overflow:auto"><table><thead><tr>${COLS.map(([k, t]) => `<th data-k="${k}" style="cursor:pointer">${t}${k === sortKey ? (sortDir < 0 ? " ▼" : " ▲") : ""}</th>`).join("")}</tr></thead><tbody>` +
-      arr.slice(0, MAX).map(g => `<tr><td>${dd(g.datum)}</td><td>${esc(g.land)}</td><td>${g.liga}</td><td>${g.saison}</td><td>${stLabel(g)}</td><td class="l">${esc(g.heim)}</td><td class="l">${esc(g.gast)}</td><td>${sc(g.htH, g.htA)}</td><td><b>${sc(g.toreH, g.toreA)}</b></td><td>${sc(g.eckenH, g.eckenA)}</td><td>${g.gelbH == null ? "–" : sc(g.gelbH + g.rotH, g.gelbA + g.rotA)}</td><td>${qq(g.quote1)}</td><td>${qq(g.quoteX)}</td><td>${qq(g.quote2)}</td></tr>`).join("") +
+      arr.slice(0, MAX).map(g => `<tr><td>${dd(g.datum)}</td><td>${esc(g.land)}</td><td>${g.liga}</td><td>${g.saison}</td><td>${stLabel(g)}</td><td class="l">${esc(g.heim)}</td><td class="l">${esc(g.gast)}</td><td>${sc(g.htH, g.htA)}</td><td><b>${sc(g.toreH, g.toreA)}</b></td><td>${sc(g.eckenH, g.eckenA)}</td><td>${g.gelbH == null ? "–" : sc(g.gelbH + g.rotH, g.gelbA + g.rotA)}</td><td>${qq(g.quote1)}</td><td>${qq(g.quoteX)}</td><td>${qq(g.quote2)}</td><td class="l">${esc(g.schiri || "–")}</td></tr>`).join("") +
       `</tbody></table></div>`;
     $("suList").querySelectorAll("th[data-k]").forEach(th => th.onclick = () => {
       if (sortKey === th.dataset.k) sortDir = -sortDir; else { sortKey = th.dataset.k; sortDir = 1; }
@@ -197,12 +200,12 @@
   }
   function csv() {
     const T = window.I18N ? window.I18N.T : (s => s);
-    const head = ["Datum", "Land", "Liga", "Saison", "Spieltag", "Phase", "Heim", "Gast", "HZ", "Endstand", "Ecken", "Gelb", "Rot", "Quote 1", "X", "2"].map(T);
+    const head = ["Datum", "Land", "Liga", "Saison", "Spieltag", "Phase", "Heim", "Gast", "HZ", "Endstand", "Ecken", "Gelb", "Rot", "Quote 1", "X", "2", "Schiedsrichter"].map(T);
     const cell = v => { v = v == null ? "" : String(v); return /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
     const rows = HITS.map(g => [g.datum, T(g.land), g.liga, g.saison, g.spieltag, T(g.phase === "Play-offs" ? "Play-offs" : "regulär"), g.heim, g.gast,
       g.htH == null ? "" : `${g.htH}–${g.htA}`, `${g.toreH}–${g.toreA}`, g.eckenH == null ? "" : `${g.eckenH}–${g.eckenA}`,
       g.gelbH == null ? "" : `${g.gelbH}–${g.gelbA}`, g.rotH == null ? "" : `${g.rotH}–${g.rotA}`,
-      g.quote1 == null ? "" : String(g.quote1).replace(".", ","), g.quoteX == null ? "" : String(g.quoteX).replace(".", ","), g.quote2 == null ? "" : String(g.quote2).replace(".", ",")].map(cell).join(";"));
+      g.quote1 == null ? "" : String(g.quote1).replace(".", ","), g.quoteX == null ? "" : String(g.quoteX).replace(".", ","), g.quote2 == null ? "" : String(g.quote2).replace(".", ","), g.schiri || ""].map(cell).join(";"));
     const blob = new Blob(["﻿" + [head.join(";"), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "Suche_Fussball.csv";
