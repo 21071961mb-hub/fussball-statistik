@@ -49,8 +49,12 @@
   const seasons = [...new Set(ALL.map(g => g.saison))].sort();
   const teams = [...new Set(ALL.flatMap(g => [g.heim, g.gast]))].sort((a, b) => a.localeCompare(b, "de"));
 
+  const _vbs = (typeof VERBAENDE !== "undefined" ? VERBAENDE : [["UEFA", "Europa (UEFA)"]]);
+  const _vv = l => (window.VERBAND || {})[l] || "UEFA";
   $("suLaender").innerHTML = `<button class="sec su-l on" data-l="">Alle Länder</button>` +
-    LAENDER.map(l => `<button class="sec su-l" data-l="${esc(l)}">${esc(l)}</button>`).join("");
+    _vbs.filter(([k]) => LAENDER.some(l => _vv(l) === k)).map(([k, n]) =>
+      `<span style="flex-basis:100%;font-size:12px;color:var(--muted);margin-top:4px">${esc(n)}</span>` +
+      LAENDER.filter(l => _vv(l) === k).map(l => `<button class="sec su-l" data-l="${esc(l)}">${esc(l)}</button>`).join("")).join("");
   $("suLaender").querySelectorAll(".su-l").forEach(b => b.onclick = () => {
     const l = b.dataset.l;
     if (!l) lands.clear(); else if (lands.has(l)) lands.delete(l); else lands.add(l);
