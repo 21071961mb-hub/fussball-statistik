@@ -30,6 +30,29 @@
   }
   function f(i, c) { return A.s[c][i]; }
 
+  // Vereinssuche tolerant: jedes eingegebene Wort muss im Namen vorkommen; gängige andere Schreibweisen
+  const ALIAS = { munchen: "munich", munih: "munich", munich: "munich", muenchen: "munich", bayernmunchen: "bayernmunich", monchengladbach: "gladbach", moenchengladbach: "gladbach",
+    koln: "koln", cologne: "koln", mailand: "milan", rom: "roma", turin: "torino", lissabon: "lisbon", sporting: "sp", fener: "fenerbahce",
+    gs: "galatasaray", fb: "fenerbahce", bjk: "besiktas", psg: "parissg", paris: "paris", atletico: "atl", athletic: "ath", real: "real", manchester: "man", newyork: "ny", losangeles: "la" };
+  function passend(q) {
+    const w = q.split(/[\s.\-']+/).map(norm).filter(Boolean);
+    const hat = (v, x) => v.includes(x) || (ALIAS[x] && v.includes(ALIAS[x]));
+    const ok = new Set();
+    A.vn.forEach((v, i) => { if (hat(v, norm(q)) || w.every(x => hat(v, x))) ok.add(i); });
+    if (!ok.size && w.length > 1)  // sonst reicht das längste Wort (z. B. „Sporting Lissabon“)
+      { const lw = w.slice().sort((x, y) => y.length - x.length)[0]; A.vn.forEach((v, i) => { if (hat(v, lw)) ok.add(i); }); }
+    return ok;
+  }
+  // Vorschläge: Archiv schon beim ersten Klick ins Feld laden
+  async function vorladen() {
+    if (A) return;
+    try { A = await (laden = laden || hole()); } catch (e) { laden = null; return; }
+    $("arVereine").innerHTML = A.vereine.map(v => `<option value="${esc(v)}">`).join("");
+    const sel = $("arLand"), vv = sel.value;
+    sel.innerHTML = `<option value="">alle Länder</option>` + A.laender.map((l, i) => `<option value="${i}">${esc(l)}</option>`).join("");
+    sel.value = vv;
+  }
+  ["arA", "arB"].forEach(id => $(id).addEventListener("focus", vorladen, { once: true }));
   function land() { const s = $("arLand"); return s.value; }
   async function suche() {
     const out = $("arOut");
@@ -41,10 +64,10 @@
       sel.innerHTML = `<option value="">alle Länder</option>` + A.laender.map((l, i) => `<option value="${i}">${esc(l)}</option>`).join("");
       sel.value = v;
     }
-    const ta = norm($("arA").value), tb = norm($("arB").value), von = $("arVon").value, bis = $("arBis").value, l = land();
+    const ta = $("arA").value.trim(), tb = $("arB").value.trim(), von = $("arVon").value, bis = $("arBis").value, l = land();
     if (!ta && !tb && !von && !bis) { out.innerHTML = `<p class="warn"><span>Bitte einen Verein oder ein Datum eingeben.</span></p>`; return; }
-    const okA = ta ? new Set(A.vn.map((v, i) => v.includes(ta) ? i : -1).filter(i => i >= 0)) : null;
-    const okB = tb ? new Set(A.vn.map((v, i) => v.includes(tb) ? i : -1).filter(i => i >= 0)) : null;
+    const okA = ta ? passend(ta) : null, okB = tb ? passend(tb) : null;
+    if ((okA && !okA.size) || (okB && !okB.size)) { out.innerHTML = `<p class="warn"><span>Verein nicht gefunden. Bitte aus der Vorschlagsliste wählen.</span></p>`; return; }
     const H = A.s.heim, G = A.s.gast, D = A.s.datum, LA = A.s.land, hits = [];
     for (let i = A.n - 1; i >= 0; i--) {
       if (von && D[i] < von) continue;

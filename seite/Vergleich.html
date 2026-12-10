@@ -173,8 +173,8 @@
     <h2>Spielarchiv</h2>
     <p class="muted" style="margin-top:0">Alle Spiele seit 2000 mit Quoten. Verein oder Datum eingeben, dann auf ein Spiel klicken.</p>
     <div class="row">
-      <div class="group"><b>Verein A:</b><input type="text" id="arA" placeholder="z. B. Fenerbahçe" style="width:180px"></div>
-      <div class="group"><b>Verein B (optional):</b><input type="text" id="arB" placeholder="z. B. Galatasaray" style="width:180px"></div>
+      <div class="group"><b>Verein A:</b><input type="text" id="arA" list="arVereine" placeholder="z. B. Fenerbahçe" style="width:180px"><datalist id="arVereine"></datalist></div>
+      <div class="group"><b>Verein B (optional):</b><input type="text" id="arB" list="arVereine" placeholder="z. B. Galatasaray" style="width:180px"></div>
       <div class="group"><b>Land:</b><select id="arLand"><option value="">alle Länder</option></select></div>
       <div class="group"><b>Datum von</b><input type="date" id="arVon"> <span>bis</span> <input type="date" id="arBis"></div>
       <button id="arGo">Spiele suchen</button>
