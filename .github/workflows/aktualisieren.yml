@@ -85,6 +85,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # Bekannter GitHub-Fehler: direkt nach dem Hochladen ist das Paket manchmal
+      # noch nicht auffindbar ("No artifacts named github-pages"). Kurz warten hilft.
+      - name: Kurz warten, bis das Seitenpaket bereitsteht
+        run: sleep 30
       - id: veroeffentlichen
         uses: actions/deploy-pages@v5
 
