@@ -404,6 +404,122 @@ einzel = einzel[:4000]
 grenzen = dict(erg=GRENZE_ERG)
 
 
+# ---------- 5b) Quotenbewegung: frühe Quote gegen Schlussquote (football-data.co.uk, roh/fd) ----------
+# football-data speichert pro Spiel zwei Stände: früh (meist Freitag bzw. Dienstag vor dem Spieltag) und kurz vor Anpfiff.
+# Wird eine Quote deutlich kürzer (z. B. 3,50 → 2,00), kam viel Geld auf diesen Tipp. Das ist meist eine Nachricht
+# (Aufstellung, Verletzung, Motivation), kann aber auch Insiderwissen sein. Wir zeigen beides neutral.
+import glob
+from ligen import DIV
+FD = os.path.join(os.path.dirname(os.path.abspath(MATCHES)), "fd")
+BEW_AB = 1.25          # Quote mindestens um 20 % gefallen (früh ÷ spät ≥ 1,25)
+def fq(r, k):
+    try:
+        v = float(r.get(k) or "")
+        return v if v > 1.0 else None
+    except ValueError:
+        return None
+def fd_datum(x):
+    try:
+        d, m, y = x.split("/")
+        return f"{int(y) + (2000 if len(y) == 2 else 0):04d}-{int(m):02d}-{int(d):02d}"
+    except ValueError:
+        return None
+bew_spiele, bew_stufen = [], collections.defaultdict(lambda: [0, 0, 0.0, 0.0, 0.0, 0.0, 0.0])
+bew_n = 0
+import unicodedata
+def norm_name(x):
+    x = unicodedata.normalize("NFKD", x.replace("ı", "i")).encode("ascii", "ignore").decode().lower()
+    return "".join(ch for ch in x if ch.isalnum())
+VISIER = {(norm_name(v["name"]), v["land"]) for v in beob_vereine}
+bew_gast = {}   # (Datum, Heim normiert) -> (frühe, späte Quote Auswärtssieg)
+for fn in sorted(glob.glob(os.path.join(FD, "*.csv")) + glob.glob(FD + "_unten/*.csv")):
+    div = os.path.basename(fn).split("_")[0]
+    if div not in DIV:
+        continue
+    land, _, ligan = DIV[div]
+    try:
+        zeilen = list(csv.DictReader(open(fn, encoding="utf-8-sig", errors="ignore")))
+    except Exception:
+        continue
+    for r in zeilen:
+        d = fd_datum(r.get("Date", ""))
+        if not d or r.get("FTR") not in ("H", "D", "A"):
+            continue
+        th, ta = int(r["FTHG"]), int(r["FTAG"])
+        maerkte = []
+        fr = [fq(r, k) for k in ("AvgH", "AvgD", "AvgA")]; sp = [fq(r, k) for k in ("AvgCH", "AvgCD", "AvgCA")]
+        if None in fr or None in sp:
+            fr = [fq(r, k) for k in ("B365H", "B365D", "B365A")]; sp = [fq(r, k) for k in ("B365CH", "B365CD", "B365CA")]
+        if None not in fr and None not in sp:
+            pf, ps = wahrsch(*fr), wahrsch(*sp)
+            erg = "HDA".index(r["FTR"])
+            bew_gast[(d, norm_name(r["HomeTeam"]))] = (fr[2], sp[2])
+            maerkte += [("1x2", "1X2"[k], fr[k], sp[k], pf[k], ps[k], erg == k) for k in range(3)]
+        fo, fu, so, su = fq(r, "Avg>2.5"), fq(r, "Avg<2.5"), fq(r, "AvgC>2.5"), fq(r, "AvgC<2.5")
+        if fo and fu and so and su:
+            ufr, usp = 1 / fo + 1 / fu, 1 / so + 1 / su
+            maerkte += [("ou", "o", fo, so, 1 / fo / ufr, 1 / so / usp, th + ta > 2), ("ou", "u", fu, su, 1 / fu / ufr, 1 / su / usp, th + ta < 3)]
+        if not maerkte:
+            continue
+        bew_n += 1
+        for m in maerkte:
+            v = m[2] / m[3]
+            stufe_b = 3 if v >= 1.6 else 2 if v >= 1.4 else 1 if v >= BEW_AB else 0 if v >= 1.1 else None
+            if stufe_b is not None:
+                e = bew_stufen[(m[0], stufe_b)]
+                e[0] += 1; e[1] += m[6]; e[2] += m[5]; e[3] += m[4]
+                e[4] += (m[3] - 1) if m[6] else -1; e[5] += m[5] * (1 - m[5]); e[6] += (m[2] - 1) if m[6] else -1
+        best = max(maerkte, key=lambda m: m[2] / m[3])
+        if best[2] / best[3] >= BEW_AB:
+            h, a = r["HomeTeam"], r["AwayTeam"]
+            bew_spiele.append(dict(d=d, land=land, liga=ligan, h=h, a=a, ft=[th, ta],
+                                   ht=[int(r["HTHG"]), int(r["HTAG"])] if (r.get("HTHG") or "").isdigit() and (r.get("HTAG") or "").isdigit() else [None, None],
+                                   m=best[0], tipp=best[1], fr=round(best[2], 2), sp=round(best[3], 2), ok=bool(best[6]),
+                                   vis=[(norm_name(h), land) in VISIER, (norm_name(a), land) in VISIER]))
+bew_spiele.sort(key=lambda x: x["d"], reverse=True)
+NAMEN_STUFE = {0: [1.1, 1.25], 1: [1.25, 1.4], 2: [1.4, 1.6], 3: [1.6, None]}
+bewegung = dict(n=bew_n, spiele=bew_spiele[:3000], ab=BEW_AB, stufen=[
+    dict(m=m, von=NAMEN_STUFE[b][0], bis=NAMEN_STUFE[b][1], n=e[0], treffer=round(100 * e[1] / e[0], 1),
+         spaet=round(100 * e[2] / e[0], 1), frueh=round(100 * e[3] / e[0], 1), roi=round(100 * e[4] / e[0], 1), roiFrueh=round(100 * e[6] / e[0], 1),
+         z=round((e[1] - e[2]) / math.sqrt(e[5]), 1) if e[5] > 0 else 0.0)
+    for (m, b), e in sorted(bew_stufen.items()) if e[0]])
+print(f"Quotenbewegung: {bew_n} Spiele mit früher und später Quote, {len(bew_spiele)} mit starker Bewegung")
+
+
+# ---------- 5c) Muster aus dem öffentlichen Sportradar-Bericht (letzte 12 Monate) ----------
+# Bericht „Integrity in Action 2025": häufigste Arten verdächtiger Fußballspiele sind kombinierte Ergebnis-Szenarien
+# (41 %) und Tore „über" (26 %); 57 % der Fälle lagen in der 1. und 2. Liga. Wir markieren neutral:
+#   fh = Favorit gewinnt mit 3+ Toren Vorsprung und es fallen 4+ Tore (geschätzte faire Quote je Favoritenstärke)
+#   ag = Quote auf Auswärtssieg ist vor dem Spiel um mindestens 20 % gefallen (nur wo es frühe Quoten gibt)
+FH_RAND, FH_TORE = 3, 4
+def fav_hoch(g):
+    f, _ = fav_info(g)
+    d = (g["th"] - g["ta"]) if f == 0 else (g["ta"] - g["th"])
+    return d >= FH_RAND and g["th"] + g["ta"] >= FH_TORE
+fhn, fhc = collections.Counter(), collections.Counter()
+for g in spiele:
+    e = eimer(g)
+    fhn[e] += 1
+    fhc[e] += fav_hoch(g)
+muster = []
+for g in spiele:
+    if g["d"] < AB_1J:
+        continue
+    fh = fav_hoch(g)
+    ag = bew_gast.get((g["d"], norm_name(VEREINE[g["h"]] if g["h"] >= 0 else "")))
+    ag_ok = ag is not None and ag[0] / ag[1] >= BEW_AB
+    if not (fh or ag_ok):
+        continue
+    f, _ = fav_info(g)
+    e = eimer(g)
+    muster.append(dict(d=g["d"], land=g["land"], liga=liga_name(g["land"], g["liga"]), st=g["liga"],
+                       h=VEREINE[g["h"]] if g["h"] >= 0 else "?", a=VEREINE[g["a"]] if g["a"] >= 0 else "?",
+                       ht=[g["hh"], g["ha"]], ft=[g["th"], g["ta"]], q=list(g["q"]), fav=f,
+                       fh=fair(fhc[e], fhn[e], 150) if fh else None,
+                       ag=[round(ag[0], 2), round(ag[1], 2)] if ag_ok else None))
+muster.sort(key=lambda x: x["d"], reverse=True)
+print(f"Sportradar-Muster: {sum(1 for x in muster if x['fh'])} Favorit hoch + viele Tore, {sum(1 for x in muster if x['ag'])} Auswärtsquote stark gefallen")
+
 # ---------- 6) öffentlich dokumentierte Fälle + aktuelle Meldungen ----------
 faelle = json.load(open(FAELLE, encoding="utf-8"))
 # genannte Spiele im Archiv suchen und Ergebnis + Schlussquoten anhängen
@@ -432,7 +548,7 @@ if MELD and os.path.exists(MELD):
 out = dict(beobVereine=beob_vereine, beobSchiris=beob_schiris, grenzenEinzel=grenzen, grenzeVerein=grenze(nv), grenzeSchiri=grenze(ns), grenzeLiga=grenze(len(ligen)), grenzeMarkt=grenze(len(luecken)),
            stand=heute.isoformat(), ab5j=AB_5J, ab1j=AB_1J, nSpiele=len(spiele), basis=basis_tab,
            ranglisten=ranglisten, nVereine=nv, nSchiris=ns, ligen=ligen, luecken=luecken, einzel=einzel,
-           faelle=faelle, meldungen=meldungen)
+           faelle=faelle, meldungen=meldungen, bewegung=bewegung, muster=muster[:3000])
 txt = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 open(ZIEL, "w", encoding="utf-8").write(txt)
 print(f"Auffällig: {len(einzel)} Einzelspiele, {len(luecken)} Markt-Werte, {len(faelle.get('faelle', []))} Fälle, "

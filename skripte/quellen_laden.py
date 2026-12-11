@@ -53,6 +53,13 @@ if os.environ.get("OHNE_ZUSATZLIGEN") != "1":
         laden(f"https://www.football-data.co.uk/new/{c}.csv", f"{ZIEL}/fd/NEW_{c}.csv", pflicht=True)
         n += 1
 
+# 1c) Untere Ligen mit früher Quote (nur für „Quotenbewegung" auf der Seite „Auffällige Spiele"). Freiwillig:
+#     eigener Ordner fd_unten/, damit die übrige Statistik unverändert bleibt; fehlt eine Datei, läuft alles weiter.
+if os.environ.get("OHNE_ZUSATZLIGEN") != "1":
+    for s in KURZ[-3:]:
+        for liga in ["E2", "E3", "EC", "SC1", "SC2", "SC3"]:
+            laden(f"https://www.football-data.co.uk/mmz4281/{s}/{liga}.csv", f"{ZIEL}/fd_unten/{liga}_{s}.csv")
+
 # 2) xgabora (2. Ligen, Norwegen) – großer Datensatz, Pflicht
 laden(f"{RAW}xgabora/Club-Football-Match-Data/main/data/Matches.csv", f"{ZIEL}/Matches.csv", pflicht=True)
 n += 1

@@ -223,8 +223,161 @@
     return `<span class="afTag">${t("normal")}</span>`;
   }
 
+  // ---------- Quotenbewegung (frühe Quote gegen Schlussquote) ----------
+  Object.assign(X, {
+    r_bewegung: ["📉 Quotenbewegung", "📉 Odds movement", "📉 Mouvement des cotes", "📉 Movimiento de cuotas", "📉 Oran hareketi", "📉 Movimento quote"],
+    bwWie: ["Die Idee kommt von Sportradar: Deren System vergleicht laufend die Quoten von sehr vielen Buchmachern mit dem, was ihr Rechenmodell erwartet. Bewegt sich eine Quote ungewöhnlich stark, schauen Fachleute genauer hin. Wir haben pro Spiel nur zwei Zeitpunkte (Durchschnitt vieler Buchmacher), darum ist das hier eine einfache Version davon.",
+      "The idea comes from Sportradar: their system constantly compares the odds of very many bookmakers with what their model expects. If odds move unusually strongly, experts take a closer look. We only have two points in time per match (average of many bookmakers), so this is a simple version of it.",
+      "L'idée vient de Sportradar : leur système compare en continu les cotes de très nombreux bookmakers avec ce que prévoit leur modèle. Si une cote bouge de façon inhabituelle, des experts regardent de plus près. Nous n'avons que deux moments par match (moyenne de nombreux bookmakers), c'est donc une version simple.",
+      "La idea viene de Sportradar: su sistema compara continuamente las cuotas de muchísimas casas con lo que espera su modelo. Si una cuota se mueve de forma inusual, los expertos miran más de cerca. Nosotros solo tenemos dos momentos por partido (media de muchas casas), así que esto es una versión sencilla.",
+      "Fikir Sportradar'dan geliyor: Onların sistemi çok sayıda bahis şirketinin oranlarını sürekli kendi modelinin beklediğiyle karşılaştırır. Bir oran alışılmadık derecede güçlü hareket ederse uzmanlar daha yakından bakar. Bizde maç başına sadece iki zaman noktası var (birçok bahis şirketinin ortalaması), bu yüzden bu onun basit bir versiyonu.",
+      "L'idea viene da Sportradar: il loro sistema confronta di continuo le quote di moltissimi bookmaker con ciò che prevede il loro modello. Se una quota si muove in modo insolito, gli esperti guardano meglio. Noi abbiamo solo due momenti per partita (media di molti bookmaker), quindi questa è una versione semplice."],
+    bwNormal: ["Meistens hat eine starke Bewegung einen ganz normalen Grund: Aufstellung, Verletzung, Sperre, Trainerwechsel, oder eine Mannschaft spielt um nichts mehr. Darum ist auch das kein Beweis für irgendetwas.",
+      "Usually a strong move has a perfectly normal reason: line-up, injury, suspension, new coach, or a team has nothing left to play for. So this is not proof of anything either.",
+      "Le plus souvent, un fort mouvement a une raison tout à fait normale : composition, blessure, suspension, changement d'entraîneur, ou une équipe ne joue plus pour rien. Ce n'est donc pas non plus une preuve.",
+      "Casi siempre un movimiento fuerte tiene una razón normal: alineación, lesión, sanción, cambio de entrenador, o un equipo ya no se juega nada. Por eso tampoco es una prueba de nada.",
+      "Güçlü bir hareketin çoğu zaman tamamen normal bir nedeni vardır: kadro, sakatlık, ceza, teknik direktör değişikliği veya bir takımın artık oynayacak bir şeyi kalmaması. Bu yüzden bu da hiçbir şeyin kanıtı değildir.",
+      "Di solito un forte movimento ha un motivo del tutto normale: formazione, infortunio, squalifica, cambio di allenatore, o una squadra non ha più nulla da giocarsi. Quindi anche questo non prova nulla."],
+    bwTab1: ["Was passiert nach einer starken Bewegung?", "What happens after a strong move?", "Que se passe-t-il après un fort mouvement ?", "¿Qué pasa tras un movimiento fuerte?", "Güçlü bir hareketten sonra ne oluyor?", "Cosa succede dopo un forte movimento?"],
+    bwMarkt: ["Markt", "Market", "Marché", "Mercado", "Pazar", "Mercato"],
+    bwGefallen: ["Quote gefallen um", "Odds dropped by", "Cote baissée de", "Cuota bajó un", "Oran düşüşü", "Quota scesa del"],
+    bwTipps: ["Tipps", "Bets", "Paris", "Apuestas", "Tahmin", "Pronostici"],
+    bwEingetr: ["eingetroffen", "came in", "réussis", "acertadas", "tuttu", "riusciti"],
+    bwErwFr: ["erwartet (frühe Quote)", "expected (early odds)", "attendu (cote tôt)", "esperado (cuota temprana)", "beklenen (erken oran)", "atteso (quota iniziale)"],
+    bwErwSp: ["erwartet (Schlussquote)", "expected (closing odds)", "attendu (cote de clôture)", "esperado (cuota de cierre)", "beklenen (kapanış oranı)", "atteso (quota di chiusura)"],
+    bwRoiFr: ["Gewinn je 100 zur frühen Quote", "Profit per 100 at early odds", "Gain pour 100 à la cote tôt", "Ganancia por 100 a cuota temprana", "Erken oranla 100 başına kazanç", "Guadagno per 100 a quota iniziale"],
+    bwRoiSp: ["… zur Schlussquote", "… at closing odds", "… à la cote de clôture", "… a cuota de cierre", "… kapanış oranıyla", "… a quota di chiusura"],
+    bwLehre: ["<b>Was lernen wir daraus?</b> Wer die frühe Quote erwischt hat, stand im Schnitt deutlich besser da. Wer erst nach der Bewegung zur Schlussquote setzt, hat keinen Vorteil mehr, denn die Schlussquote stimmt im Schnitt sehr genau. Die Chance liegt also darin, <b>früh</b> zu sein, nicht darin, einer Bewegung hinterherzulaufen.",
+      "<b>What do we learn?</b> Whoever got the early odds did clearly better on average. Whoever bets only after the move, at closing odds, has no edge left, because on average the closing odds are very accurate. So the chance lies in being <b>early</b>, not in chasing a move.",
+      "<b>Qu'en retenir ?</b> Celui qui a pris la cote tôt s'en sortait nettement mieux en moyenne. Celui qui parie seulement après le mouvement, à la cote de clôture, n'a plus d'avantage, car la cote de clôture est en moyenne très juste. La chance est donc d'être <b>tôt</b>, pas de courir après un mouvement.",
+      "<b>¿Qué aprendemos?</b> Quien pilló la cuota temprana salió claramente mejor de media. Quien apuesta solo después del movimiento, a cuota de cierre, ya no tiene ventaja, porque la cuota de cierre es muy precisa de media. La oportunidad está en llegar <b>pronto</b>, no en perseguir un movimiento.",
+      "<b>Buradan ne öğreniyoruz?</b> Erken oranı yakalayan ortalamada açıkça daha iyi durumdaydı. Hareketten sonra kapanış oranıyla oynayanın artık avantajı yok, çünkü kapanış oranı ortalamada çok isabetli. Fırsat <b>erken</b> olmakta, bir hareketin peşinden koşmakta değil.",
+      "<b>Cosa impariamo?</b> Chi ha preso la quota iniziale in media ha fatto nettamente meglio. Chi gioca solo dopo il movimento, alla quota di chiusura, non ha più vantaggio, perché la quota di chiusura in media è molto precisa. L'occasione sta nell'essere <b>in anticipo</b>, non nell'inseguire un movimento."],
+    bwTab2: ["Spiele mit starker Bewegung", "Matches with a strong move", "Matchs avec un fort mouvement", "Partidos con movimiento fuerte", "Güçlü hareketli maçlar", "Partite con forte movimento"],
+    bwAb: ["Gefallen um mind.:", "Dropped by at least:", "Baisse d'au moins :", "Bajó al menos:", "En az düşüş:", "Scesa almeno del:"],
+    bwNurOk: ["nur wenn der Tipp eingetroffen ist", "only if the bet came in", "seulement si le pari est réussi", "solo si la apuesta acertó", "sadece tahmin tuttuysa", "solo se il pronostico è riuscito"],
+    bwFrueh: ["Früh", "Early", "Tôt", "Temprana", "Erken", "Iniziale"],
+    bwSpaet: ["Schluss", "Closing", "Clôture", "Cierre", "Kapanış", "Chiusura"],
+    bwBew: ["Bewegung", "Move", "Mouvement", "Movimiento", "Hareket", "Movimento"],
+    bwOk: ["Tipp kam?", "Came in?", "Réussi ?", "¿Acertó?", "Tuttu mu?", "Riuscito?"],
+    bwAlleM: ["Alle", "All", "Tous", "Todos", "Hepsi", "Tutti"],
+    bwM_1x2: ["1X2", "1X2", "1X2", "1X2", "1X2", "1X2"],
+    bwM_ou: ["Tore über/unter 2,5", "Goals over/under 2.5", "Buts plus/moins de 2,5", "Goles más/menos de 2,5", "Gol 2,5 üst/alt", "Gol over/under 2,5"],
+    bwVisier: ["👁️ Rot markiert = Verein steht auf unserer Liste „Im Visier“.", "👁️ Marked red = club is on our “On watch” list.", "👁️ En rouge = club sur notre liste « À surveiller ».", "👁️ En rojo = club en nuestra lista «En el punto de mira».", "👁️ Kırmızı = kulüp “Takipte” listemizde.", "👁️ In rosso = club nella nostra lista “Sotto osservazione”."],
+    bwQuelle: ["Quelle: football-data.co.uk (Durchschnitt vieler Buchmacher; „früh“ = meist Freitag bzw. Dienstag vor dem Spiel, „Schluss“ = kurz vor Anpfiff). 12 große Ligen.",
+      "Source: football-data.co.uk (average of many bookmakers; “early” = usually the Friday or Tuesday before the match, “closing” = just before kick-off). 12 major leagues.",
+      "Source : football-data.co.uk (moyenne de nombreux bookmakers ; « tôt » = en général le vendredi ou mardi avant le match, « clôture » = juste avant le coup d'envoi). 12 grandes ligues.",
+      "Fuente: football-data.co.uk (media de muchas casas; «temprana» = normalmente el viernes o martes antes del partido, «cierre» = justo antes del inicio). 12 grandes ligas.",
+      "Kaynak: football-data.co.uk (birçok bahis şirketinin ortalaması; “erken” = genelde maçtan önceki cuma veya salı, “kapanış” = başlama düdüğünden hemen önce). 12 büyük lig.",
+      "Fonte: football-data.co.uk (media di molti bookmaker; “iniziale” = di solito il venerdì o martedì prima della partita, “chiusura” = poco prima del calcio d'inizio). 12 grandi campionati."],
+  });
+  Object.assign(S, {
+    bwIntro: (d, n) => [`Für jedes Spiel haben wir zwei Quoten: eine <b>frühe</b> (ein paar Tage vorher) und die <b>Schlussquote</b> kurz vor Anpfiff. Fällt eine Quote stark, zum Beispiel von 3,50 auf 2,00, dann wurde viel Geld auf diesen Tipp gesetzt. Grundlage: ${n} Spiele seit ${d}.`,
+      `For every match we have two odds: an <b>early</b> one (a few days before) and the <b>closing</b> odds just before kick-off. If odds drop sharply, for example from 3.50 to 2.00, a lot of money was put on that bet. Basis: ${n} matches since ${d}.`,
+      `Pour chaque match nous avons deux cotes : une <b>tôt</b> (quelques jours avant) et la <b>cote de clôture</b> juste avant le coup d'envoi. Si une cote chute fortement, par exemple de 3,50 à 2,00, beaucoup d'argent a été misé sur ce pari. Base : ${n} matchs depuis le ${d}.`,
+      `Para cada partido tenemos dos cuotas: una <b>temprana</b> (unos días antes) y la <b>de cierre</b> justo antes del inicio. Si una cuota cae mucho, por ejemplo de 3,50 a 2,00, se apostó mucho dinero a esa opción. Base: ${n} partidos desde ${d}.`,
+      `Her maç için iki oranımız var: <b>erken</b> oran (birkaç gün önce) ve başlama düdüğünden hemen önceki <b>kapanış oranı</b>. Bir oran sert düşerse, örneğin 3,50'den 2,00'ye, o tahmine çok para yatırılmış demektir. Temel: ${d} tarihinden beri ${n} maç.`,
+      `Per ogni partita abbiamo due quote: una <b>iniziale</b> (qualche giorno prima) e la <b>quota di chiusura</b> poco prima del calcio d'inizio. Se una quota crolla, per esempio da 3,50 a 2,00, è stato puntato molto denaro su quel pronostico. Base: ${n} partite dal ${d}.`],
+    bwPassen: n => [`${n} Spiele passen, die neuesten zuerst.`, `${n} matches fit, newest first.`, `${n} matchs correspondent, les plus récents d'abord.`, `${n} partidos encajan, los más recientes primero.`, `${n} maç uyuyor, en yeniler önce.`, `${n} partite corrispondono, le più recenti prima.`],
+  });
+  let bwF = { m: "", ab: 20, ok: true, land: "" }, bwViele = false;
+  window.afBwViele = () => { bwViele = !bwViele; zeigen(); };
+  const proz = x => Math.round(100 * (1 - 1 / x));
+  const bwTipp = (m, k) => m === "ou" ? t(k === "o" ? "t_o25" : "t_u25") : t("t_" + k);
+  function bewegung() {
+    const B = D.bewegung;
+    if (!B || !B.spiele) return `<p class="empty">${t("keineDaten")}</p>`;
+    const vonD = B.spiele.reduce((a, g) => (g.d < a ? g.d : a), "9999");
+    let s = `<p class="muted">${st("bwIntro", dd(vonD), zahl(B.n))}</p><div class="warn">${t("bwNormal")}</div><p class="muted">${t("bwWie")}</p>`;
+    s += `<h3>${t("bwTab1")}</h3><div class="tablewrap"><table><tr><th class="l">${t("bwMarkt")}</th><th>${t("bwGefallen")}</th><th>${t("bwTipps")}</th><th>${t("bwEingetr")}</th><th>${t("bwErwFr")}</th><th>${t("bwErwSp")}</th><th>${t("bwRoiFr")}</th><th>${t("bwRoiSp")}</th></tr>`;
+    const pm = v => `<td class="${v >= 0 ? "res-S" : "res-N"}">${v > 0 ? "+" : ""}${k1(v.toFixed(1))}</td>`;
+    for (const x of B.stufen) s += `<tr><td class="l">${t("bwM_" + x.m)}</td><td>${proz(x.von)}${x.bis ? "–" + proz(x.bis) : "+"} %</td><td>${zahl(x.n)}</td><td><b>${k1(x.treffer)} %</b></td><td>${k1(x.frueh)} %</td><td>${k1(x.spaet)} %</td>${pm(x.roiFrueh)}${pm(x.roi)}</tr>`;
+    s += `</table></div><div class="warn">${t("bwLehre")}</div>`;
+    const laender = [...new Set(B.spiele.map(g => g.land))].sort();
+    const liste = B.spiele.filter(g => (!bwF.m || g.m === bwF.m) && proz(g.fr / g.sp) >= bwF.ab && (!bwF.ok || g.ok) && (!bwF.land || g.land === bwF.land));
+    s += `<h3>${t("bwTab2")}</h3><div class="row" id="afBwFilter"><div class="group"><b>${t("landD")}</b><select id="afBwLand"><option value="">${t("alleLaender")}</option>${laender.map(l => `<option value="${esc(l)}"${l === bwF.land ? " selected" : ""}>${esc(X[l] ? t(l) : l)}</option>`).join("")}</select></div>` +
+      `<div class="group"><b>${t("bwMarkt")}:</b><select id="afBwM"><option value="">${t("bwAlleM")}</option>${["1x2", "ou"].map(k => `<option value="${k}"${k === bwF.m ? " selected" : ""}>${t("bwM_" + k)}</option>`).join("")}</select></div>` +
+      `<div class="group"><b>${t("bwAb")}</b><select id="afBwAb">${[20, 25, 30, 40, 50].map(v => `<option value="${v}"${v === bwF.ab ? " selected" : ""}>${v} %</option>`).join("")}</select></div>` +
+      `<div class="group"><label><input type="checkbox" id="afBwOk"${bwF.ok ? " checked" : ""}> ${t("bwNurOk")}</label></div></div>`;
+    s += `<p class="muted" style="margin:8px 0">${st("bwPassen", liste.length)}</p>`;
+    if (!liste.length) return s + `<p class="empty">${t("keineSpiele")}</p><p class="muted">${t("bwQuelle")}</p>`;
+    const anz = bwViele ? 400 : 30;
+    s += `<div class="tablewrap"><table><tr><th>${t("datum")}</th><th class="l">${t("liga")}</th><th class="l">${t("heim")}</th><th class="l">${t("gast")}</th><th class="l">${t("tipp")}</th><th>${t("bwFrueh")}</th><th>${t("bwSpaet")}</th><th>${t("bwBew")}</th><th>${t("pause")}</th><th>${t("ende")}</th><th>${t("bwOk")}</th></tr>`;
+    for (const g of liste.slice(0, anz)) {
+      s += `<tr><td>${dd(g.d)}</td><td class="l">${landS(g.land)} · ${esc(g.liga)}</td><td class="l${g.vis[0] ? " afVisier" : ""}">${esc(g.h)}</td><td class="l${g.vis[1] ? " afVisier" : ""}">${esc(g.a)}</td>` +
+        `<td class="l"><b>${esc(bwTipp(g.m, g.tipp))}</b></td><td>${q(g.fr)}</td><td><b>${q(g.sp)}</b></td><td class="afBwPfeil">▼ ${proz(g.fr / g.sp)} %</td>` +
+        `<td>${tz(g.ht[0], g.ht[1])}</td><td><b>${tz(g.ft[0], g.ft[1])}</b></td><td class="${g.ok ? "res-S" : "res-N"}">${g.ok ? "✓" : "✗"}</td></tr>`;
+    }
+    s += `</table></div>`;
+    if (liste.length > 30) s += `<p><button class="sec" onclick="afBwViele()">${bwViele ? t("nur30") : t("mehrZeigen")}</button></p>`;
+    return s + `<p class="muted">${t("bwVisier")}</p><p class="muted">${t("bwQuelle")}</p>`;
+  }
+
+  // ---------- Muster aus dem öffentlichen Sportradar-Bericht ----------
+  Object.assign(X, {
+    r_muster: ["🧭 Sportradar-Muster", "🧭 Sportradar patterns", "🧭 Schémas Sportradar", "🧭 Patrones de Sportradar", "🧭 Sportradar örüntüleri", "🧭 Schemi Sportradar"],
+    msIntro: ["Sportradar veröffentlicht jedes Jahr einen Bericht. Für 2025 meldet er 618 verdächtige Fußballspiele weltweit (etwa 1 von 326 Spielen). Die häufigsten Arten: Ergebnis kombiniert mit anderen Wetten (41 %) und viele Tore (26 %). 57 % der Fälle lagen in der 1. und 2. Liga. Hier suchen wir in unseren Spielen der letzten 12 Monate nach diesen Mustern.",
+      "Sportradar publishes a report every year. For 2025 it reports 618 suspicious football matches worldwide (about 1 in 326 matches). The most common types: result combined with other bets (41%) and many goals (26%). 57% of cases were in the 1st and 2nd tier. Here we look for these patterns in our matches of the last 12 months.",
+      "Sportradar publie un rapport chaque année. Pour 2025, il signale 618 matchs de football suspects dans le monde (environ 1 sur 326). Les types les plus fréquents : résultat combiné avec d'autres paris (41 %) et beaucoup de buts (26 %). 57 % des cas étaient en 1re et 2e division. Ici, nous cherchons ces schémas dans nos matchs des 12 derniers mois.",
+      "Sportradar publica un informe cada año. Para 2025 informa de 618 partidos de fútbol sospechosos en el mundo (aprox. 1 de cada 326). Los tipos más comunes: resultado combinado con otras apuestas (41 %) y muchos goles (26 %). El 57 % de los casos fue en 1.ª y 2.ª división. Aquí buscamos estos patrones en nuestros partidos de los últimos 12 meses.",
+      "Sportradar her yıl bir rapor yayınlıyor. 2025 için dünya çapında 618 şüpheli futbol maçı bildiriyor (yaklaşık 326 maçta 1). En sık türler: sonuç ile başka bahislerin birleşimi (%41) ve çok gol (%26). Vakaların %57'si 1. ve 2. ligdeydi. Burada son 12 ayın maçlarımızda bu örüntüleri arıyoruz.",
+      "Sportradar pubblica un rapporto ogni anno. Per il 2025 segnala 618 partite di calcio sospette nel mondo (circa 1 su 326). I tipi più comuni: risultato combinato con altre scommesse (41%) e molti gol (26%). Il 57% dei casi era in 1ª e 2ª divisione. Qui cerchiamo questi schemi nelle nostre partite degli ultimi 12 mesi."],
+    msNormal: ["Solche Spiele kommen jede Woche ganz normal vor. Ein Treffer hier ist kein Verdacht, sondern nur ein Spiel, das zum Muster passt. Interessant wird es erst, wenn sich etwas bei einem Verein oder einer Liga häuft.",
+      "Matches like these happen every week quite normally. A hit here is not a suspicion, just a match that fits the pattern. It only gets interesting when something piles up for a club or league.",
+      "Ces matchs arrivent chaque semaine tout à fait normalement. Un résultat ici n'est pas un soupçon, juste un match qui correspond au schéma. Cela devient intéressant seulement si quelque chose s'accumule pour un club ou une ligue.",
+      "Partidos así ocurren cada semana con total normalidad. Un resultado aquí no es una sospecha, solo un partido que encaja con el patrón. Solo es interesante cuando algo se repite en un club o una liga.",
+      "Böyle maçlar her hafta tamamen normal şekilde olur. Buradaki bir sonuç şüphe değil, sadece örüntüye uyan bir maçtır. Ancak bir kulüpte veya ligde bir şey birikirse ilginç olur.",
+      "Partite così capitano ogni settimana del tutto normalmente. Un risultato qui non è un sospetto, solo una partita che corrisponde allo schema. Diventa interessante solo se qualcosa si accumula per un club o un campionato."],
+    ms_fh: ["Favorit gewinnt mit 3+ Toren Vorsprung, 4+ Tore", "Favourite wins by 3+ goals, 4+ goals", "Le favori gagne de 3+ buts, 4+ buts", "El favorito gana por 3+ goles, 4+ goles", "Favori 3+ farkla kazanır, 4+ gol", "Il favorito vince con 3+ gol di scarto, 4+ gol"],
+    ms_ag: ["Quote auf Auswärtssieg vorher um 20 %+ gefallen", "Away win odds dropped 20%+ before kick-off", "Cote de victoire extérieure baissée de 20 %+ avant le match", "Cuota de victoria visitante bajó un 20 %+ antes del partido", "Deplasman galibiyeti oranı maçtan önce %20+ düştü", "Quota vittoria in trasferta scesa del 20%+ prima della partita"],
+    msStufe: ["Liga:", "League:", "Ligue :", "Liga:", "Lig:", "Campionato:"],
+    msSt12: ["1. und 2. Liga", "1st and 2nd tier", "1re et 2e division", "1.ª y 2.ª división", "1. ve 2. lig", "1ª e 2ª divisione"],
+    msSt3: ["3. Liga und tiefer", "3rd tier and below", "3e division et en dessous", "3.ª división e inferiores", "3. lig ve altı", "3ª divisione e inferiori"],
+    msMuster: ["Muster", "Pattern", "Schéma", "Patrón", "Örüntü", "Schema"],
+    msChipFh: ["Favorit hoch, viele Tore", "Favourite big win, many goals", "Large victoire du favori, beaucoup de buts", "Goleada del favorito, muchos goles", "Favori farklı, çok gol", "Vittoria larga del favorito, molti gol"],
+    msChipAg: ["Auswärtsquote", "Away odds", "Cote extérieur", "Cuota visitante", "Deplasman oranı", "Quota trasferta"],
+    msUnd: ["Es werden nur Spiele gezeigt, die zu <b>allen</b> angehakten Mustern passen.", "Only matches that fit <b>all</b> ticked patterns are shown.", "Seuls les matchs correspondant à <b>tous</b> les schémas cochés sont affichés.", "Solo se muestran partidos que encajan con <b>todos</b> los patrones marcados.", "Sadece işaretlenen <b>tüm</b> örüntülere uyan maçlar gösterilir.", "Sono mostrate solo le partite che corrispondono a <b>tutti</b> gli schemi spuntati."],
+    msFrueh: ["Frühe Quoten (für das Muster „Auswärtsquote“) haben wir für 12 große Ligen und, sobald die tägliche Aktualisierung sie lädt, auch für die 3. bis 5. Liga in England und Schottland. ≈ = geschätzte faire Quote: so selten war das bei gleich starken Favoriten seit 2000.",
+      "Early odds (for the “away odds” pattern) are available for 12 major leagues and, once the daily update loads them, also for tiers 3 to 5 in England and Scotland. ≈ = estimated fair odds: that rare it was with equally strong favourites since 2000.",
+      "Les cotes tôt (pour le schéma « cote extérieur ») existent pour 12 grandes ligues et, dès que la mise à jour quotidienne les charge, aussi pour les divisions 3 à 5 en Angleterre et en Écosse. ≈ = cote juste estimée : aussi rare que cela avec des favoris de même force depuis 2000.",
+      "Las cuotas tempranas (para el patrón «cuota visitante») existen para 12 grandes ligas y, cuando la actualización diaria las cargue, también para la 3.ª a 5.ª división de Inglaterra y Escocia. ≈ = cuota justa estimada: así de raro fue con favoritos igual de fuertes desde 2000.",
+      "Erken oranlar (“deplasman oranı” örüntüsü için) 12 büyük lig için var; günlük güncelleme yükledikten sonra İngiltere ve İskoçya'nın 3.–5. ligleri için de olacak. ≈ = tahmini adil oran: 2000'den beri aynı güçteki favorilerde bu ne kadar nadirdi.",
+      "Le quote iniziali (per lo schema “quota trasferta”) ci sono per 12 grandi campionati e, quando l'aggiornamento giornaliero le carica, anche per le divisioni dalla 3ª alla 5ª in Inghilterra e Scozia. ≈ = quota equa stimata: così raro era con favoriti di pari forza dal 2000."],
+    msQuelle: ["Quelle der Zahlen:", "Source of the figures:", "Source des chiffres :", "Fuente de las cifras:", "Rakamların kaynağı:", "Fonte dei numeri:"],
+  });
+  let msF = { fh: true, ag: false, st: "", ab: 5, land: "" }, msViele = false;
+  window.afMsViele = () => { msViele = !msViele; zeigen(); };
+  function muster() {
+    const M = D.muster;
+    if (!M) return `<p class="empty">${t("keineDaten")}</p>`;
+    let s = `<p class="muted">${t("msIntro")}</p><div class="warn">${t("msNormal")}</div>`;
+    const laender = [...new Set(M.map(g => g.land))].sort();
+    const liste = M.filter(g => (!msF.fh || (g.fh && g.fh >= msF.ab)) && (!msF.ag || g.ag) && (msF.fh || msF.ag || (g.fh && g.fh >= msF.ab) || g.ag) &&
+      (!msF.st || (msF.st === "12" ? g.st <= 2 : g.st >= 3)) && (!msF.land || g.land === msF.land));
+    s += `<div class="row" id="afMsFilter"><div class="group"><label><input type="checkbox" id="afMsFh"${msF.fh ? " checked" : ""}> ${t("ms_fh")}</label></div>` +
+      `<div class="group"><label><input type="checkbox" id="afMsAg"${msF.ag ? " checked" : ""}> ${t("ms_ag")}</label></div></div>` +
+      `<div class="row"><div class="group"><b>${t("msStufe")}</b><select id="afMsSt"><option value="">${t("alles")}</option><option value="12"${msF.st === "12" ? " selected" : ""}>${t("msSt12")}</option><option value="3"${msF.st === "3" ? " selected" : ""}>${t("msSt3")}</option></select></div>` +
+      `<div class="group"><b>${t("landD")}</b><select id="afMsLand"><option value="">${t("alleLaender")}</option>${laender.map(l => `<option value="${esc(l)}"${l === msF.land ? " selected" : ""}>${esc(X[l] ? t(l) : l)}</option>`).join("")}</select></div>` +
+      `<div class="group"><b>${t("quoteAb")}</b><select id="afMsAb">${[3, 5, 8, 10, 15, 20].map(v => `<option${v === msF.ab ? " selected" : ""}>${v}</option>`).join("")}</select></div></div>`;
+    s += `<p class="muted" style="margin:8px 0">${t("msUnd")} ${st("bwPassen", liste.length)}</p>`;
+    if (!liste.length) s += `<p class="empty">${t("keineSpiele")}</p>`;
+    else {
+      const anz = msViele ? 400 : 30;
+      s += `<div class="tablewrap"><table><tr><th>${t("datum")}</th><th class="l">${t("liga")}</th><th class="l">${t("heim")}</th><th class="l">${t("gast")}</th><th>${t("pause")}</th><th>${t("ende")}</th><th>${t("quote1")}</th><th>X</th><th>2</th><th class="l">${t("msMuster")}</th></tr>`;
+      for (const g of liste.slice(0, anz)) {
+        const chips = [g.fh ? `<span class="afTag afEv-tore">${t("msChipFh")} · ≈${q(g.fh)}</span>` : "",
+          g.ag ? `<span class="afTag afEv-1x2">${t("msChipAg")} ${q(g.ag[0])} → ${q(g.ag[1])} ▼ ${proz(g.ag[0] / g.ag[1])} %</span>` : ""].filter(Boolean).join(" ");
+        s += `<tr><td>${dd(g.d)}</td><td class="l">${landS(g.land)} · ${esc(g.liga)}</td><td class="l${g.fav === 0 ? " afFav" : ""}">${esc(g.h)}</td><td class="l${g.fav === 2 ? " afFav" : ""}">${esc(g.a)}</td>` +
+          `<td>${tz(g.ht[0], g.ht[1])}</td><td><b>${tz(g.ft[0], g.ft[1])}</b></td>${g.q.map((x, i) => `<td${i === g.fav ? ' class="afFav"' : ""}>${q(x)}</td>`).join("")}<td class="l afUmbruch">${chips}</td></tr>`;
+      }
+      s += `</table></div>`;
+      if (liste.length > 30) s += `<p><button class="sec" onclick="afMsViele()">${msViele ? t("nur30") : t("mehrZeigen")}</button></p>`;
+    }
+    return s + `<p class="muted">${t("msFrueh")}</p><p class="muted">${t("msQuelle")} <a href="https://sportradar.com/content-hub/report/integrity-in-action-2025-global-analysis-trends/" target="_blank" rel="noopener">Sportradar, Integrity in Action 2025</a></p>`;
+  }
+
   // ---------- Reiter ----------
-  const REITER = ["beob", "einzel", "vereine", "schiri", "ligen", "faelle", "meldungen"];
+  const REITER = ["beob", "einzel", "bewegung", "muster", "vereine", "schiri", "ligen", "faelle", "meldungen"];
   let reiter = "beob";
   try { reiter = localStorage.getItem("fb-af-reiter") || reiter; } catch (e) {}
   if (!REITER.includes(reiter)) reiter = "beob";
@@ -238,9 +391,13 @@
     if (!D) { out.innerHTML = `<p class="empty">${t("keineDaten")}</p>`; return; }
     $("afStand").textContent = `${t("stand")} ${dd(D.stand)} · ${zahl(D.nSpiele)} ${t("spieleMitQuoten")}`;
     $("afReiter").innerHTML = REITER.map(k => `<button class="sec${k === reiter ? " on" : ""}" data-r="${k}">${t("r_" + k)}</button>`).join("");
-    out.innerHTML = ({ beob, einzel, vereine, schiri, ligen, faelle, meldungen }[reiter])();
+    out.innerHTML = ({ beob, einzel, bewegung, muster, vereine, schiri, ligen, faelle, meldungen }[reiter])();
     const f = out.querySelector("#afFilter");
     if (f) f.onchange = () => { filter = { land: $("afLand").value, markt: $("afMarkt").value, ab: +$("afAb").value }; zeigen(); };
+    const bf = out.querySelector("#afBwFilter");
+    const mf = out.querySelectorAll("#afMsFilter, #afMsFilter + .row");
+    mf.forEach(el => el.onchange = () => { msF = { fh: $("afMsFh").checked, ag: $("afMsAg").checked, st: $("afMsSt").value, ab: +$("afMsAb").value, land: $("afMsLand").value }; zeigen(); });
+    if (bf) bf.onchange = () => { bwF = { land: $("afBwLand").value, m: $("afBwM").value, ab: +$("afBwAb").value, ok: $("afBwOk").checked }; zeigen(); };
   }
 
   // ---------- 0) Beobachtungsliste + nächste Spiele ----------
