@@ -296,6 +296,20 @@
   td.afUmbruch{white-space:normal;min-width:260px}
   #afReiter button{margin:0}
   @media(max-width:700px){#afReiter button{padding:6px 10px;font-size:13px}}
+
+  /* ===== Menü als richtige Knöpfe ===== */
+  #side{flex-basis:250px;padding:16px 12px;gap:8px}
+  #side button,#side a{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-left:1px solid rgba(255,255,255,.10);border-radius:12px;padding:12px 12px;font-size:15px;font-weight:700;color:#e8f3ec;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  #side .ic{flex:0 0 34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(198,244,50,.12);font-size:18px}
+  #side button:hover,#side a:hover{background:rgba(255,255,255,.12);border-color:rgba(198,244,50,.45)}
+  #side button.on{background:var(--lime);border-color:var(--lime);color:var(--night);box-shadow:0 4px 14px rgba(198,244,50,.35)}
+  #side button.on .ic{background:rgba(11,31,23,.12)}
+  @media(max-width:800px){
+    #side{padding:8px;gap:6px}
+    #side button,#side a{border-radius:10px;padding:7px 10px 7px 7px;font-size:13px;border:1px solid rgba(255,255,255,.12)}
+    #side .ic{flex-basis:28px;height:28px;font-size:15px;border-radius:7px}
+    #side button.on{border-bottom:1px solid var(--lime)}
+  }
 </style>
 <script src="i18n.js"></script>
 </head>
@@ -481,6 +495,7 @@ if (window.innerWidth > 800) { document.getElementById("mehrFilter").open = true
 window.zeigeTab = function (t) {
   document.querySelectorAll("[data-tab]").forEach(el => el.classList.toggle("tab-weg", !el.dataset.tab.split(" ").includes(t)));
   document.querySelectorAll("#side [data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === t));
+  const akt = document.querySelector(`#side [data-go="${t}"]`); if (akt && window.innerWidth <= 800) akt.scrollIntoView({ inline: "center", block: "nearest" });
   try { localStorage.setItem("fb-tab", t); } catch (e) {}
   window.scrollTo(0, 0);
 };
