@@ -82,7 +82,8 @@
   const gesamtQuote = tipps => tipps.reduce((s, p) => s * p.q, 1);
   function tippen(id, m, t) {
     const g = BYID[id];
-    if (!g || gesperrt(g)) return;
+    if (!g) return;
+    if (gesperrt(g)) { filterAufbauen(); liste(); return; }  // inzwischen angepfiffen: Liste neu zeichnen
     const qq = quoteVon(g, m, t);
     if (!qq) return;
     const alt = schein.tipps.findIndex(p => p.id === id);
@@ -144,9 +145,13 @@
   }
 
   // ---------- Liste der kommenden Spiele ----------
-  const LAENDER = [...new Set(SP.map(g => g.land))].sort((a, b) => a.localeCompare(b, "de"));
-  const TAGE = [...new Set(SP.map(g => g.datum))].sort();
+  // Nur Spiele, die noch nicht angepfiffen sind (angepfiffene kann man nicht mehr tippen, darum gar nicht erst zeigen)
+  const offeneSpiele = () => SP.filter(g => !gesperrt(g));
+  let LAENDER = [], TAGE = [];
   function filterAufbauen() {
+    const os = offeneSpiele();
+    LAENDER = [...new Set(os.map(g => g.land))].sort((a, b) => a.localeCompare(b, "de"));
+    TAGE = [...new Set(os.map(g => g.datum))].sort();
     $("koLand").innerHTML = `<option value="">Alle Länder</option>` + LAENDER.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
     $("koTag").innerHTML = `<option value="">Alle Tage</option>` + TAGE.map(d => `<option value="${d}">${esc(tagName(d))}, ${dd(d)}</option>`).join("");
     try { const l = localStorage.getItem("fb-ko-land"); if (l && LAENDER.includes(l)) $("koLand").value = l; } catch (e) {}
@@ -161,9 +166,9 @@
   }
   function liste() {
     const l = $("koLand").value, d = $("koTag").value;
-    const sp = SP.filter(g => (!l || g.land === l) && (!d || g.datum === d));
+    const sp = offeneSpiele().filter(g => (!l || g.land === l) && (!d || g.datum === d));
     const out = $("koOut");
-    if (!SP.length) { out.innerHTML = `<p class="warn"><span>Zurzeit gibt es keine kommenden Spiele mit Quoten. Die Liste wird jeden Morgen neu geladen.</span></p>`; return; }
+    if (!offeneSpiele().length) { out.innerHTML = `<p class="warn"><span>Zurzeit gibt es keine kommenden Spiele mit Quoten. Die Liste wird jeden Morgen neu geladen.</span></p>`; return; }
     if (!sp.length) { out.innerHTML = `<p class="warn"><span>Für diese Auswahl gibt es keine Spiele.</span></p>`; return; }
     let h = "", tag = "", lg = "";
     sp.forEach(g => {
