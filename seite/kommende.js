@@ -11,8 +11,10 @@
   const BYID = {};
   SP.forEach(g => BYID[g.id] = g);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const q = v => v == null ? "–" : Number(v).toFixed(2).replace(".", ",");
-  const z2 = v => Number(v).toFixed(2).replace(".", ",");
+  const q = v => v == null ? "–" : Number(v).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Zahlen mit Tausenderpunkt: 1.000,00 · 100.000,00 · 1.000.000,00
+  const z2 = v => Number(v).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const tz = v => Number(v).toLocaleString("de-DE");
   const pz = v => Math.round(v) + " %";
   const dd = d => d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(2, 4) : "";
   const linie = v => (v > 0 ? "+" : "") + String(v).replace(".", ",");
@@ -142,7 +144,7 @@
       h += `<div class="ssZeile"><span>Gesamtquote</span><b>${z2(gq)}</b></div>`;
       if (n >= 3) h += `<div class="ssSys"><div class="ssSysT"><span>System</span> <small class="muted"><span>(mehrere möglich, nichts gewählt = Kombi, alle müssen stimmen)</span></small></div>` +
         `<div class="ssSysK">${Array.from({ length: n - 1 }, (_, i) => i + 2).map(k => `<button class="${(schein.system || []).includes(k) ? "on" : "sec"}" data-sys="${k}">${k}<small>/${n}</small></button>`).join("")}</div>` +
-        (istSys ? `<div class="ssZeile"><span>Kombinationen</span><b>${kol}</b></div>` : "") + `</div>`;
+        (istSys ? `<div class="ssZeile"><span>Kombinationen</span><b>${tz(kol)}</b></div>` : "") + `</div>`;
       h += `<div class="ssZeile"><label for="koMisli"><span>Mehrfach</span> <small class="muted">(× 100 <span>Punkte</span>${istSys ? ` <span>pro Kombination</span>` : ""})</small></label><input type="number" id="koMisli" min="1" max="${MAX_MISLI}" step="1" value="${esc(schein.misli || 1)}"></div>` +
         `<div class="ssSchnell">${[1, 2, 3, 5, 10, 20, 50, 100].map(x => `<button class="${misli() === x ? "on" : "sec"}" data-misli="${x}">${x}×</button>`).join("")}</div>` +
         (istSys ? `<div class="ssZeile"><span>Einsatz pro Kombination</span><b id="koPro">${z2(e)}</b></div>` : "") +
@@ -393,7 +395,7 @@
       const gq = gesamtQuote(s.tipps), sysT = systemText(s.tipps.length, s.system), pro = s.proKolon || s.einsatz;
       h += `<div class="schein st-${a.status === "zurück" ? "zurueck" : a.status}"><div class="schKopf"><b><span>Schein</span> #${s.nr}</b>` +
         `<span class="muted">${esc(new Date(s.erstellt).toLocaleString(lang(), { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }))}</span>` +
-        (sysT ? `<span class="sysBadge">${sysT} · ${kolonen(s.tipps.length, s.system)} <span>Kombinationen</span> × ${z2(pro)}</span>` : "") +
+        (sysT ? `<span class="sysBadge">${sysT} · ${tz(kolonen(s.tipps.length, s.system))} <span>Kombinationen</span> × ${z2(pro)}</span>` : "") +
         (s.misli > 1 ? `<span class="sysBadge">${s.misli} <span>Mehrfach</span></span>` : "") +
         `<span class="badge"><span>${a.status}</span></span></div>` +
         `<div class="tablewrap"><table><thead><tr><th>Datum</th><th class="l">Spiel</th><th class="l">Tipp</th><th>Quote</th><th>Ergebnis</th><th></th></tr></thead><tbody>` +

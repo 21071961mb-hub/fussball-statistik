@@ -473,7 +473,8 @@
   const LET = { S: 0, U: 1, N: 2 };
 
   let L = -1; // -1 = Deutsch, sonst Index in den Übersetzungslisten
-  const num = s => L === 0 ? s.replace(/(\d),(\d)/g, "$1.$2") : s;
+  // Englisch: 1.234,56 -> 1,234.56 (Tausender und Dezimalzeichen tauschen)
+  const num = s => L === 0 ? s.replace(/(\d)\.(?=\d{3}(?!\d))/g, "$1\u0001").replace(/(\d),(\d)/g, "$1.$2").replace(/\u0001/g, ",") : s;
   const W = s => (L < 0 ? s : (D[s] ? D[s][L] : s));
   const ou = (pref, over, n) => {
     const p = PREF[pref] ? PREF[pref][L] : W(pref);
@@ -530,6 +531,7 @@
     [/^(.+) ([▼▲])$/, m => T(m[1]) + " " + m[2]],
     [/^PO (\d+)$/, m => `PO ${m[1]}`],
     [/^-?\d+,\d+$/, m => num(m[0])],
+    [/^[-+]?\d{1,3}(\.\d{3})+(,\d+)?$/, m => num(m[0])],
     [/^(\d\d)\.(\d\d)\.(\d\d)( .+)?$/, m => (L === 3 ? m[0] : `${m[1]}/${m[2]}/${m[3]}${m[4] || ""}`)],
     [/^(-?\d+,\d+)( ?%)?$/, m => num(m[1]) + (m[2] || "")],
   ];
