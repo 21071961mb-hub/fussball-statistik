@@ -123,6 +123,26 @@
     header::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--hx) var(--hy),rgba(198,244,50,.16),transparent 60%)}
     #side{background:radial-gradient(260px circle at var(--sx,-300px) var(--sy,-300px),rgba(198,244,50,.12),transparent 60%),var(--night)}
   }
+
+  /* ===== Intro wie Sportnachrichten ===== */
+  #intro{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;background:linear-gradient(135deg,#06140e,#0b3d24 60%,#0f6a3c);animation:inAus .5s ease 2.4s forwards}
+  #intro .streifen{position:absolute;inset:-20%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 80px,transparent 80px 160px);animation:schieb 2.9s linear}
+  #intro .blitz{position:absolute;top:0;bottom:0;width:35%;left:-40%;background:linear-gradient(100deg,transparent,rgba(198,244,50,.35),transparent);transform:skewX(-20deg);animation:blitz 1s ease .25s}
+  #intro .mitte{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff}
+  #intro .ball{font-size:64px;display:inline-block;animation:ball 1.1s cubic-bezier(.2,.8,.3,1) both}
+  #intro .titel{font:800 clamp(26px,6vw,56px)/1.05 "Segoe UI",system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;margin-top:10px;animation:rein .6s ease .55s both}
+  #intro .band{display:inline-block;margin-top:14px;background:#c6f432;color:#06140e;font:800 clamp(13px,2.4vw,18px) "Segoe UI",sans-serif;letter-spacing:3px;text-transform:uppercase;padding:8px 22px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);animation:band .5s ease .95s both}
+  #intro .ticker{position:absolute;left:0;right:0;bottom:0;background:#c6f432;color:#06140e;font:700 14px "Segoe UI",sans-serif;padding:9px 0;white-space:nowrap;animation:hoch .4s ease 1.1s both}
+  #intro .ticker span{display:inline-block;padding-left:100%;animation:lauf 3s linear 1.1s}
+  @keyframes schieb{from{transform:translateX(-160px)}to{transform:translateX(0)}}
+  @keyframes blitz{from{left:-40%}to{left:120%}}
+  @keyframes ball{0%{transform:translateX(-60vw) rotate(-720deg)}100%{transform:translateX(0) rotate(0)}}
+  @keyframes rein{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:none}}
+  @keyframes band{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+  @keyframes hoch{from{transform:translateY(100%)}to{transform:none}}
+  @keyframes lauf{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  @keyframes inAus{to{opacity:0;visibility:hidden}}
+  @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 <script src="i18n.js"></script>
 </head>
@@ -289,6 +309,19 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
     sd.style.setProperty("--sx", (ev.clientX - sr.left) + "px"); sd.style.setProperty("--sy", (ev.clientY - sr.top) + "px");
   }); }, { passive: true });
 }
+</script>
+<script>
+// Intro einmal pro Sitzung nach der Code-Eingabe
+(function () {
+  try { if (sessionStorage.getItem("fb-intro")) return; sessionStorage.setItem("fb-intro", "1"); } catch (e) { return; }
+  const d = document.createElement("div"); d.id = "intro";
+  d.innerHTML = '<div class="streifen"></div><div class="blitz"></div><div class="mitte"><div class="ball">⚽</div>' +
+    '<div class="titel">' + document.querySelector("header h1").textContent + '</div><div class="band">Statistik · Quoten · Archiv</div></div>' +
+    '<div class="ticker"><span>248.490 Spiele seit 2000 · alle großen Ligen · Quoten 1X2, Über/Unter, Asian Handicap · Schiedsrichter · täglich aktuell</span></div>';
+  const weg = () => d.remove();
+  d.onclick = weg; d.addEventListener("animationend", e => { if (e.animationName === "inAus") weg(); });
+  document.body.appendChild(d);
+})();
 </script>
 <script src="daten.js"></script>
 <script>
