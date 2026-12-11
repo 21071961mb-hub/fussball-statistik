@@ -52,6 +52,30 @@ jobs:
           python -X utf8 skripte/archiv_bauen.py roh/Matches.csv roh/fd daten daten/archiv.json
           cat daten/Datenstand.md | tail -40
 
+      # Teil 2: The Odds API (kostenloser Plan). Läuft nur, wenn das Secret ODDS_API_KEY eingetragen ist.
+      # Die letzte Antwort wird zwischengespeichert, damit höchstens alle 20 Stunden Abfragen verbraucht werden.
+      - name: Gespeicherte Odds-API-Quoten holen
+        uses: actions/cache/restore@v6
+        with:
+          path: roh/api
+          key: oddsapi-${{ github.run_id }}
+          restore-keys: oddsapi-
+
+      - name: Quoten von The Odds API laden (optional)
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python -X utf8 skripte/oddsapi_laden.py roh/api || true
+
+      - name: Odds-API-Quoten zwischenspeichern
+        if: hashFiles('roh/api/odds.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: roh/api
+          key: oddsapi-${{ github.run_id }}
+
+      - name: Kommende Spiele und Quoten zusammenstellen (football-data.co.uk + Odds API)
+        run: python -X utf8 skripte/kommende_bauen.py roh daten/kommende.json daten/archiv.json || true
+
       - name: Geschützte Seite bauen
         env:
           SEITEN_CODE: ${{ secrets.SEITEN_CODE }}

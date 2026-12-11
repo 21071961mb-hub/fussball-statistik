@@ -21,3 +21,9 @@ Secret `SEITEN_CODE` ändern, dann unter „Actions“ → „Daten aktualisiere
 ## Quellen (nicht kommerzielle Nutzung)
 
 football-data.co.uk (© Joseph Buchdahl, über Char2mant/futbol-veri-aynasi und xgabora/Club-Football-Match-Data), open-matchday (oladeeayo/open-matchday), openfootball, OpenLigaDB.
+
+## Kommende Spiele und Übungs-Spielschein
+
+- `skripte/kommende_bauen.py` lädt jeden Morgen die kommenden Spiele mit Quoten von football-data.co.uk (`fixtures.csv`, `new_league_fixtures.csv`) und die Ergebnisse der letzten Wochen. Daraus entsteht die Seite „Kommende Spiele“.
+- Der Spielschein ist **nur zum Üben** (Spielpunkte, kein Geld). Die Scheine liegen nur im Browser des jeweiligen Geräts und werden mit unseren eigenen Ergebnissen ausgewertet.
+- Teil 2 (optional): `skripte/oddsapi_laden.py` holt für Süper Lig, Bundesliga, LaLiga und Champions League aktuelle Quoten von The Odds API (kostenloser Plan, 500 Abfragen im Monat, Verbrauch ca. 12–14 pro Tag). Dafür das Secret `ODDS_API_KEY` eintragen. Ohne Secret wird der Schritt übersprungen.

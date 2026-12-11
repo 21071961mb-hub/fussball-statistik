@@ -29,6 +29,8 @@
     return d;
   }
   function f(i, c) { return A.s[c][i]; }
+  // auch für „Kommende Spiele“: dasselbe Archiv nur einmal laden und entschlüsseln
+  window.archivHolen = () => (laden = laden || hole()).catch(e => { laden = null; throw e; });
 
   // Vereinssuche tolerant: jedes eingegebene Wort muss im Namen vorkommen; gängige andere Schreibweisen
   const ALIAS = { munchen: "munich", munih: "munich", munich: "munich", bvb: "dortmund", s04: "schalke", hsv: "hamburg", muenchen: "munich", bayernmunchen: "bayernmunich", monchengladbach: "gladbach", moenchengladbach: "gladbach",

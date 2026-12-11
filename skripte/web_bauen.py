@@ -50,9 +50,15 @@ if anzahl < 30000:  # Schutz: kaputte Daten nicht veröffentlichen, die alte Sei
     raise SystemExit(f"Zu wenige Spiele ({anzahl}) – Abbruch")
 print("Spiele:", anzahl)
 
+# Kommende Spiele + Ergebnisse für die Übungs-Spielscheine (optional: fehlt die Datei, bleibt die Liste leer)
+kp = os.path.join(DATEN, "kommende.json")
+kommende = lies(kp) if os.path.exists(kp) else '{"spiele":[],"erg":{}}'
+print("Kommende Spiele:", json.loads(kommende).get("spiele", []).__len__())
+
 for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join(SEITE, "i18n.js")))),
                  ('<script src="daten.js"></script>', inline_js(daten)),
                  ('<script src="suche.js"></script>', inline_js(lies(os.path.join(SEITE, "suche.js")))),
+                 ('<script src="kommende.js"></script>', inline_js("window.KOMMENDE=" + kommende + ";\n" + lies(os.path.join(SEITE, "kommende.js")))),
                  ('<script src="archiv.js"></script>', inline_js(f"window.ARCHIV_STAND='{STAND}';window.ARCHIV_RUNDEN={RUNDEN};\n"
                                                                   + lies(os.path.join(SEITE, "archiv.js"))))]:
     assert html.count(alt) == 1, alt
