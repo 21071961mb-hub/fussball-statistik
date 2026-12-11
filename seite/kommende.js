@@ -437,4 +437,16 @@
     const l = $("koLand").value, d = $("koTag").value;
     filterAufbauen(); $("koLand").value = l; $("koTag").value = d; liste(); zeichneScheine();
   });
+  // PC: Spielschein nie über den Kopf ziehen (dort liegen Anleitung und Sprachknöpfe)
+  function scheinHoehe() {
+    const el = $("koSchein"), kopf = document.querySelector("header");
+    if (!el) return;
+    if (window.innerWidth <= 800 || !kopf) { el.style.maxHeight = ""; return; }
+    const oben = Math.max(20, kopf.getBoundingClientRect().bottom + 12);
+    el.style.maxHeight = Math.max(160, window.innerHeight - oben - 18) + "px";
+  }
+  window.addEventListener("scroll", scheinHoehe, { passive: true });
+  window.addEventListener("resize", scheinHoehe);
+  document.addEventListener("DOMContentLoaded", scheinHoehe);
+  scheinHoehe();
 })();
