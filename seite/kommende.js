@@ -27,11 +27,21 @@
 
   // ---------- Märkte ----------
   // m = Markt, t = Tipp; Text für die Anzeige
-  const MARKT = { "1X2": "1X2", "OU": "Über/Unter 2,5", "AH": "Asian Handicap" };
+  const MARKT = { "1X2": "1X2", "OU": "Über/Unter 2,5", "AH": "Asian Handicap", "DC": "Doppelte Chance", "DNB": "Unentschieden = Einsatz zurück", "BTTS": "Beide Teams treffen" };
+  // Unterwetten, die sich aus den 1X2-Quoten berechnen lassen (keine Buchmacher-Quote, darum als „berechnet“ gekennzeichnet)
+  const r2 = x => Math.max(1.01, Math.round(x * 100) / 100);
+  SP.forEach(g => {
+    if (!(g.q1 && g.qX && g.q2)) return;
+    g.dc1X = r2(1 / (1 / g.q1 + 1 / g.qX)); g.dc12 = r2(1 / (1 / g.q1 + 1 / g.q2)); g.dcX2 = r2(1 / (1 / g.qX + 1 / g.q2));
+    g.dnb1 = r2(g.q1 * (g.qX - 1) / g.qX); g.dnb2 = r2(g.q2 * (g.qX - 1) / g.qX);
+  });
   // als HTML: feste Wörter in <span>, damit die Übersetzung greift
   function tippText(p) {
     if (p.m === "1X2") return p.t === "1" ? "1 (<span>Heim</span>)" : p.t === "X" ? "X (<span>Unentschieden</span>)" : "2 (<span>Gast</span>)";
     if (p.m === "OU") return p.t === "O" ? "<span>Über 2,5</span>" : "<span>Unter 2,5</span>";
+    if (p.m === "DC") return p.t;
+    if (p.m === "DNB") return p.t === "1" ? "1 (<span>Heim</span>)" : "2 (<span>Gast</span>)";
+    if (p.m === "BTTS") return p.t === "J" ? "<span>Ja</span>" : "<span>Nein</span>";
     return `<span>${p.t === "H" ? "Heim" : "Gast"}</span> ${linie(p.t === "H" ? p.ah : -p.ah)}`;
   }
   // Abkürzungen Heim/Gast auf den Quoten-Knöpfen je Sprache
@@ -40,12 +50,18 @@
   function quoteVon(g, m, t) {
     if (m === "1X2") return t === "1" ? g.q1 : t === "X" ? g.qX : g.q2;
     if (m === "OU") return t === "O" ? g.o25 : g.u25;
+    if (m === "DC") return g["dc" + t];
+    if (m === "DNB") return g["dnb" + t];
+    if (m === "BTTS") return t === "J" ? g.bttsJ : g.bttsN;
     return t === "H" ? g.ahH : g.ahA;
   }
   // Faktor für den Gewinn: 0 = verloren, 1 = Einsatz zurück, Quote = gewonnen (beim Asian Handicap auch halbe Ergebnisse)
   function faktor(p, th, ta) {
     if (p.m === "1X2") { const r = th > ta ? "1" : th < ta ? "2" : "X"; return r === p.t ? p.q : 0; }
     if (p.m === "OU") { const ue = th + ta > 2.5; return (p.t === "O") === ue ? p.q : 0; }
+    if (p.m === "DC") { const r = th > ta ? "1" : th < ta ? "2" : "X"; return p.t.includes(r) ? p.q : 0; }
+    if (p.m === "DNB") { if (th === ta) return 1; return (th > ta) === (p.t === "1") ? p.q : 0; }
+    if (p.m === "BTTS") return (th > 0 && ta > 0) === (p.t === "J") ? p.q : 0;
     const diff = p.t === "H" ? th - ta : ta - th, ln = p.t === "H" ? p.ah : -p.ah;
     const teile = Math.abs((ln * 4) % 2) === 1 ? [ln - 0.25, ln + 0.25] : [ln];
     return teile.reduce((s, x) => { const w = Math.sign(diff + x); return s + (w > 0 ? p.q : w === 0 ? 1 : 0); }, 0) / teile.length;
@@ -158,7 +174,7 @@
       h += `<div class="koSp${gesperrt(g) ? " zu" : ""}" data-sp="${esc(g.id)}">` +
         `<div class="koInfo" data-info="${esc(g.id)}" title="Archiv-Infos zeigen"><span class="koZeit">${esc(uhr(g)) || "–"}</span>` +
         `<span class="koTeams"><b>${esc(g.heim)}</b> <span class="muted">–</span> <b>${esc(g.gast)}</b>${gesperrt(g) ? ` <span class="koLaeuft"><span>angepfiffen</span></span>` : ""}</span>` +
-        `<span class="koMehr">ℹ️</span></div>` +
+        `<span class="koMehr"><span>+ Unterwetten</span> ℹ️</span></div>` +
         `<div class="koQ"><div class="qg"><span class="qt">1X2</span>${knopf(g, "1X2", "1", "1")}${knopf(g, "1X2", "X", "X")}${knopf(g, "1X2", "2", "2")}</div>` +
         (g.o25 ? `<div class="qg"><span class="qt">2,5</span>${knopf(g, "OU", "O", "<span>Über</span>")}${knopf(g, "OU", "U", "<span>Unter</span>")}</div>` : "") +
         (g.ah != null && g.ahH ? `<div class="qg"><span class="qt">AH</span>${knopf(g, "AH", "H", kurz(0) + " " + ahL)}${knopf(g, "AH", "A", kurz(1) + " " + linie(-g.ah))}</div>` : "") +
@@ -189,17 +205,24 @@
     const pr = summe ? roh.map(x => x / summe * 100) : null;
     let kopf = pr ? `<p><span>Die Quoten bedeuten ungefähr</span>: <b>${esc(g.heim)}</b> ${pz(pr[0])} · <span>Unentschieden</span> ${pz(pr[1])} · <b>${esc(g.gast)}</b> ${pz(pr[2])}</p>` : "";
     if (g.schiri) kopf += `<p><span>Schiedsrichter</span>: <b>${esc(g.schiri)}</b></p>`;
+    kopf = unterwetten(g) + kopf;
     wrap.innerHTML = kopf + `<p class="muted"><span>Archiv wird geladen …</span></p>`;
+    knoepfeVerbinden(wrap);
     let A;
-    try { A = await window.archivHolen(); } catch (e) { wrap.innerHTML = kopf + `<p class="warn"><span>Das Archiv konnte nicht geladen werden.</span></p>`; return; }
+    try { A = await window.archivHolen(); } catch (e) { wrap.innerHTML = kopf + `<p class="warn"><span>Das Archiv konnte nicht geladen werden.</span></p>`; knoepfeVerbinden(wrap); return; }
     const S = A.s, hN = vereinNr(A, g.heim), gN = vereinNr(A, g.gast);
+    const gr = on => on ? ` class="hit"` : "";
     const zeileSpiel = (i, sicht) => {
-      const th = S.toreH[i], ta = S.toreA[i];
+      const th = S.toreH[i], ta = S.toreA[i], r = th > ta ? 1 : th < ta ? 2 : 0, ue = th + ta > 2.5;
       let k = "";
       if (sicht != null) { const eig = S.heim[i] === sicht ? th : ta, geg = S.heim[i] === sicht ? ta : th; k = eig > geg ? "S" : eig < geg ? "N" : "U"; }
-      return `<tr><td>${dd(S.datum[i])}</td><td class="l">${esc(A.vereine[S.heim[i]])}</td><td><b>${th}:${ta}</b></td><td class="l">${esc(A.vereine[S.gast[i]])}</td>` +
-        (sicht != null ? `<td><span class="fm fm${k}">${k}</span></td>` : `<td>${q(S.quote1[i])} / ${q(S.quoteX[i])} / ${q(S.quote2[i])}</td>`) + `</tr>`;
+      const hz = S.htH[i] == null ? "–" : S.htH[i] + ":" + S.htA[i];
+      return `<tr><td>${dd(S.datum[i])}</td><td class="l">${esc(A.vereine[S.heim[i]])}</td><td><b>${th}:${ta}</b></td><td class="muted">${hz}</td><td class="l">${esc(A.vereine[S.gast[i]])}</td>` +
+        (sicht != null ? `<td><span class="fm fm${k}">${k}</span></td>` : "") +
+        `<td${gr(r === 1 && S.quote1[i] != null)}>${q(S.quote1[i])}</td><td${gr(r === 0 && S.quoteX[i] != null)}>${q(S.quoteX[i])}</td><td${gr(r === 2 && S.quote2[i] != null)}>${q(S.quote2[i])}</td>` +
+        `<td${gr(ue && S.o25[i] != null)}>${q(S.o25[i])}</td><td${gr(!ue && S.u25[i] != null)}>${q(S.u25[i])}</td></tr>`;
     };
+    const kopfZeile = sicht => `<thead><tr><th>Datum</th><th class="l">Heim</th><th>Endstand</th><th>HZ</th><th class="l">Gast</th>${sicht ? "<th></th>" : ""}<th>1</th><th>X</th><th>2</th><th>Ü2,5</th><th>U2,5</th></tr></thead>`;
     let h = kopf;
     // 1) direkte Duelle
     const duelle = [];
@@ -210,7 +233,7 @@
       let sh = 0, u = 0, sg = 0;
       duelle.forEach(i => { const w = S.toreH[i] === S.toreA[i] ? 0 : (S.toreH[i] > S.toreA[i]) === (S.heim[i] === hN) ? 1 : 2; if (w === 1) sh++; else if (w === 2) sg++; else u++; });
       h += `<p class="muted">${esc(g.heim)} ${sh} · <span>Unentschieden</span> ${u} · ${esc(g.gast)} ${sg} (<span>letzte</span> ${duelle.length})</p>` +
-        `<div class="tablewrap"><table><thead><tr><th>Datum</th><th class="l">Heim</th><th>Endstand</th><th class="l">Gast</th><th>1 / X / 2</th></tr></thead><tbody>${duelle.map(i => zeileSpiel(i)).join("")}</tbody></table></div>`;
+        `<div class="tablewrap"><table>${kopfZeile(false)}<tbody>${duelle.map(i => zeileSpiel(i)).join("")}</tbody></table></div>`;
     }
     // 2) Form
     const form = (nr, name) => {
@@ -219,9 +242,10 @@
       for (let i = A.n - 1; i >= 0 && l.length < 6; i--) if (S.heim[i] === nr || S.gast[i] === nr) l.push(i);
       const tore = l.reduce((s, i) => s + S.toreH[i] + S.toreA[i], 0), ue = l.filter(i => S.toreH[i] + S.toreA[i] > 2.5).length;
       return `<div><h4>${esc(name)}: <span>letzte</span> ${l.length}</h4><p class="muted"><span>Ø Tore pro Spiel</span> ${z2(l.length ? tore / l.length : 0)} · <span>Über 2,5</span> ${ue}/${l.length}</p>` +
-        `<div class="tablewrap"><table><tbody>${l.map(i => zeileSpiel(i, nr)).join("")}</tbody></table></div></div>`;
+        `<div class="tablewrap"><table>${kopfZeile(true)}<tbody>${l.map(i => zeileSpiel(i, nr)).join("")}</tbody></table></div></div>`;
     };
-    h += `<h4><span>Aktuelle Form</span></h4><div class="two">${form(hN, g.heim)}${form(gN, g.gast)}</div>`;
+    h += `<h4><span>Aktuelle Form</span></h4><p class="muted"><span>Grün = diese Quote ist eingetroffen.</span></p><div class="koForm">${form(hN, g.heim)}${form(gN, g.gast)}</div>`;
+    h += statistik(A, S, hN, gN, g);
     // 3) Schiedsrichter-Werte
     if (g.schiri && A.schiris) {
       const sn = A.schiris.indexOf(g.schiri);
@@ -249,6 +273,42 @@
         (pr ? ` (<span>die Quote sagt für 1</span> ${pz(pr[0])})` : "") + `</p>`;
     }
     wrap.innerHTML = h;
+    knoepfeVerbinden(wrap);
+  }
+  function knoepfeVerbinden(el) { el.querySelectorAll(".qb[data-id]").forEach(b => b.onclick = () => tippen(b.dataset.id, b.dataset.m, b.dataset.t)); }
+
+  // Unterwetten eines Spiels (klickbar wie die Hauptquoten)
+  function unterwetten(g) {
+    const zeile = (titel, knoepfe, notiz) => `<div class="uwZeile"><div class="uwTitel"><span>${titel}</span>${notiz ? ` <small class="muted"><span>${notiz}</span></small>` : ""}</div><div class="uwK">${knoepfe}</div></div>`;
+    let h = `<h4><span>Unterwetten</span></h4><div class="uw">`;
+    h += zeile("1X2", knopf(g, "1X2", "1", "1") + knopf(g, "1X2", "X", "X") + knopf(g, "1X2", "2", "2"));
+    if (g.dc1X) h += zeile("Doppelte Chance", knopf(g, "DC", "1X", "1X") + knopf(g, "DC", "12", "12") + knopf(g, "DC", "X2", "X2"), "berechnet");
+    if (g.dnb1) h += zeile("Unentschieden = Einsatz zurück", knopf(g, "DNB", "1", "1") + knopf(g, "DNB", "2", "2"), "berechnet");
+    if (g.o25) h += zeile("Über/Unter 2,5", knopf(g, "OU", "O", "<span>Über</span>") + knopf(g, "OU", "U", "<span>Unter</span>"));
+    if (g.ah != null && g.ahH) h += zeile("Asian Handicap", knopf(g, "AH", "H", kurz(0) + " " + linie(g.ah)) + knopf(g, "AH", "A", kurz(1) + " " + linie(-g.ah)));
+    h += g.bttsJ ? zeile("Beide Teams treffen", knopf(g, "BTTS", "J", "<span>Ja</span>") + knopf(g, "BTTS", "N", "<span>Nein</span>"))
+      : zeile("Beide Teams treffen", `<span class="muted"><span>keine Quote</span></span>`);
+    h += `</div><p class="muted uwNotiz"><span>„berechnet“ = aus den 1X2-Quoten ausgerechnet, keine echte Buchmacher-Quote. Mehr Unterwetten gibt es bei den kostenlosen Quellen leider nicht.</span></p>`;
+    return h;
+  }
+  // Statistik für Unterwetten aus den letzten 10 Spielen beider Teams (Archiv)
+  function statistik(A, S, hN, gN, g) {
+    const letzte = nr => { const l = []; for (let i = A.n - 1; i >= 0 && l.length < 10; i--) if (S.heim[i] === nr || S.gast[i] === nr) l.push(i); return l; };
+    const wert = (l, f) => { const v = l.map(f).filter(x => x != null); return v.length ? v : null; };
+    const anteil = (l, f) => { const v = wert(l, f); return v ? pz(v.filter(Boolean).length / v.length * 100) : "–"; };
+    const schnitt = (l, f) => { const v = wert(l, f); return v ? z2(v.reduce((a, b) => a + b, 0) / v.length) : "–"; };
+    const spalte = nr => {
+      if (nr < 0) return null;
+      const l = letzte(nr), tor = i => S.toreH[i] + S.toreA[i];
+      return [anteil(l, i => S.toreH[i] > 0 && S.toreA[i] > 0), anteil(l, i => tor(i) > 1.5), anteil(l, i => tor(i) > 2.5), anteil(l, i => tor(i) > 3.5),
+              anteil(l, i => S.htH[i] == null ? null : S.htH[i] + S.htA[i] > 0.5), schnitt(l, i => S.eckenH[i] == null ? null : S.eckenH[i] + S.eckenA[i]),
+              schnitt(l, i => S.gelbH[i] == null ? null : S.gelbH[i] + S.gelbA[i]), l.length];
+    };
+    const a = spalte(hN), b = spalte(gN);
+    if (!a && !b) return "";
+    const namen = ["Beide Teams treffen", "Über 1,5 Tore", "Über 2,5 Tore", "Über 3,5 Tore", "Tor in der 1. Halbzeit", "Ø Ecken pro Spiel", "Ø Gelbe Karten pro Spiel"];
+    return `<h4><span>Unterwetten-Statistik</span> (<span>letzte</span> 10 <span>Spiele</span>)</h4><div class="tablewrap"><table><thead><tr><th class="l"></th><th>${esc(g.heim)}</th><th>${esc(g.gast)}</th></tr></thead><tbody>` +
+      namen.map((n, i) => `<tr><td class="l"><span>${n}</span></td><td>${a ? a[i] : "–"}</td><td>${b ? b[i] : "–"}</td></tr>`).join("") + `</tbody></table></div>`;
   }
 
   // ---------- Meine Spielscheine ----------

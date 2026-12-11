@@ -5,6 +5,7 @@ Der Schlüssel kommt aus der Umgebungsvariable ODDS_API_KEY (bei GitHub als Secr
 Verbrauch (laut Anbieter: Kosten = Wettarten × Regionen; leere Antworten kosten nichts):
 - Quoten: 3 Wettarten (1X2, Über/Unter, Handicap) × 1 Region = 3 pro Liga, bei 4 Ligen 12 pro Lauf.
 - Ergebnisse (nur Champions League, die steht nicht in unseren eigenen Daten): 2 pro Lauf, nur wenn in den letzten 3 Tagen gespielt wurde.
+- Unterwette „Beide Teams treffen“: 1 pro Spiel, nur mit Abfragen, die im Monat sicher übrig sind (siehe unten).
 - Höchstens ein Abruf alle 20 Stunden: Läufe dazwischen (z. B. nach einer Änderung an der Seite) benutzen die gespeicherte Antwort.
 => etwa 12–14 pro Tag, rund 370–430 im Monat.
 Ergebnis: <ordner>/odds.json  {"stand": ..., "rest": ..., "ligen": {sport_key: [Spiele]}, "scores": [...]}
@@ -80,6 +81,30 @@ for key in OHNE_EIGENE_ERGEBNISSE & aktiv:
             out["scores"] += [dict(s, sport_key=key) for s in hole(f"/{key}/scores", daysFrom=3, dateFormat="iso") if s.get("completed")]
         except Exception as e:
             print("Odds API Ergebnisse Fehler", key, e)
+# Unterwetten „Beide Teams treffen“ (btts): nur einzeln pro Spiel abrufbar (1 Abfrage je Spiel). Nur mit Abfragen, die im
+# Monat sicher übrig sind: pro restlichem Tag werden 15 für die Hauptquoten zurückgehalten. Spiele der nächsten 3 Tage zuerst.
+extras = {k: v for k, v in (alt or {}).get("extras", {}).items() if v.get("bis", "") >= jetzt.isoformat()}
+try:
+    import calendar
+    tage = calendar.monthrange(jetzt.year, jetzt.month)[1] - jetzt.day + 1
+    frei = int(rest or 0) - 15 * tage
+except ValueError:
+    frei = 0
+kandidaten = sorted((e["commence_time"], key, e["id"]) for key, evs in out["ligen"].items() for e in evs
+                    if e["id"] not in extras and jetzt.isoformat() < e["commence_time"].replace("Z", "+00:00") <= (jetzt + datetime.timedelta(days=3)).isoformat())
+print(f"Odds API: {frei} Abfragen frei für Unterwetten, {len(kandidaten)} Spiele in den nächsten 3 Tagen ohne Unterwetten")
+for zeit, key, eid in kandidaten:
+    if frei < 1:
+        break
+    try:
+        d = hole(f"/{key}/events/{eid}/odds", regions="eu", markets="btts", oddsFormat="decimal", dateFormat="iso")
+        extras[eid] = {"bis": zeit.replace("Z", "+00:00"), "bookmakers": d.get("bookmakers", [])}
+        frei -= 1
+    except Exception as e:
+        print("Odds API Unterwetten Fehler", eid, e)
+        break
+out["extras"] = extras
+
 # alte Ergebnisse behalten (für Scheine, die erst später ausgewertet werden)
 grenze = (jetzt - datetime.timedelta(days=75)).isoformat()
 ids = {s["id"] for s in out["scores"]}

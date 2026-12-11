@@ -261,6 +261,16 @@ if api_daten:
             d = t.astimezone(ZoneInfo("Europe/Brussels")).date().isoformat()
             h, a = zuordnen(e["home_team"], kand), zuordnen(e["away_team"], kand)
             qu = api_quoten(e)
+            ex = (api_daten.get("extras") or {}).get(e["id"])
+            if ex:  # Unterwette „Beide Teams treffen“
+                ja, nein = [], []
+                for bm in ex.get("bookmakers", []):
+                    for m in bm.get("markets", []):
+                        if m["key"] == "btts":
+                            for o in m.get("outcomes", []):
+                                (ja if o["name"] == "Yes" else nein).append(o.get("price"))
+                if mittel(ja) and mittel(nein):
+                    qu.update(bttsJ=mittel(ja), bttsN=mittel(nein))
             if not qu.get("q1"):
                 continue
             treffer = [g for g in eigene if g["heim"] == h and g["gast"] == a and abs((datetime.date.fromisoformat(g["datum"]) - t.date()).days) <= 1]

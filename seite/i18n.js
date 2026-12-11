@@ -7,6 +7,21 @@
   // Reihenfolge der Übersetzungen: English, Français, Español, Türkçe, Italiano
   const D = {
     // Kommende Spiele + Übungs-Spielschein
+    "+ Unterwetten": ["+ more bets", "+ autres paris", "+ más apuestas", "+ alt bahisler", "+ altre scommesse"],
+    "Unterwetten": ["More bets", "Autres paris", "Más apuestas", "Alt bahisler", "Altre scommesse"],
+    "Doppelte Chance": ["Double chance", "Double chance", "Doble oportunidad", "Çifte şans", "Doppia chance"],
+    "Unentschieden = Einsatz zurück": ["Draw no bet", "Remboursé si nul", "Empate no apuesta", "Beraberlikte iade", "Pareggio rimborso"],
+    "Beide Teams treffen": ["Both teams to score", "Les deux équipes marquent", "Ambos marcan", "Karşılıklı gol", "Entrambe segnano"],
+    "Ja": ["Yes", "Oui", "Sí", "Var", "Sì"],
+    "Nein": ["No", "Non", "No", "Yok", "No"],
+    "berechnet": ["calculated", "calculé", "calculada", "hesaplanan", "calcolata"],
+    "keine Quote": ["no odds", "pas de cote", "sin cuota", "oran yok", "nessuna quota"],
+    "„berechnet“ = aus den 1X2-Quoten ausgerechnet, keine echte Buchmacher-Quote. Mehr Unterwetten gibt es bei den kostenlosen Quellen leider nicht.": ["“calculated” = worked out from the 1X2 odds, not a real bookmaker price. The free sources unfortunately offer no further markets.", "« calculé » = déduit des cotes 1X2, pas une vraie cote de bookmaker. Les sources gratuites n'offrent pas d'autres paris.", "«calculada» = obtenida de las cuotas 1X2, no es una cuota real. Las fuentes gratuitas no ofrecen más mercados.", "„hesaplanan“ = 1X2 oranlarından hesaplandı, gerçek bahis şirketi oranı değil. Ücretsiz kaynaklarda maalesef daha fazla alt bahis yok.", "«calcolata» = ricavata dalle quote 1X2, non è una quota reale. Le fonti gratuite non offrono altri mercati."],
+    "Grün = diese Quote ist eingetroffen.": ["Green = this odd came in.", "Vert = cette cote est passée.", "Verde = esta cuota acertó.", "Yeşil = bu oran tuttu.", "Verde = questa quota è uscita."],
+    "Unterwetten-Statistik": ["Market statistics", "Statistiques des paris", "Estadísticas de mercados", "Alt bahis istatistiği", "Statistiche mercati"],
+    "Tor in der 1. Halbzeit": ["Goal in 1st half", "But en 1re mi-temps", "Gol en la 1.ª parte", "İlk yarıda gol", "Gol nel 1° tempo"],
+    "Ø Ecken pro Spiel": ["Avg corners per match", "Moy. corners par match", "Media córners por partido", "Maç başı ort. korner", "Media corner a partita"],
+    "Ø Gelbe Karten pro Spiel": ["Avg yellow cards per match", "Moy. cartons jaunes par match", "Media amarillas por partido", "Maç başı ort. sarı kart", "Media gialli a partita"],
     "Kommende Spiele": ["Upcoming matches", "Prochains matchs", "Próximos partidos", "Yaklaşan maçlar", "Prossime partite"],
     "Meine Spielscheine": ["My bet slips", "Mes coupons", "Mis boletos", "Kuponlarım", "Le mie schedine"],
     "Klick auf eine Quote legt sie auf deinen Übungs-Spielschein. Klick auf ein Spiel zeigt direkte Duelle, Form, Schiedsrichter und ähnliche Quoten aus dem Archiv.": ["Click an odd to add it to your practice slip. Click a match to see head to head, form, referee and similar odds from the archive.", "Clique sur une cote pour l'ajouter à ton coupon d'entraînement. Clique sur un match pour voir confrontations, forme, arbitre et cotes similaires de l'archive.", "Haz clic en una cuota para añadirla a tu boleto de práctica. Haz clic en un partido para ver enfrentamientos, forma, árbitro y cuotas similares del archivo.", "Bir orana tıkla, deneme kuponuna eklensin. Bir maça tıkla, arşivden aralarındaki maçlar, form, hakem ve benzer oranlar görünsün.", "Clicca su una quota per aggiungerla alla schedina di prova. Clicca su una partita per vedere precedenti, forma, arbitro e quote simili dall'archivio."],

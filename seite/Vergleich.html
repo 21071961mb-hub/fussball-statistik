@@ -200,7 +200,6 @@
   .koInfo{display:flex;align-items:center;gap:10px;flex:1 1 280px;min-width:0;cursor:pointer}
   .koZeit{font-weight:700;color:var(--green);width:44px;flex:0 0 auto}
   .koTeams{flex:1;min-width:0}
-  .koMehr{opacity:.6}
   .koLaeuft{font-size:11px;background:#e9edf3;border-radius:6px;padding:1px 6px;color:var(--muted)}
   .koQ{display:flex;flex-wrap:wrap;gap:10px}
   .qg{display:flex;align-items:center;gap:4px}
@@ -214,8 +213,15 @@
   button.qb:disabled{cursor:not-allowed;opacity:.6}
   .koDetail{flex:1 1 100%;min-width:0;max-width:100%;overflow-x:auto;border-top:1px dashed var(--line);padding-top:8px;font-size:13px}
   .koDetail table{font-size:12px}
-  .koDetail .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .koDetail .two>div{min-width:0}
+  .koForm{display:flex;flex-direction:column;gap:4px}
+  .koForm>div{min-width:0}
+  .koDetail td.hit{background:#d8f3dc;font-weight:700}
+  .uw{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+  .uwZeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f6f9f6;border-radius:8px;padding:6px 8px}
+  .uwTitel{flex:0 0 230px;font-weight:600}
+  .uwK{display:flex;gap:6px;flex-wrap:wrap}
+  .uwNotiz{font-size:11px}
+  .koMehr{font-size:12px;color:var(--green);font-weight:600;white-space:nowrap}
   @media(min-width:801px){body:has(#koSchein:not(.tab-weg)) main{padding-right:360px}}
   .koDetail h4{margin:10px 0 4px;font-size:14px}
   .koDetail p{margin:4px 0}
@@ -260,7 +266,7 @@
     #koSchein.leer .ssInhalt{max-width:none}
     main{padding-bottom:80px}
     .koQ{width:100%;justify-content:space-between}
-    .koDetail .two{grid-template-columns:1fr}
+    .uwTitel{flex:1 1 100%}
     .koSp{min-width:0}
     button.qb{min-width:48px}
   }
