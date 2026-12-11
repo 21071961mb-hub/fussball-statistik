@@ -7,6 +7,15 @@
   // Reihenfolge der Übersetzungen: English, Français, Español, Türkçe, Italiano
   const D = {
     // Kommende Spiele + Übungs-Spielschein
+    "System": ["System", "Système", "Sistema", "Sistem", "Sistema"],
+    "aus": ["of", "sur", "de", "/", "su"],
+    "(mehrere möglich, nichts gewählt = Kombi, alle müssen stimmen)": ["(several allowed; none = accumulator, all must win)", "(plusieurs possibles ; aucun = combiné, tout doit passer)", "(varios posibles; ninguno = combinada, todo debe acertar)", "(birden fazla seçilebilir; seçilmezse kombine, hepsi tutmalı)", "(più scelte; nessuna = multipla, tutte devono vincere)"],
+    "Kombinationen": ["combinations", "combinaisons", "combinaciones", "kolon", "combinazioni"],
+    "Einsatz pro Kombination": ["Stake per combination", "Mise par combinaison", "Apuesta por combinación", "Kolon başı miktar", "Puntata per combinazione"],
+    "Gesamteinsatz": ["Total stake", "Mise totale", "Apuesta total", "Toplam miktar", "Puntata totale"],
+    "Höchstgewinn (alle richtig)": ["Max win (all correct)", "Gain max (tout juste)", "Ganancia máx. (todo acertado)", "Maksimum kazanç (hepsi tutarsa)", "Vincita max (tutto giusto)"],
+    "bisher sicher": ["already secured", "déjà acquis", "ya asegurado", "şimdiden kazanılan", "già sicuro"],
+    "teilweise": ["partly", "partiel", "parcial", "kısmen", "parziale"],
     "+ Unterwetten": ["+ more bets", "+ autres paris", "+ más apuestas", "+ alt bahisler", "+ altre scommesse"],
     "Unterwetten": ["More bets", "Autres paris", "Más apuestas", "Alt bahisler", "Altre scommesse"],
     "Doppelte Chance": ["Double chance", "Double chance", "Doble oportunidad", "Çifte şans", "Doppia chance"],

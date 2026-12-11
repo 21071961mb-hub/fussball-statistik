@@ -80,6 +80,14 @@
   schein.tipps = (schein.tipps || []).filter(p => BYID[p.id] && !gesperrt(BYID[p.id]));
   let offen = false;  // Handy: Schein aufgeklappt?
   const gesamtQuote = tipps => tipps.reduce((s, p) => s * p.q, 1);
+  // ---------- Systemwetten ----------
+  // e[k] = Summe der Produkte über alle k-er Kombinationen (elementarsymmetrische Summe), ohne alle Kombinationen aufzuzählen
+  function esym(werte) { const e = [1]; werte.forEach(x => { for (let k = e.length; k >= 1; k--) e[k] = (e[k] || 0) + (e[k - 1] || 0) * x; }); return e; }
+  const binom = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+  const systemeVon = (n, sys) => { const l = (sys || []).filter(k => k >= 1 && k <= n); return l.length ? [...new Set(l)].sort((a, b) => a - b) : [n]; };
+  const kolonen = (n, sys) => systemeVon(n, sys).reduce((s, k) => s + binom(n, k), 0);
+  const hoechstGewinn = (tipps, sys, pro) => { const e = esym(tipps.map(p => p.q)); return systemeVon(tipps.length, sys).reduce((s, k) => s + (e[k] || 0), 0) * pro; };
+  const systemText = (n, sys) => { const l = systemeVon(n, sys); return l.length === 1 && l[0] === n ? "" : `<span>System</span> ${l.join(", ")} <span>aus</span> ${n}`; };
   function tippen(id, m, t) {
     const g = BYID[id];
     if (!g) return;
@@ -104,10 +112,11 @@
     if (!schein.tipps.length) return;
     if (!(e >= 1 && e <= 100000)) { hinweis("Bitte einen Einsatz zwischen 1 und 100.000 Punkten eingeben."); return; }
     const alle = lies(SPEICHER, []);
-    alle.unshift({ nr: (alle.reduce((m, s) => Math.max(m, s.nr || 0), 0) + 1), erstellt: new Date().toISOString(), einsatz: e,
+    const sys = systemeVon(schein.tipps.length, schein.system), kol = kolonen(schein.tipps.length, sys);
+    alle.unshift({ nr: (alle.reduce((m, s) => Math.max(m, s.nr || 0), 0) + 1), erstellt: new Date().toISOString(), einsatz: e * kol, proKolon: e, system: sys,
                    tipps: schein.tipps.map(p => Object.assign({}, p)) });
     schreib(SPEICHER, alle);
-    schein = { tipps: [], einsatz: e };
+    schein = { tipps: [], einsatz: e, system: [] };
     schreib(ENTWURF, schein);
     zeichneQuoten(); zeichneSchein(true); zeichneScheine();
   }
@@ -125,10 +134,15 @@
       h += `<div class="ssListe">` + schein.tipps.map(p => `<div class="ssT"><div><div class="ssSp">${esc(p.heim)} – ${esc(p.gast)}</div>` +
         `<div class="muted"><span>${esc(MARKT[p.m])}</span>: <b>${tippText(p)}</b></div></div><b>${z2(p.q)}</b>` +
         `<button class="ssX" data-weg="${esc(p.id)}" title="Entfernen">✕</button></div>`).join("") + `</div>`;
-      h += `<div class="ssZeile"><span>Gesamtquote</span><b>${z2(gq)}</b></div>` +
-        `<div class="ssZeile"><label for="koEinsatz"><span>Einsatz (Spielpunkte)</span></label><input type="number" id="koEinsatz" min="1" step="1" value="${esc(schein.einsatz)}"></div>` +
-        `<div class="ssSchnell">${[5, 10, 20, 50, 100].map(x => `<button class="sec" data-e="${x}">${x}</button>`).join("")}</div>` +
-        `<div class="ssZeile ssGewinn"><span>Möglicher Gewinn</span><b id="koMoegl">${z2(e * gq)}</b></div>` +
+      const sys = systemeVon(n, schein.system), kol = kolonen(n, sys), istSys = !(sys.length === 1 && sys[0] === n);
+      h += `<div class="ssZeile"><span>Gesamtquote</span><b>${z2(gq)}</b></div>`;
+      if (n >= 3) h += `<div class="ssSys"><div class="ssSysT"><span>System</span> <small class="muted"><span>(mehrere möglich, nichts gewählt = Kombi, alle müssen stimmen)</span></small></div>` +
+        `<div class="ssSysK">${Array.from({ length: n - 1 }, (_, i) => i + 2).map(k => `<button class="${(schein.system || []).includes(k) ? "on" : "sec"}" data-sys="${k}">${k}<small>/${n}</small></button>`).join("")}</div>` +
+        (istSys ? `<div class="ssZeile"><span>Kombinationen</span><b>${kol}</b></div>` : "") + `</div>`;
+      h += `<div class="ssZeile"><label for="koEinsatz"><span>${istSys ? "Einsatz pro Kombination" : "Einsatz (Spielpunkte)"}</span></label><input type="number" id="koEinsatz" min="1" step="1" value="${esc(schein.einsatz)}"></div>` +
+        `<div class="ssSchnell">${[1, 5, 10, 20, 50, 100].map(x => `<button class="sec" data-e="${x}">${x}</button>`).join("")}</div>` +
+        (istSys ? `<div class="ssZeile"><span>Gesamteinsatz</span><b id="koGesamt">${z2(e * kol)}</b></div>` : "") +
+        `<div class="ssZeile ssGewinn"><span>${istSys ? "Höchstgewinn (alle richtig)" : "Möglicher Gewinn"}</span><b id="koMoegl">${z2(hoechstGewinn(schein.tipps, sys, e))}</b></div>` +
         `<button id="koSpeichern" style="width:100%">Schein speichern</button>` +
         `<button class="sec" id="koLeeren" style="width:100%;margin-top:6px">Schein leeren</button>`;
     }
@@ -139,7 +153,17 @@
     el.querySelectorAll("[data-weg]").forEach(b => b.onclick = () => { schein.tipps = schein.tipps.filter(p => p.id !== b.dataset.weg); schreib(ENTWURF, schein); zeichneQuoten(); zeichneSchein(); });
     el.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { schein.einsatz = +b.dataset.e; schreib(ENTWURF, schein); zeichneSchein(); });
     const inp = $("koEinsatz");
-    if (inp) inp.oninput = () => { schein.einsatz = inp.value; schreib(ENTWURF, schein); $("koMoegl").textContent = z2((Number(inp.value) || 0) * gesamtQuote(schein.tipps)); };
+    if (inp) inp.oninput = () => {
+      schein.einsatz = inp.value; schreib(ENTWURF, schein);
+      const v = Number(inp.value) || 0, sys = systemeVon(schein.tipps.length, schein.system);
+      $("koMoegl").textContent = z2(hoechstGewinn(schein.tipps, sys, v));
+      if ($("koGesamt")) $("koGesamt").textContent = z2(v * kolonen(schein.tipps.length, sys));
+    };
+    el.querySelectorAll("[data-sys]").forEach(b => b.onclick = () => {
+      const k = +b.dataset.sys, l = schein.system || [];
+      schein.system = l.includes(k) ? l.filter(x => x !== k) : l.concat(k);
+      schreib(ENTWURF, schein); zeichneSchein();
+    });
     if ($("koSpeichern")) $("koSpeichern").onclick = speichern;
     if ($("koLeeren")) $("koLeeren").onclick = () => { schein.tipps = []; schreib(ENTWURF, schein); zeichneQuoten(); zeichneSchein(); };
   }
@@ -318,17 +342,25 @@
 
   // ---------- Meine Spielscheine ----------
   function auswerten(s) {
-    let f = 1, offenN = 0, verl = false, neu = false;
+    let offenN = 0, neu = false;
     s.tipps.forEach(p => {
       if (p.fk == null) {
         const e = ergebnisFuer(p);
         if (e) { p.erg = e; p.fk = faktor(p, e[0], e[1]); neu = true; }
         else if (Date.now() > Date.parse(p.zeit || p.datum) + 10 * 864e5) { p.fk = 1; p.ausfall = true; neu = true; }  // kein Ergebnis nach 10 Tagen: zählt wie Quote 1,00
       }
-      if (p.fk == null) offenN++; else { f *= p.fk; if (p.fk === 0) verl = true; }
+      if (p.fk == null) offenN++;
     });
-    const status = verl ? "verloren" : offenN ? "offen" : f * s.einsatz > s.einsatz + 1e-9 ? "gewonnen" : f > 0.999 ? "zurück" : "verloren";
-    return { status, auszahlung: status === "offen" ? null : Math.round(s.einsatz * f * 100) / 100, neu, offenN };
+    const n = s.tipps.length, sys = systemeVon(n, s.system), pro = s.proKolon || s.einsatz;
+    // Kombinationen nur aus entschiedenen Tipps sind fertig; solche mit offenen Tipps können noch gewinnen,
+    // wenn genug Tipps nicht verloren sind
+    const fertig = s.tipps.filter(p => p.fk != null), nichtVerloren = s.tipps.filter(p => p.fk == null || p.fk > 0).length;
+    const ef = esym(fertig.map(p => p.fk));
+    const bisher = sys.reduce((x, k) => x + (ef[k] || 0), 0) * pro;
+    const nochOffen = offenN > 0 && sys.some(k => nichtVerloren >= k);
+    const ausz = Math.round(bisher * 100) / 100;
+    const status = nochOffen ? "offen" : ausz > s.einsatz + 1e-9 ? "gewonnen" : ausz <= 1e-9 ? "verloren" : Math.abs(ausz - s.einsatz) < 0.005 ? "zurück" : "teilweise";
+    return { status, auszahlung: nochOffen ? null : ausz, bisher: ausz, neu, offenN };
   }
   let scheinFilter = "alle", loeschNr = null;
   function zeichneScheine() {
@@ -351,9 +383,10 @@
       const a = info[i];
       if (scheinFilter === "offen" && a.status !== "offen") return;
       if (scheinFilter === "fertig" && a.status === "offen") return;
-      const gq = gesamtQuote(s.tipps);
+      const gq = gesamtQuote(s.tipps), sysT = systemText(s.tipps.length, s.system), pro = s.proKolon || s.einsatz;
       h += `<div class="schein st-${a.status === "zurück" ? "zurueck" : a.status}"><div class="schKopf"><b><span>Schein</span> #${s.nr}</b>` +
         `<span class="muted">${esc(new Date(s.erstellt).toLocaleString(lang(), { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }))}</span>` +
+        (sysT ? `<span class="sysBadge">${sysT} · ${kolonen(s.tipps.length, s.system)} <span>Kombinationen</span> × ${z2(pro)}</span>` : "") +
         `<span class="badge"><span>${a.status}</span></span></div>` +
         `<div class="tablewrap"><table><thead><tr><th>Datum</th><th class="l">Spiel</th><th class="l">Tipp</th><th>Quote</th><th>Ergebnis</th><th></th></tr></thead><tbody>` +
         s.tipps.map(p => {
@@ -361,8 +394,10 @@
           return `<tr class="${p.fk == null ? "" : p.fk === 0 ? "tipNein" : "tipJa"}"><td>${dd(p.datum)}</td><td class="l">${esc(p.heim)} – ${esc(p.gast)}</td>` +
             `<td class="l">${tippText(p)}</td><td>${z2(p.q)}</td><td>${p.erg ? `<b>${p.erg[0]}:${p.erg[1]}</b>` : p.ausfall ? `<span>kein Ergebnis</span>` : "–"}</td><td>${sym}</td></tr>`;
         }).join("") + `</tbody></table></div>` +
-        `<div class="schFuss"><span><span>Gesamtquote</span> <b>${z2(gq)}</b></span><span><span>Einsatz</span> <b>${z2(s.einsatz)}</b></span>` +
-        (a.status === "offen" ? `<span><span>Möglicher Gewinn</span> <b>${z2(s.einsatz * gq)}</b></span>` : `<span><span>Auszahlung</span> <b>${z2(a.auszahlung)}</b></span>`) +
+        `<div class="schFuss">${sysT ? "" : `<span><span>Gesamtquote</span> <b>${z2(gq)}</b></span>`}<span><span>Einsatz</span> <b>${z2(s.einsatz)}</b></span>` +
+        (a.status === "offen" ? `<span><span>${sysT ? "Höchstgewinn (alle richtig)" : "Möglicher Gewinn"}</span> <b>${z2(hoechstGewinn(s.tipps, s.system, pro))}</b></span>` +
+          (sysT && a.bisher > 0 ? `<span><span>bisher sicher</span> <b>${z2(a.bisher)}</b></span>` : "")
+          : `<span><span>Auszahlung</span> <b>${z2(a.auszahlung)}</b></span>`) +
         `<button class="sec klein" data-del="${s.nr}">${loeschNr === s.nr ? "Wirklich löschen?" : "Löschen"}</button></div></div>`;
     });
     if (alle.length) h += `<div class="row" style="margin-top:12px"><button class="sec" id="ssAlleWeg">${loeschNr === "alle" ? "Wirklich alle löschen?" : "Alle Scheine löschen"}</button></div>`;
