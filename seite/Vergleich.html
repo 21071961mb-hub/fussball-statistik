@@ -143,6 +143,52 @@
   @keyframes lauf{from{transform:translateX(0)}to{transform:translateX(-100%)}}
   @keyframes inAus{to{opacity:0;visibility:hidden}}
   @media (prefers-reduced-motion:reduce){#intro{display:none}}
+
+  /* ===== Kontinente mit aufklappender Länderliste ===== */
+  #vbWrap,.suWrap{position:relative}
+  .vb{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;font-size:14px}
+  .vb .vbl{font-weight:800;color:var(--lime)}
+  .vb:not(.on) .vbl{color:var(--green)}
+  .vb .pf{font-size:11px;opacity:.7}
+  #landPop,#suPop{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:-4px;background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 16px 40px rgba(11,31,23,.25);border-top:4px solid var(--lime);animation:popIn .18s ease}
+  #landPop .lpTitel,#suPop .lpTitel{font-weight:800;text-transform:uppercase;letter-spacing:.5px;font-size:12px;color:var(--muted);margin-bottom:10px}
+  #landBtns,.popGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  #landBtns .lb{text-align:left}
+  @keyframes popIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+  /* ===== Weitere Filter + Handy aufgeräumt ===== */
+  details.mehr{border:0;margin:12px 0 0;padding:0}
+  details.mehr>summary{display:inline-block;background:#e3ebe5;border-radius:8px;padding:8px 14px;font-weight:700;list-style:none}
+  details.mehr>summary::-webkit-details-marker{display:none}
+  details.mehr>summary::before{content:"⚙️ "}
+  details.mehr[open]>summary{border-bottom:0;margin-bottom:4px}
+  @media(max-width:800px){
+    header{padding:12px 14px}
+    header h1{font-size:17px;letter-spacing:.2px}
+    header p{font-size:12px}
+    #topRight{display:flex;flex-wrap:wrap;gap:6px}
+    #helpBtn{padding:3px 8px;font-size:12px}
+    .langbtn{padding:2px 6px;font-size:11px}
+    #side button .ic{font-size:14px;width:auto}
+    #side button,#side a{padding:7px 10px;font-size:12px;gap:6px}
+    .card{padding:14px 12px;border-radius:12px}
+    h2{font-size:16px}
+    #vbBtns{display:grid!important;grid-template-columns:1fr 1fr;width:100%}
+    #vbWrap .group{flex-direction:column;align-items:stretch}
+    .vb{justify-content:space-between;padding:12px 10px;font-size:13px;flex-wrap:wrap;text-align:left}
+    .vb .vbl{order:3;width:100%;font-size:14px}
+    .vb .pf{display:none}
+    #landBtns,.popGrid{grid-template-columns:1fr 1fr}
+    #suLaender{display:grid!important;grid-template-columns:1fr 1fr;width:100%}
+    .suWrap .group{flex-direction:column;align-items:stretch}
+    .popGrid .su-l{padding:12px 10px;font-size:14px}
+    #landBtns .lb{padding:12px 10px;font-size:14px}
+    .row{gap:10px}
+    label.f,input[type=text]{width:100%!important}
+    .row>button{flex:1}
+    .group{width:100%}
+    .group select{max-width:100%}
+  }
 </style>
 <script src="i18n.js"></script>
 </head>
@@ -166,8 +212,8 @@
 <main>
   <details class="card" id="dsBox" data-tab="stand" open hidden><summary><b>Datenstand (bis wann reichen die Daten?)</b> <span id="dsSum" class="muted"></span></summary><div id="dsOut" style="overflow-x:auto;margin-top:10px"></div></details>
   <section class="card" data-tab="vergleich spieltage maerkte">
-    <div class="group" style="margin-bottom:10px"><b>Kontinent:</b><span id="vbBtns" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
-    <div class="group" style="margin-bottom:12px"><b>Land wählen:</b><span id="landBtns" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
+    <div id="vbWrap"><div class="group" style="margin-bottom:12px"><b>Kontinent:</b><span id="vbBtns" style="display:flex;flex-wrap:wrap;gap:8px"></span></div>
+    <div id="landPop" hidden><div class="lpTitel"><span>Land wählen:</span></div><span id="landBtns"></span></div></div>
     <div class="row" data-tab="vergleich">
       <label class="f">Verein A (Heimteam)
         <input type="text" id="teamA" list="teams" placeholder="z. B. Club Brugge" autocomplete="off">
@@ -181,6 +227,7 @@
       <button class="sec" id="swap" title="A und B tauschen">⇄ tauschen</button>
     </div>
     <datalist id="teams"></datalist>
+    <details id="mehrFilter" class="mehr"><summary><span>Weitere Filter</span> <span class="muted" style="font-weight:400">(<span>Liga</span>, <span>Saisons</span>, <span>Zeitraum</span> …)</span></summary>
     <div class="row" style="margin-top:12px">
       <div class="group"><b>Land:</b><select id="land"></select></div>
       <div class="group"><b>Liga:</b><select id="liga"></select></div>
@@ -206,6 +253,7 @@
       </div>
       <div class="group"><b>Spieltag von</b><input type="number" id="stVon" min="1" max="60" style="width:60px"><b>bis</b><input type="number" id="stBis" min="1" max="60" style="width:60px"></div>
     </div>
+    </details>
   </section>
 
   <section class="card" data-tab="spieltage">
@@ -232,7 +280,9 @@
   <section class="card" id="suBox" data-tab="suche">
     <h2>Suche</h2>
     <p class="muted" style="margin-top:0">Wie oft kam etwas vor? Bedingungen frei kombinieren, alle müssen gleichzeitig zutreffen.</p>
-    <div class="group" style="margin-bottom:8px"><b>Länder:</b><span id="suLaender" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
+    <div class="suWrap"><div class="group" style="margin-bottom:8px"><b>Land:</b><span id="suLaender" style="display:flex;flex-wrap:wrap;gap:8px"></span></div>
+    <div id="suPop" hidden><div class="lpTitel"><span>Land wählen:</span></div><span id="suPopBtns" class="popGrid"></span></div></div>
+    <details id="suMehr" class="mehr"><summary><span>Weitere Filter</span> <span class="muted" style="font-weight:400">(<span>Liga</span>, <span>Zeitraum</span>, <span>Phase</span> …)</span></summary>
     <div class="row zr">
       <div class="group"><b>Liga:</b><select id="suLiga"><option value="">Alle Ligen</option><option value="1">1. Liga</option><option value="2">2. Liga</option></select></div>
       <div class="group"><b>Zeitraum:</b><select id="suZr"><option value="alle">alle Jahre</option><option value="jahr">Kalenderjahr</option><option value="saison">Saison</option><option value="monat">Monat</option><option value="datum">Datum von/bis</option><option value="jahre">letzte … Jahre ab heute</option></select>
@@ -244,6 +294,7 @@
       <div class="group"><b>Spieltag von</b><input type="number" id="suStVon" min="1" style="width:60px"> <span>bis</span> <input type="number" id="suStBis" min="1" style="width:60px"></div>
       <div class="group"><b>Phase:</b><select id="suPhase"><option value="">alle</option><option value="Regulär">regulär</option><option value="Play-offs">Play-offs</option></select></div>
     </div>
+    </details>
     <div class="row" style="margin-top:8px">
       <div class="group"><b>Verein (optional):</b><input type="text" id="suTeam" list="suTeams" placeholder="z. B. Galatasaray" style="width:200px"><datalist id="suTeams"></datalist>
         <select id="suWo"><option value="egal">heim oder auswärts</option><option value="heim">nur heim</option><option value="auswaerts">nur auswärts</option></select></div>
@@ -285,6 +336,9 @@
 </main>
 </div>
 
+<script>
+if (window.innerWidth > 800) { document.getElementById("mehrFilter").open = true; document.getElementById("suMehr").open = true; }
+</script>
 <script>
 // Seitenleiste: zeigt immer nur einen Bereich
 window.zeigeTab = function (t) {
@@ -348,6 +402,7 @@ function setLand() {
   const lg = landGames();
   zeigeVerband(verbandVon($("land").value));
   document.querySelectorAll(".lb").forEach(b => b.classList.toggle("on", b.dataset.l === $("land").value));
+  document.querySelectorAll(".vb .vbl").forEach(x => { const an = x.parentNode.dataset.v === verbandVon($("land").value); x.innerHTML = an ? ` · <span>${esc($("land").value)}</span>` : ""; });
   TEAMS = [...new Set(lg.flatMap(g => [g.heim, g.gast]))].sort((a, b) => a.localeCompare(b, "de"));
   GAMECOUNT = {}; lg.forEach(g => { GAMECOUNT[g.heim] = (GAMECOUNT[g.heim] || 0) + 1; GAMECOUNT[g.gast] = (GAMECOUNT[g.gast] || 0) + 1; });
   SEASONS = [...new Set(lg.map(g => g.saison))].sort();
@@ -394,12 +449,18 @@ function init() {
   $("landBtns").innerHTML = LAENDER.map(l => `<button class="sec lb" data-l="${esc(l)}" data-v="${verbandVon(l)}">${esc(l)}</button>`).join("");
   document.querySelectorAll(".lb").forEach(b => b.onclick = () => { $("land").value = b.dataset.l; setLand(); });
   const vbs = VERBAENDE.filter(([k]) => LAENDER.some(l => verbandVon(l) === k));
-  $("vbBtns").innerHTML = vbs.map(([k, n]) => `<button class="sec vb" data-v="${k}">${esc(n)}</button>`).join("");
-  document.querySelectorAll(".vb").forEach(b => b.onclick = () => {
-    zeigeVerband(b.dataset.v);
-    const erstes = LAENDER.find(l => verbandVon(l) === b.dataset.v);
-    if (erstes && verbandVon($("land").value) !== b.dataset.v) { $("land").value = erstes; setLand(); }
+  $("vbBtns").innerHTML = vbs.map(([k, n]) => `<button class="sec vb" data-v="${k}"><span>${esc(n)}</span><span class="vbl"></span><span class="pf">▾</span></button>`).join("");
+  // Kontinent anklicken -> Länderliste klappt auf, Land wählen -> Liste schließt
+  const pop = $("landPop");
+  const zu = () => { pop.hidden = true; pop.dataset.v = ""; zeigeVerband(verbandVon($("land").value)); };
+  document.querySelectorAll(".vb").forEach(b => b.onclick = ev => {
+    ev.stopPropagation();
+    if (!pop.hidden && pop.dataset.v === b.dataset.v) return zu();
+    zeigeVerband(b.dataset.v); pop.dataset.v = b.dataset.v; pop.hidden = false;
   });
+  document.querySelectorAll(".lb").forEach(b => b.addEventListener("click", zu));
+  document.addEventListener("click", ev => { if (!pop.hidden && !pop.contains(ev.target)) zu(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pop.hidden) zu(); });
   $("mdLiga").addEventListener("change", mdSeasons);
   $("mdSaison").addEventListener("change", mdDays);
   $("mdTag").addEventListener("change", mdShow);

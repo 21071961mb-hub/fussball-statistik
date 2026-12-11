@@ -51,15 +51,32 @@
 
   const _vbs = (typeof VERBAENDE !== "undefined" ? VERBAENDE : [["UEFA", "Europa (UEFA)"]]);
   const _vv = l => (window.VERBAND || {})[l] || "UEFA";
-  $("suLaender").innerHTML = `<button class="sec su-l on" data-l="">Alle Länder</button>` +
-    _vbs.filter(([k]) => LAENDER.some(l => _vv(l) === k)).map(([k, n]) =>
-      `<span style="flex-basis:100%;font-size:12px;color:var(--muted);margin-top:4px">${esc(n)}</span>` +
-      LAENDER.filter(l => _vv(l) === k).map(l => `<button class="sec su-l" data-l="${esc(l)}">${esc(l)}</button>`).join("")).join("");
-  $("suLaender").querySelectorAll(".su-l").forEach(b => b.onclick = () => {
-    const l = b.dataset.l;
-    if (!l) lands.clear(); else if (lands.has(l)) lands.delete(l); else lands.add(l);
-    $("suLaender").querySelectorAll(".su-l").forEach(x => x.classList.toggle("on", x.dataset.l ? lands.has(x.dataset.l) : lands.size === 0));
+  // Kontinent-Buttons, Länder klappen als Liste auf (mehrere wählbar)
+  const vbsSu = _vbs.filter(([k]) => LAENDER.some(l => _vv(l) === k));
+  $("suLaender").innerHTML = `<button class="sec su-alle on"><span>Alle Länder</span></button>` +
+    vbsSu.map(([k, n]) => `<button class="sec vb su-vb" data-v="${k}"><span>${esc(n)}</span><span class="vbl"></span><span class="pf">▾</span></button>`).join("");
+  const pop = $("suPop");
+  const malen = () => {
+    $("suLaender").querySelector(".su-alle").classList.toggle("on", lands.size === 0);
+    $("suLaender").querySelectorAll(".su-vb").forEach(b => {
+      const gew = [...lands].filter(l => _vv(l) === b.dataset.v);
+      b.classList.toggle("on", gew.length > 0);
+      b.querySelector(".vbl").innerHTML = !gew.length ? "" : gew.length <= 2 ? " · " + gew.map(l => `<span>${esc(l)}</span>`).join(", ") : ` · ${gew.length} <span>Länder</span>`;
+    });
+    pop.querySelectorAll(".su-l").forEach(x => x.classList.toggle("on", lands.has(x.dataset.l)));
+  };
+  const zu = () => { pop.hidden = true; pop.dataset.v = ""; };
+  $("suLaender").querySelector(".su-alle").onclick = () => { lands.clear(); zu(); malen(); };
+  $("suLaender").querySelectorAll(".su-vb").forEach(b => b.onclick = ev => {
+    ev.stopPropagation();
+    if (!pop.hidden && pop.dataset.v === b.dataset.v) return zu();
+    pop.dataset.v = b.dataset.v;
+    $("suPopBtns").innerHTML = LAENDER.filter(l => _vv(l) === b.dataset.v).map(l => `<button class="sec su-l" data-l="${esc(l)}">${esc(l)}</button>`).join("");
+    $("suPopBtns").querySelectorAll(".su-l").forEach(x => x.onclick = () => { lands.clear(); lands.add(x.dataset.l); zu(); malen(); });
+    pop.hidden = false; malen();
   });
+  document.addEventListener("click", ev => { if (!pop.hidden && !pop.contains(ev.target)) zu(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pop.hidden) zu(); });
   $("suJahr").innerHTML = years.map(y => `<option>${y}</option>`).join("");
   $("suJahr").value = years[years.length - 1];
   $("suMonJahr").innerHTML = $("suJahr").innerHTML; $("suMonJahr").value = years[years.length - 1];
