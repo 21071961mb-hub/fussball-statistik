@@ -31,7 +31,7 @@
   function f(i, c) { return A.s[c][i]; }
 
   // Vereinssuche tolerant: jedes eingegebene Wort muss im Namen vorkommen; gängige andere Schreibweisen
-  const ALIAS = { munchen: "munich", munih: "munich", munich: "munich", muenchen: "munich", bayernmunchen: "bayernmunich", monchengladbach: "gladbach", moenchengladbach: "gladbach",
+  const ALIAS = { munchen: "munich", munih: "munich", munich: "munich", bvb: "dortmund", s04: "schalke", hsv: "hamburg", muenchen: "munich", bayernmunchen: "bayernmunich", monchengladbach: "gladbach", moenchengladbach: "gladbach",
     koln: "koln", cologne: "koln", mailand: "milan", rom: "roma", turin: "torino", lissabon: "lisbon", sporting: "sp", fener: "fenerbahce",
     gs: "galatasaray", fb: "fenerbahce", bjk: "besiktas", psg: "parissg", paris: "paris", atletico: "atl", athletic: "ath", real: "real", manchester: "man", newyork: "ny", losangeles: "la" };
   function passend(q) {
