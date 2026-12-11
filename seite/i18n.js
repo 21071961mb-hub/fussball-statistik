@@ -7,6 +7,10 @@
   // Reihenfolge der Übersetzungen: English, Français, Español, Türkçe, Italiano
   const D = {
     // Kommende Spiele + Übungs-Spielschein
+    "Mehrfach": ["Multiplier", "Multiplicateur", "Multiplicador", "Misli", "Moltiplicatore"],
+    "Punkte": ["points", "points", "puntos", "puan", "punti"],
+    "pro Kombination": ["per combination", "par combinaison", "por combinación", "kolon başı", "per combinazione"],
+    "Bitte ein Mehrfach zwischen 1 und 1000 eingeben.": ["Please enter a multiplier between 1 and 1000.", "Saisis un multiplicateur entre 1 et 1000.", "Introduce un multiplicador entre 1 y 1000.", "Lütfen 1 ile 1000 arasında bir misli gir.", "Inserisci un moltiplicatore tra 1 e 1000."],
     "System": ["System", "Système", "Sistema", "Sistem", "Sistema"],
     "aus": ["of", "sur", "de", "/", "su"],
     "(mehrere möglich, nichts gewählt = Kombi, alle müssen stimmen)": ["(several allowed; none = accumulator, all must win)", "(plusieurs possibles ; aucun = combiné, tout doit passer)", "(varios posibles; ninguno = combinada, todo debe acertar)", "(birden fazla seçilebilir; seçilmezse kombine, hepsi tutmalı)", "(più scelte; nessuna = multipla, tutte devono vincere)"],
