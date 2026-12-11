@@ -1,0 +1,829 @@
+{
+ "hinweis": "Nur öffentlich belegte Fälle (Urteile, Sperren von Verbänden/UEFA/CAS, seriöse Berichte). Personen stehen nur hier, wenn sie offiziell gesperrt oder verurteilt wurden. Ermittlungen sind keine Schuldbeweise. Sportradar veröffentlicht keine Listen mit Vereinen oder Personen, nur Gesamtzahlen.",
+ "geprueft": "2026-12-11",
+ "zahlen": [
+  {
+   "text": "Sportradar meldet für 2025 weltweit 1.116 verdächtige Spiele in 70 Sportarten, davon 618 im Fußball (−1 % gegenüber 2024). Über 99,5 % der überwachten Spiele waren unauffällig. Vereine oder Personen nennt Sportradar nicht.",
+   "quelle": "https://sportradar.com/content-hub/news/sports-integrity-strengthens-as-global-match-fixing-declines-in-2025/",
+   "quelleName": "Sportradar, 10.02.2026",
+   "textI18n": {
+    "en": "Sportradar reports 1,116 suspicious matches worldwide in 70 sports for 2025, 618 of them in football (−1% vs 2024). Over 99.5% of monitored matches were clean. Sportradar does not name clubs or people.",
+    "fr": "Sportradar signale pour 2025 1 116 matchs suspects dans 70 sports, dont 618 dans le football (−1 % par rapport à 2024). Plus de 99,5 % des matchs surveillés étaient sans problème. Sportradar ne nomme ni clubs ni personnes.",
+    "es": "Sportradar informa de 1.116 partidos sospechosos en 70 deportes en 2025, 618 de ellos en fútbol (−1 % frente a 2024). Más del 99,5 % de los partidos vigilados estaban limpios. Sportradar no nombra clubes ni personas.",
+    "tr": "Sportradar 2025 için 70 spor dalında 1.116 şüpheli maç bildiriyor, bunların 618'i futbolda (2024'e göre −%1). İzlenen maçların %99,5'inden fazlası temizdi. Sportradar kulüp veya kişi adı vermiyor.",
+    "it": "Sportradar segnala per il 2025 1.116 partite sospette in 70 sport, di cui 618 nel calcio (−1% rispetto al 2024). Oltre il 99,5% delle partite monitorate era regolare. Sportradar non nomina club né persone."
+   }
+  }
+ ],
+ "faelle": [
+  {
+   "datum": "2025-10-27",
+   "land": "Türkei",
+   "titel": "Wettskandal im türkischen Fußball",
+   "status": "sanktioniert",
+   "statusText": "TFF-Sperren für Wetten; Strafverfahren laufen, noch keine Urteile",
+   "vereine": [
+    "Kasımpaşa",
+    "Samsunspor",
+    "Eyüpspor",
+    "Ankaraspor",
+    "Nazillispor",
+    "Ümraniyespor",
+    "Giresunspor"
+   ],
+   "personen": [],
+   "text": "Der Verband TFF fand bei 371 von 571 Schiedsrichtern Wettkonten, 152 wetteten auf Fußball. Danach wurden Hunderte Schiedsrichter und über 1.000 Spieler aller Ligen für 45 Tage bis 12 Monate gesperrt (Wetten verboten, nicht automatisch Spielmanipulation). Die Staatsanwaltschaft Istanbul ermittelt u. a. wegen auffälliger Halbzeit/Endstand-Wetten beim Spiel Kasımpaşa – Samsunspor (2024/25) und Ankaraspor – Nazillispor (2. Liga). Anklage gegen 34 Verdächtige im Februar 2026, Urteile gibt es noch nicht.",
+   "spiele": [
+    {
+     "h": "Kasimpasa",
+     "a": "Samsunspor",
+     "von": "2024-08-01",
+     "bis": "2025-06-30"
+    }
+   ],
+   "quellen": [
+    {
+     "name": "Wikipedia (mit Belegen)",
+     "url": "https://en.wikipedia.org/wiki/2025_Turkish_football_betting_scandal"
+    },
+    {
+     "name": "The Guardian, 27.10.2025",
+     "url": "https://www.theguardian.com/football/2025/oct/27/turkish-football-federation-finds-hundreds-of-referees-have-betting-accounts"
+    },
+    {
+     "name": "Fanatik (Kasımpaşa – Samsunspor)",
+     "url": "https://www.fanatik.com.tr/futbol/iste-cumhuriyet-bassavciliginin-isaret-ettigi-mac-kasimpasa-1-4-samsunspor-6-kisi-gozaltina-alindi-2606225"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "Betting scandal in Turkish football",
+     "statusText": "TFF bans for betting; criminal cases ongoing, no verdicts yet",
+     "text": "The TFF found betting accounts for 371 of 571 referees; 152 bet on football. Hundreds of referees and over 1,000 players from all leagues were then banned for 45 days to 12 months (for betting, not automatically for match-fixing). Istanbul prosecutors are investigating, among others, suspicious half-time/full-time bets on Kasımpaşa – Samsunspor (2024/25) and Ankaraspor – Nazillispor (2nd league). 34 suspects were indicted in February 2026; no verdicts yet."
+    },
+    "fr": {
+     "titel": "Scandale des paris dans le football turc",
+     "statusText": "Suspensions TFF pour paris ; procédures pénales en cours, pas encore de jugement",
+     "text": "La TFF a trouvé des comptes de paris chez 371 des 571 arbitres, 152 pariaient sur le football. Des centaines d'arbitres et plus de 1 000 joueurs de toutes les divisions ont ensuite été suspendus de 45 jours à 12 mois (pour paris, pas automatiquement pour trucage). Le parquet d'Istanbul enquête notamment sur des paris mi-temps/fin de match suspects lors de Kasımpaşa – Samsunspor (2024/25) et Ankaraspor – Nazillispor (D2). 34 suspects inculpés en février 2026, pas encore de jugement."
+    },
+    "es": {
+     "titel": "Escándalo de apuestas en el fútbol turco",
+     "statusText": "Sanciones de la TFF por apuestas; procesos penales abiertos, aún sin sentencias",
+     "text": "La TFF encontró cuentas de apuestas en 371 de 571 árbitros; 152 apostaban al fútbol. Después, cientos de árbitros y más de 1.000 jugadores de todas las ligas fueron sancionados de 45 días a 12 meses (por apostar, no automáticamente por amaño). La fiscalía de Estambul investiga, entre otros, apuestas sospechosas de descanso/final en el Kasımpaşa – Samsunspor (2024/25) y el Ankaraspor – Nazillispor (2.ª liga). 34 acusados en febrero de 2026, aún sin sentencias."
+    },
+    "tr": {
+     "titel": "Türk futbolunda bahis skandalı",
+     "statusText": "Bahis nedeniyle TFF cezaları; ceza davaları sürüyor, henüz karar yok",
+     "text": "TFF, 571 hakemden 371'inin bahis hesabı olduğunu, 152'sinin futbola bahis oynadığını tespit etti. Ardından tüm liglerden yüzlerce hakem ve 1.000'den fazla futbolcu 45 gün ile 12 ay arasında men edildi (bahis oynadıkları için, otomatik olarak şike değil). İstanbul Cumhuriyet Başsavcılığı başka maçların yanında Kasımpaşa – Samsunspor (2024/25) ve Ankaraspor – Nazillispor (2. Lig) maçlarındaki şüpheli İY/MS bahislerini soruşturuyor. Şubat 2026'da 34 şüpheli hakkında iddianame, henüz karar yok."
+    },
+    "it": {
+     "titel": "Scandalo scommesse nel calcio turco",
+     "statusText": "Squalifiche TFF per scommesse; processi penali in corso, nessuna sentenza",
+     "text": "La TFF ha trovato conti scommesse per 371 arbitri su 571; 152 scommettevano sul calcio. Poi centinaia di arbitri e oltre 1.000 giocatori di tutte le leghe sono stati squalificati da 45 giorni a 12 mesi (per scommesse, non automaticamente per combine). La procura di Istanbul indaga tra l'altro su scommesse sospette primo tempo/finale in Kasımpaşa – Samsunspor (2024/25) e Ankaraspor – Nazillispor (2ª lega). 34 imputati a febbraio 2026, nessuna sentenza."
+    }
+   }
+  },
+  {
+   "datum": "2023-12-24",
+   "land": "Türkei",
+   "titel": "Ümraniyespor – Giresunspor (1. Lig)",
+   "status": "ermittelt",
+   "statusText": "Strafverfahren (BBC-Bericht)",
+   "vereine": [
+    "Ümraniyespor",
+    "Giresunspor"
+   ],
+   "personen": [],
+   "text": "Laut BBC sollen sechs Personen, darunter ein Spieler, vereinbart haben, das Ergebnis zu beeinflussen. Teil des großen türkischen Wett-Verfahrens.",
+   "spiele": [],
+   "quellen": [
+    {
+     "name": "BBC Sport",
+     "url": "https://www.bbc.com/sport/football/articles/c0kd73vnp5mo"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "Ümraniyespor – Giresunspor (1. Lig)",
+     "statusText": "Criminal case (BBC report)",
+     "text": "According to the BBC, six people including one player agreed to influence the result. Part of the large Turkish betting case."
+    },
+    "fr": {
+     "titel": "Ümraniyespor – Giresunspor (1. Lig)",
+     "statusText": "Procédure pénale (selon la BBC)",
+     "text": "Selon la BBC, six personnes, dont un joueur, se seraient entendues pour influencer le résultat. Partie de la grande affaire turque des paris."
+    },
+    "es": {
+     "titel": "Ümraniyespor – Giresunspor (1. Lig)",
+     "statusText": "Proceso penal (según la BBC)",
+     "text": "Según la BBC, seis personas, entre ellas un jugador, acordaron influir en el resultado. Parte del gran caso turco de apuestas."
+    },
+    "tr": {
+     "titel": "Ümraniyespor – Giresunspor (1. Lig)",
+     "statusText": "Ceza davası (BBC haberi)",
+     "text": "BBC'ye göre aralarında bir futbolcunun da bulunduğu altı kişi sonucu etkilemek için anlaştı. Büyük Türk bahis davasının parçası."
+    },
+    "it": {
+     "titel": "Ümraniyespor – Giresunspor (1. Lig)",
+     "statusText": "Procedimento penale (secondo la BBC)",
+     "text": "Secondo la BBC, sei persone, tra cui un giocatore, si sarebbero accordate per influenzare il risultato. Parte del grande caso scommesse turco."
+    }
+   }
+  },
+  {
+   "datum": "2025-07-16",
+   "land": "Montenegro",
+   "titel": "FK Arsenal Tivat – Alashkert (Conference League 2023)",
+   "status": "sanktioniert",
+   "statusText": "UEFA-Sperre für den Verein (im Einspruch verkürzt), lebenslange Sperren",
+   "vereine": [
+    "FK Arsenal Tivat"
+   ],
+   "personen": [
+    "Nikola Čelebić (Spieler, lebenslang gesperrt)",
+    "Rango Krgović (Funktionär, lebenslang gesperrt)"
+   ],
+   "text": "Rückspiel der Qualifikation im Juli 2023 endete 1:6 für Alashkert, Buchmacher meldeten ungewöhnliche Wetten. UEFA sperrte den Verein am 16.07.2025 für 10 Jahre; im Einspruch wurde auf 7 Jahre verkürzt.",
+   "spiele": [],
+   "quellen": [
+    {
+     "name": "AP / WTOP",
+     "url": "https://wtop.com/sports/2025/07/uefa-bans-montenegrin-club-arsenal-tivat-for-10-years-from-european-competitions-for-match-fixing"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/FK_Arsenal_Tivat"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "FK Arsenal Tivat – Alashkert (Conference League 2023)",
+     "statusText": "UEFA ban for the club (shortened on appeal), lifetime bans",
+     "text": "The second leg of the qualifier in July 2023 ended 1–6 to Alashkert; bookmakers reported unusual bets. UEFA banned the club for 10 years on 16.07.2025, reduced to 7 years on appeal.",
+     "personen": [
+      "Nikola Čelebić (player, banned for life)",
+      "Rango Krgović (official, banned for life)"
+     ]
+    },
+    "fr": {
+     "titel": "FK Arsenal Tivat – Alashkert (Conference League 2023)",
+     "statusText": "Suspension UEFA du club (réduite en appel), suspensions à vie",
+     "text": "Le match retour de qualification en juillet 2023 s'est terminé 1–6 pour Alashkert ; les bookmakers ont signalé des paris inhabituels. L'UEFA a suspendu le club 10 ans le 16.07.2025, réduit à 7 ans en appel.",
+     "personen": [
+      "Nikola Čelebić (joueur, suspendu à vie)",
+      "Rango Krgović (dirigeant, suspendu à vie)"
+     ]
+    },
+    "es": {
+     "titel": "FK Arsenal Tivat – Alashkert (Conference League 2023)",
+     "statusText": "Sanción UEFA al club (reducida en apelación), sanciones de por vida",
+     "text": "La vuelta de la previa en julio de 2023 terminó 1–6 para el Alashkert; las casas de apuestas informaron de apuestas inusuales. La UEFA sancionó al club 10 años el 16.07.2025, reducido a 7 en apelación.",
+     "personen": [
+      "Nikola Čelebić (jugador, sancionado de por vida)",
+      "Rango Krgović (directivo, sancionado de por vida)"
+     ]
+    },
+    "tr": {
+     "titel": "FK Arsenal Tivat – Alashkert (Konferans Ligi 2023)",
+     "statusText": "Kulübe UEFA men cezası (itirazda kısaltıldı), ömür boyu menler",
+     "text": "Temmuz 2023'teki eleme rövanşı Alashkert'in 6–1 galibiyetiyle bitti; bahis şirketleri olağandışı bahisler bildirdi. UEFA 16.07.2025'te kulübü 10 yıl men etti, itirazda 7 yıla indirildi.",
+     "personen": [
+      "Nikola Čelebić (futbolcu, ömür boyu men)",
+      "Rango Krgović (yönetici, ömür boyu men)"
+     ]
+    },
+    "it": {
+     "titel": "FK Arsenal Tivat – Alashkert (Conference League 2023)",
+     "statusText": "Squalifica UEFA del club (ridotta in appello), squalifiche a vita",
+     "text": "Il ritorno del preliminare di luglio 2023 è finito 1–6 per l'Alashkert; i bookmaker hanno segnalato scommesse anomale. L'UEFA ha squalificato il club per 10 anni il 16.07.2025, ridotti a 7 in appello.",
+     "personen": [
+      "Nikola Čelebić (giocatore, squalificato a vita)",
+      "Rango Krgović (dirigente, squalificato a vita)"
+     ]
+    }
+   }
+  },
+  {
+   "datum": "2026-04-26",
+   "land": "Italien",
+   "titel": "Ermittlung gegen den Schiedsrichter-Chef der Serie A",
+   "status": "eingestellt",
+   "statusText": "Verfahren im Juli 2026 eingestellt",
+   "vereine": [],
+   "personen": [],
+   "text": "Die Staatsanwaltschaft Mailand ermittelte wegen Sportbetrugs gegen den damaligen Schiedsrichter-Chef. Im Juli 2026 wurde das Verfahren eingestellt. Beispiel dafür, dass Ermittlungen allein nichts beweisen.",
+   "spiele": [],
+   "quellen": [
+    {
+     "name": "ESPN",
+     "url": "https://africa.espn.com/football/story/_/id/49367237/fraud-case-former-serie-referee-chief-dropped"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "Investigation into the Serie A referee chief",
+     "statusText": "Case dropped in July 2026",
+     "text": "Milan prosecutors investigated the then referee chief for sporting fraud. The case was dropped in July 2026. An example that investigations alone prove nothing."
+    },
+    "fr": {
+     "titel": "Enquête sur le chef des arbitres de Serie A",
+     "statusText": "Procédure classée en juillet 2026",
+     "text": "Le parquet de Milan a enquêté pour fraude sportive sur le chef des arbitres de l'époque. L'affaire a été classée en juillet 2026. Exemple qu'une enquête seule ne prouve rien."
+    },
+    "es": {
+     "titel": "Investigación al jefe de árbitros de la Serie A",
+     "statusText": "Caso archivado en julio de 2026",
+     "text": "La fiscalía de Milán investigó por fraude deportivo al entonces jefe de árbitros. El caso se archivó en julio de 2026. Ejemplo de que una investigación sola no prueba nada."
+    },
+    "tr": {
+     "titel": "Serie A hakem sorumlusuna soruşturma",
+     "statusText": "Dava Temmuz 2026'da düşürüldü",
+     "text": "Milano savcılığı dönemin hakem sorumlusunu sportif dolandırıcılıktan soruşturdu. Dava Temmuz 2026'da düşürüldü. Soruşturmanın tek başına hiçbir şey kanıtlamadığına örnek."
+    },
+    "it": {
+     "titel": "Indagine sul designatore arbitrale della Serie A",
+     "statusText": "Caso archiviato a luglio 2026",
+     "text": "La procura di Milano ha indagato l'allora designatore per frode sportiva. Il caso è stato archiviato a luglio 2026. Esempio che un'indagine da sola non prova nulla."
+    }
+   }
+  },
+  {
+   "datum": "2023-05-29",
+   "land": "Brasilien",
+   "titel": "Operação Penalidade Máxima (Série B und andere)",
+   "status": "sanktioniert",
+   "statusText": "Sperren durch das Sportgericht STJD",
+   "vereine": [
+    "Vila Nova",
+    "Sport Recife",
+    "Criciúma",
+    "Tombense",
+    "Sampaio Corrêa",
+    "Londrina"
+   ],
+   "personen": [
+    "Romário (Vila Nova, lebenslang)",
+    "Gabriel Tota (lebenslang)",
+    "Matheus Gomes (lebenslang)",
+    "Eduardo Bauermann (360 Tage)",
+    "Paulo Miranda (720 Tage nach Einspruch)"
+   ],
+   "text": "Spieler wurden bezahlt, um Elfmeter, Karten und Ecken zu verursachen (letzter Spieltag Série B 2022 und weitere Spiele). Das Sportgericht STJD sperrte im Mai/Juni 2023 mehrere Spieler, einige lebenslang.",
+   "spiele": [],
+   "quellen": [
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/2023_Brazilian_football_match-fixing_scandal"
+    },
+    {
+     "name": "Agência Brasil",
+     "url": "https://agenciabrasil.ebc.com.br/esportes/noticia/2023-06/stjd-pune-jogadores-envolvidos-em-manipulacao-de-resultados-no-futebol"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "Operação Penalidade Máxima (Série B and others)",
+     "statusText": "Bans by the sports court STJD",
+     "text": "Players were paid to cause penalties, cards and corners (last round of Série B 2022 and other matches). In May/June 2023 the STJD banned several players, some for life.",
+     "personen": [
+      "Romário (Vila Nova, for life)",
+      "Gabriel Tota (for life)",
+      "Matheus Gomes (for life)",
+      "Eduardo Bauermann (360 days)",
+      "Paulo Miranda (720 days after appeal)"
+     ]
+    },
+    "fr": {
+     "titel": "Operação Penalidade Máxima (Série B et autres)",
+     "statusText": "Suspensions par le tribunal sportif STJD",
+     "text": "Des joueurs ont été payés pour provoquer penalties, cartons et corners (dernière journée de Série B 2022 et autres matchs). En mai/juin 2023, le STJD a suspendu plusieurs joueurs, certains à vie.",
+     "personen": [
+      "Romário (Vila Nova, à vie)",
+      "Gabriel Tota (à vie)",
+      "Matheus Gomes (à vie)",
+      "Eduardo Bauermann (360 jours)",
+      "Paulo Miranda (720 jours après appel)"
+     ]
+    },
+    "es": {
+     "titel": "Operação Penalidade Máxima (Série B y otras)",
+     "statusText": "Sanciones del tribunal deportivo STJD",
+     "text": "Se pagó a jugadores para provocar penaltis, tarjetas y córners (última jornada de la Série B 2022 y otros partidos). En mayo/junio de 2023 el STJD sancionó a varios jugadores, algunos de por vida.",
+     "personen": [
+      "Romário (Vila Nova, de por vida)",
+      "Gabriel Tota (de por vida)",
+      "Matheus Gomes (de por vida)",
+      "Eduardo Bauermann (360 días)",
+      "Paulo Miranda (720 días tras apelación)"
+     ]
+    },
+    "tr": {
+     "titel": "Operação Penalidade Máxima (Série B ve diğerleri)",
+     "statusText": "Spor mahkemesi STJD cezaları",
+     "text": "Futbolculara penaltı, kart ve korner yaptırmak için para ödendi (2022 Série B son haftası ve diğer maçlar). STJD Mayıs/Haziran 2023'te birçok futbolcuyu, bazılarını ömür boyu men etti.",
+     "personen": [
+      "Romário (Vila Nova, ömür boyu)",
+      "Gabriel Tota (ömür boyu)",
+      "Matheus Gomes (ömür boyu)",
+      "Eduardo Bauermann (360 gün)",
+      "Paulo Miranda (720 gün itiraz sonrası)"
+     ]
+    },
+    "it": {
+     "titel": "Operação Penalidade Máxima (Série B e altre)",
+     "statusText": "Squalifiche del tribunale sportivo STJD",
+     "text": "Giocatori pagati per provocare rigori, cartellini e corner (ultima giornata di Série B 2022 e altre partite). A maggio/giugno 2023 lo STJD ha squalificato diversi giocatori, alcuni a vita.",
+     "personen": [
+      "Romário (Vila Nova, a vita)",
+      "Gabriel Tota (a vita)",
+      "Matheus Gomes (a vita)",
+      "Eduardo Bauermann (360 giorni)",
+      "Paulo Miranda (720 giorni dopo l'appello)"
+     ]
+    }
+   }
+  },
+  {
+   "datum": "2023-10-26",
+   "land": "Italien",
+   "titel": "Wettverbot: Spieler wetteten selbst",
+   "status": "sanktioniert",
+   "statusText": "Sperren durch den Verband FIGC (keine Spielmanipulation)",
+   "vereine": [],
+   "personen": [
+    "Sandro Tonali (10 Monate)",
+    "Nicolò Fagioli (7 Monate)"
+   ],
+   "text": "Beide Spieler hatten verbotenerweise auf Fußball gewettet. Eine Manipulation von Spielen wurde ihnen nicht vorgeworfen.",
+   "spiele": [],
+   "quellen": [
+    {
+     "name": "Al Jazeera",
+     "url": "https://www.aljazeera.com/sports/2023/10/26/italian-fa-bans-tonali-from-football-for-10-months-for-betting-offences"
+    },
+    {
+     "name": "CBS Sports",
+     "url": "https://www.cbssports.com/soccer/news/italys-betting-scandal-explained-investigation-details-players-involved-sandro-tonalis-punishment"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "Betting ban: players bet themselves",
+     "statusText": "Bans by the federation FIGC (no match-fixing)",
+     "text": "Both players had bet on football, which is forbidden. They were not accused of manipulating matches.",
+     "personen": [
+      "Sandro Tonali (10 months)",
+      "Nicolò Fagioli (7 months)"
+     ]
+    },
+    "fr": {
+     "titel": "Interdiction de parier : des joueurs ont parié",
+     "statusText": "Suspensions par la FIGC (pas de trucage)",
+     "text": "Les deux joueurs avaient parié sur le football, ce qui est interdit. Aucun trucage de match ne leur a été reproché.",
+     "personen": [
+      "Sandro Tonali (10 mois)",
+      "Nicolò Fagioli (7 mois)"
+     ]
+    },
+    "es": {
+     "titel": "Prohibición de apostar: jugadores apostaron",
+     "statusText": "Sanciones de la FIGC (sin amaño)",
+     "text": "Ambos jugadores habían apostado al fútbol, algo prohibido. No se les acusó de amañar partidos.",
+     "personen": [
+      "Sandro Tonali (10 meses)",
+      "Nicolò Fagioli (7 meses)"
+     ]
+    },
+    "tr": {
+     "titel": "Bahis yasağı: futbolcular kendileri bahis oynadı",
+     "statusText": "FIGC cezaları (şike yok)",
+     "text": "İki futbolcu da yasak olmasına rağmen futbola bahis oynamıştı. Maç manipülasyonu ile suçlanmadılar.",
+     "personen": [
+      "Sandro Tonali (10 ay)",
+      "Nicolò Fagioli (7 ay)"
+     ]
+    },
+    "it": {
+     "titel": "Divieto di scommesse: giocatori hanno scommesso",
+     "statusText": "Squalifiche della FIGC (nessuna combine)",
+     "text": "Entrambi i giocatori avevano scommesso sul calcio, cosa vietata. Non sono stati accusati di truccare partite.",
+     "personen": [
+      "Sandro Tonali (10 mesi)",
+      "Nicolò Fagioli (7 mesi)"
+     ]
+    }
+   }
+  },
+  {
+   "datum": "2020-04-24",
+   "land": "Spanien",
+   "titel": "„Caso Osasuna“: Osasuna bezahlte Betis-Spieler (2013/14)",
+   "status": "verurteilt",
+   "statusText": "Haftstrafen, vom Obersten Gericht bestätigt; UEFA-Ausschluss 2023 später aufgehoben",
+   "vereine": [
+    "Osasuna",
+    "Real Betis",
+    "Valladolid"
+   ],
+   "personen": [
+    "Ángel Vizcay (Ex-Funktionär Osasuna)",
+    "Miguel Archanco (Ex-Präsident Osasuna)",
+    "Juan Antonio Pascual (Ex-Vizepräsident Osasuna)",
+    "Antonio Amaya (Ex-Spieler Betis)",
+    "Xabier Torres (Ex-Spieler Betis)"
+   ],
+   "text": "Osasuna-Verantwortliche zahlten 2014 Geld an Betis-Spieler: für einen Sieg gegen Valladolid am 37. Spieltag und eine Niederlage gegen Osasuna am letzten Spieltag. Osasuna stieg trotzdem ab. Neun von elf Angeklagten wurden verurteilt.",
+   "spiele": [
+    {
+     "h": "Osasuna",
+     "a": "Betis",
+     "von": "2014-05-01",
+     "bis": "2014-05-31"
+    },
+    {
+     "h": "Betis",
+     "a": "Valladolid",
+     "von": "2014-05-01",
+     "bis": "2014-05-31"
+    }
+   ],
+   "quellen": [
+    {
+     "name": "ESPN, 24.04.2020",
+     "url": "https://global.espn.com/football/story/_/id/37583120/former-osasuna-chiefs-betis-players-jailed-match-fixing"
+    },
+    {
+     "name": "Tribunal Supremo",
+     "url": "https://www.poderjudicial.es/cgpj/es/Poder-Judicial/Tribunal-Supremo/Noticias-Judiciales/El-Tribunal-Supremo-condena-a-penas-de-entre-10-meses-y-5-anos-y-7-meses-de-prision-a-los-9-acusados-del--caso-Osasuna-"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "“Caso Osasuna”: Osasuna paid Betis players (2013/14)",
+     "statusText": "Prison sentences, confirmed by the Supreme Court; UEFA exclusion in 2023 later lifted",
+     "text": "Osasuna officials paid Betis players in 2014: for a win against Valladolid in round 37 and a defeat against Osasuna in the final round. Osasuna were relegated anyway. Nine of eleven defendants were convicted.",
+     "personen": [
+      "Ángel Vizcay (ex-official Osasuna)",
+      "Miguel Archanco (ex-president Osasuna)",
+      "Juan Antonio Pascual (ex-vice-president Osasuna)",
+      "Antonio Amaya (ex-player Betis)",
+      "Xabier Torres (ex-player Betis)"
+     ]
+    },
+    "fr": {
+     "titel": "« Caso Osasuna » : Osasuna a payé des joueurs du Betis (2013/14)",
+     "statusText": "Peines de prison confirmées par la Cour suprême ; exclusion UEFA de 2023 levée ensuite",
+     "text": "Des dirigeants d'Osasuna ont payé des joueurs du Betis en 2014 : pour une victoire contre Valladolid à la 37e journée et une défaite contre Osasuna à la dernière. Osasuna est quand même descendu. Neuf des onze accusés ont été condamnés.",
+     "personen": [
+      "Ángel Vizcay (ex-dirigeant Osasuna)",
+      "Miguel Archanco (ex-président Osasuna)",
+      "Juan Antonio Pascual (ex-vice-président Osasuna)",
+      "Antonio Amaya (ex-joueur Betis)",
+      "Xabier Torres (ex-joueur Betis)"
+     ]
+    },
+    "es": {
+     "titel": "«Caso Osasuna»: Osasuna pagó a jugadores del Betis (2013/14)",
+     "statusText": "Penas de prisión confirmadas por el Supremo; exclusión de la UEFA en 2023 luego anulada",
+     "text": "Directivos de Osasuna pagaron a jugadores del Betis en 2014: por ganar al Valladolid en la jornada 37 y perder contra Osasuna en la última. Osasuna descendió igualmente. Nueve de los once acusados fueron condenados.",
+     "personen": [
+      "Ángel Vizcay (ex directivo Osasuna)",
+      "Miguel Archanco (ex presidente Osasuna)",
+      "Juan Antonio Pascual (ex vicepresidente Osasuna)",
+      "Antonio Amaya (ex jugador Betis)",
+      "Xabier Torres (ex jugador Betis)"
+     ]
+    },
+    "tr": {
+     "titel": "“Caso Osasuna”: Osasuna, Betis oyuncularına para ödedi (2013/14)",
+     "statusText": "Hapis cezaları Yüksek Mahkemece onandı; 2023 UEFA men cezası sonra kaldırıldı",
+     "text": "Osasuna yöneticileri 2014'te Betis oyuncularına para ödedi: 37. haftada Valladolid'i yenmeleri ve son haftada Osasuna'ya yenilmeleri için. Osasuna yine de küme düştü. On bir sanıktan dokuzu mahkûm oldu.",
+     "personen": [
+      "Ángel Vizcay (eski yönetici, Osasuna)",
+      "Miguel Archanco (eski başkan, Osasuna)",
+      "Juan Antonio Pascual (eski başkan yardımcısı, Osasuna)",
+      "Antonio Amaya (eski oyuncu, Betis)",
+      "Xabier Torres (eski oyuncu, Betis)"
+     ]
+    },
+    "it": {
+     "titel": "“Caso Osasuna”: l'Osasuna pagò giocatori del Betis (2013/14)",
+     "statusText": "Pene detentive confermate dalla Corte Suprema; esclusione UEFA del 2023 poi revocata",
+     "text": "Dirigenti dell'Osasuna pagarono giocatori del Betis nel 2014: per battere il Valladolid alla 37ª giornata e perdere contro l'Osasuna all'ultima. L'Osasuna retrocesse comunque. Nove imputati su undici condannati.",
+     "personen": [
+      "Ángel Vizcay (ex dirigente Osasuna)",
+      "Miguel Archanco (ex presidente Osasuna)",
+      "Juan Antonio Pascual (ex vicepresidente Osasuna)",
+      "Antonio Amaya (ex giocatore Betis)",
+      "Xabier Torres (ex giocatore Betis)"
+     ]
+    }
+   }
+  },
+  {
+   "datum": "2019-07-10",
+   "land": "Belgien",
+   "titel": "KV Mechelen – Waasland-Beveren (Abstiegskampf 2018)",
+   "status": "sanktioniert",
+   "statusText": "Verbandsstrafe, vom Sportschiedsgericht abgemildert",
+   "vereine": [
+    "KV Mechelen",
+    "Waasland-Beveren"
+   ],
+   "personen": [],
+   "text": "Mechelen soll versucht haben, Spieler und Funktionäre von Waasland-Beveren vor dem letzten Spiel der Saison 2017/18 zu bestechen. Im März 2019 wurde Mechelen schuldig gesprochen. Das belgische Sportschiedsgericht ersetzte den Zwangsabstieg im Juli 2019 durch ein Jahr Sperre für Pokal und Europacup. Teil der großen belgischen Ermittlung „Operation Propere Handen“.",
+   "spiele": [
+    {
+     "h": "Mechelen",
+     "a": "Waasland-Beveren",
+     "von": "2018-03-01",
+     "bis": "2018-03-31"
+    }
+   ],
+   "quellen": [
+    {
+     "name": "Wikipedia (KV Mechelen)",
+     "url": "https://en.wikipedia.org/wiki/K.V._Mechelen"
+    },
+    {
+     "name": "Sporza, 01.06.2019",
+     "url": "https://sporza.be/nl/2019/06/01/kv-mechelen-degradeert-waasland-beveren-niet/"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "KV Mechelen – Waasland-Beveren (relegation battle 2018)",
+     "statusText": "Federation penalty, reduced by the sports arbitration court",
+     "text": "Mechelen allegedly tried to bribe Waasland-Beveren players and officials before the last match of 2017/18. Mechelen was found guilty in March 2019. In July 2019 the Belgian sports arbitration court replaced the forced relegation with a one-year ban from the cup and European competitions. Part of the large Belgian investigation “Operation Clean Hands”."
+    },
+    "fr": {
+     "titel": "KV Malines – Waasland-Beveren (lutte pour le maintien 2018)",
+     "statusText": "Sanction fédérale, adoucie par le tribunal arbitral du sport",
+     "text": "Malines aurait tenté de corrompre des joueurs et dirigeants de Waasland-Beveren avant le dernier match de 2017/18. Malines a été reconnu coupable en mars 2019. En juillet 2019, le tribunal arbitral belge a remplacé la relégation par un an d'exclusion de la coupe et des coupes d'Europe. Partie de la grande enquête belge « Mains propres »."
+    },
+    "es": {
+     "titel": "KV Mechelen – Waasland-Beveren (lucha por la permanencia 2018)",
+     "statusText": "Sanción federativa, suavizada por el tribunal de arbitraje deportivo",
+     "text": "El Mechelen habría intentado sobornar a jugadores y directivos del Waasland-Beveren antes del último partido de 2017/18. Fue declarado culpable en marzo de 2019. En julio de 2019 el tribunal de arbitraje belga cambió el descenso forzoso por un año sin copa ni competiciones europeas. Parte de la gran investigación belga «Manos Limpias»."
+    },
+    "tr": {
+     "titel": "KV Mechelen – Waasland-Beveren (2018 küme düşme mücadelesi)",
+     "statusText": "Federasyon cezası, spor tahkim mahkemesince hafifletildi",
+     "text": "Mechelen'in 2017/18 sezonunun son maçı öncesi Waasland-Beveren oyuncu ve yöneticilerine rüşvet vermeye çalıştığı iddia edildi. Mechelen Mart 2019'da suçlu bulundu. Belçika spor tahkim mahkemesi Temmuz 2019'da zorunlu küme düşürmeyi bir yıllık kupa ve Avrupa kupaları menine çevirdi. Büyük Belçika soruşturması “Temiz Eller”in parçası."
+    },
+    "it": {
+     "titel": "KV Mechelen – Waasland-Beveren (lotta salvezza 2018)",
+     "statusText": "Sanzione federale, attenuata dal tribunale arbitrale sportivo",
+     "text": "Il Mechelen avrebbe tentato di corrompere giocatori e dirigenti del Waasland-Beveren prima dell'ultima partita del 2017/18. Colpevole a marzo 2019. A luglio 2019 il tribunale arbitrale belga ha sostituito la retrocessione con un anno di esclusione da coppa e coppe europee. Parte della grande inchiesta belga “Mani pulite”."
+    }
+   }
+  },
+  {
+   "datum": "2018-03-29",
+   "land": "Albanien",
+   "titel": "KF Skënderbeu Korçë",
+   "status": "sanktioniert",
+   "statusText": "UEFA: 10 Jahre Europapokal-Sperre, CAS bestätigt (2019)",
+   "vereine": [
+    "Skënderbeu Korçë"
+   ],
+   "personen": [],
+   "text": "Erste UEFA-Strafe, die sich vor allem auf die statistische Auswertung von Wettmustern stützte. 10 Jahre Sperre und 1 Mio. € Strafe, der Sportgerichtshof CAS wies den Einspruch am 12.07.2019 ab.",
+   "spiele": [],
+   "quellen": [
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/KF_Sk%C3%ABnderbeu_Kor%C3%A7%C3%AB"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "KF Skënderbeu Korçë",
+     "statusText": "UEFA: 10-year European ban, upheld by CAS (2019)",
+     "text": "First UEFA penalty based mainly on statistical analysis of betting patterns. 10-year ban and a €1 million fine; CAS dismissed the appeal on 12.07.2019."
+    },
+    "fr": {
+     "titel": "KF Skënderbeu Korçë",
+     "statusText": "UEFA : 10 ans d'exclusion européenne, confirmée par le TAS (2019)",
+     "text": "Première sanction UEFA fondée surtout sur l'analyse statistique des paris. 10 ans d'exclusion et 1 M€ d'amende ; le TAS a rejeté l'appel le 12.07.2019."
+    },
+    "es": {
+     "titel": "KF Skënderbeu Korçë",
+     "statusText": "UEFA: 10 años sin competiciones europeas, confirmado por el TAS (2019)",
+     "text": "Primera sanción de la UEFA basada sobre todo en el análisis estadístico de las apuestas. 10 años y 1 millón € de multa; el TAS rechazó la apelación el 12.07.2019."
+    },
+    "tr": {
+     "titel": "KF Skënderbeu Korçë",
+     "statusText": "UEFA: 10 yıl Avrupa men cezası, CAS onayladı (2019)",
+     "text": "Ağırlıklı olarak bahis örüntülerinin istatistiksel analizine dayanan ilk UEFA cezası. 10 yıl men ve 1 milyon € para cezası; CAS itirazı 12.07.2019'da reddetti."
+    },
+    "it": {
+     "titel": "KF Skënderbeu Korçë",
+     "statusText": "UEFA: 10 anni di esclusione europea, confermata dal TAS (2019)",
+     "text": "Prima sanzione UEFA basata soprattutto sull'analisi statistica delle scommesse. 10 anni e 1 milione € di multa; il TAS ha respinto il ricorso il 12.07.2019."
+    }
+   }
+  },
+  {
+   "datum": "2013-06-25",
+   "land": "Türkei",
+   "titel": "Türkischer Manipulationsskandal 2011",
+   "status": "sanktioniert",
+   "statusText": "UEFA-Sperren (CAS bestätigt); Strafurteile 2015 in neuem Prozess aufgehoben",
+   "vereine": [
+    "Fenerbahçe",
+    "Beşiktaş",
+    "Sivasspor",
+    "Eskişehirspor"
+   ],
+   "personen": [],
+   "text": "UEFA sperrte Fenerbahçe für 2 Spielzeiten und Beşiktaş für 1 Saison aus dem Europapokal, der CAS bestätigte das 2013; Sivasspor und Eskişehirspor 2014 ebenfalls. Die Strafurteile von 2012 wurden 2015 in einem neuen Prozess aufgehoben (Freisprüche).",
+   "spiele": [],
+   "quellen": [
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/2011_Turkish_sports_corruption_scandal"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "Turkish match-fixing scandal 2011",
+     "statusText": "UEFA bans (upheld by CAS); criminal verdicts overturned in a retrial in 2015",
+     "text": "UEFA banned Fenerbahçe for 2 seasons and Beşiktaş for 1 season from European competition; CAS confirmed this in 2013, and also Sivasspor and Eskişehirspor in 2014. The 2012 criminal verdicts were overturned in a 2015 retrial (acquittals)."
+    },
+    "fr": {
+     "titel": "Scandale turc des matchs truqués 2011",
+     "statusText": "Suspensions UEFA (confirmées par le TAS) ; condamnations annulées lors d'un nouveau procès en 2015",
+     "text": "L'UEFA a exclu Fenerbahçe 2 saisons et Beşiktaş 1 saison des coupes d'Europe ; le TAS l'a confirmé en 2013, ainsi que pour Sivasspor et Eskişehirspor en 2014. Les condamnations pénales de 2012 ont été annulées lors d'un nouveau procès en 2015 (acquittements)."
+    },
+    "es": {
+     "titel": "Escándalo turco de amaños 2011",
+     "statusText": "Sanciones UEFA (confirmadas por el TAS); condenas anuladas en un nuevo juicio en 2015",
+     "text": "La UEFA excluyó al Fenerbahçe 2 temporadas y al Beşiktaş 1 de las competiciones europeas; el TAS lo confirmó en 2013, y también a Sivasspor y Eskişehirspor en 2014. Las condenas penales de 2012 se anularon en un nuevo juicio en 2015 (absoluciones)."
+    },
+    "tr": {
+     "titel": "2011 Türk şike skandalı",
+     "statusText": "UEFA menleri (CAS onayladı); ceza kararları 2015'te yeniden yargılamada bozuldu",
+     "text": "UEFA Fenerbahçe'yi 2 sezon, Beşiktaş'ı 1 sezon Avrupa kupalarından men etti; CAS bunu 2013'te, Sivasspor ve Eskişehirspor'u da 2014'te onayladı. 2012'deki ceza kararları 2015'te yeniden yargılamada bozuldu (beraat)."
+    },
+    "it": {
+     "titel": "Scandalo combine turco 2011",
+     "statusText": "Squalifiche UEFA (confermate dal TAS); condanne annullate in un nuovo processo nel 2015",
+     "text": "L'UEFA escluse il Fenerbahçe per 2 stagioni e il Beşiktaş per 1 dalle coppe europee; il TAS lo confermò nel 2013, e anche per Sivasspor ed Eskişehirspor nel 2014. Le condanne penali del 2012 furono annullate in un nuovo processo nel 2015 (assoluzioni)."
+    }
+   }
+  },
+  {
+   "datum": "2006-07-14",
+   "land": "Italien",
+   "titel": "Calciopoli (Schiedsrichter-Einteilung beeinflusst)",
+   "status": "verurteilt",
+   "statusText": "Verbandsstrafen, Strafurteile (teils verjährt)",
+   "vereine": [
+    "Juventus",
+    "Milan",
+    "Fiorentina",
+    "Lazio",
+    "Reggina"
+   ],
+   "personen": [
+    "Luciano Moggi (lebenslange Sperre)",
+    "Antonio Giraudo (lebenslange Sperre)"
+   ],
+   "text": "Juventus wurde in die Serie B versetzt und verlor zwei Meistertitel, Milan, Fiorentina, Lazio und Reggina bekamen Punktabzüge. Die Funktionäre Moggi und Giraudo wurden lebenslang gesperrt.",
+   "spiele": [],
+   "quellen": [
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/2006_Italian_football_scandal"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "Calciopoli (influence on referee appointments)",
+     "statusText": "Federation penalties, criminal verdicts (partly time-barred)",
+     "text": "Juventus was relegated to Serie B and lost two titles; Milan, Fiorentina, Lazio and Reggina got point deductions. Officials Moggi and Giraudo were banned for life.",
+     "personen": [
+      "Luciano Moggi (lifetime ban)",
+      "Antonio Giraudo (lifetime ban)"
+     ]
+    },
+    "fr": {
+     "titel": "Calciopoli (influence sur la désignation des arbitres)",
+     "statusText": "Sanctions fédérales, condamnations pénales (en partie prescrites)",
+     "text": "La Juventus a été reléguée en Serie B et a perdu deux titres ; Milan, Fiorentina, Lazio et Reggina ont eu des points de pénalité. Les dirigeants Moggi et Giraudo ont été suspendus à vie.",
+     "personen": [
+      "Luciano Moggi (suspension à vie)",
+      "Antonio Giraudo (suspension à vie)"
+     ]
+    },
+    "es": {
+     "titel": "Calciopoli (influencia en la designación de árbitros)",
+     "statusText": "Sanciones federativas, condenas penales (en parte prescritas)",
+     "text": "La Juventus fue descendida a la Serie B y perdió dos títulos; Milan, Fiorentina, Lazio y Reggina sufrieron descuentos de puntos. Los directivos Moggi y Giraudo fueron inhabilitados de por vida.",
+     "personen": [
+      "Luciano Moggi (inhabilitación de por vida)",
+      "Antonio Giraudo (inhabilitación de por vida)"
+     ]
+    },
+    "tr": {
+     "titel": "Calciopoli (hakem atamalarına etki)",
+     "statusText": "Federasyon cezaları, ceza kararları (kısmen zaman aşımı)",
+     "text": "Juventus Serie B'ye düşürüldü ve iki şampiyonluğunu kaybetti; Milan, Fiorentina, Lazio ve Reggina puan silme cezası aldı. Yöneticiler Moggi ve Giraudo ömür boyu men edildi.",
+     "personen": [
+      "Luciano Moggi (ömür boyu men)",
+      "Antonio Giraudo (ömür boyu men)"
+     ]
+    },
+    "it": {
+     "titel": "Calciopoli (influenza sulle designazioni arbitrali)",
+     "statusText": "Sanzioni federali, condanne penali (in parte prescritte)",
+     "text": "La Juventus fu retrocessa in Serie B e perse due scudetti; Milan, Fiorentina, Lazio e Reggina ebbero penalizzazioni. I dirigenti Moggi e Giraudo furono radiati.",
+     "personen": [
+      "Luciano Moggi (radiazione)",
+      "Antonio Giraudo (radiazione)"
+     ]
+    }
+   }
+  },
+  {
+   "datum": "2005-11-17",
+   "land": "Deutschland",
+   "titel": "Schiedsrichter-Skandal Hoyzer",
+   "status": "verurteilt",
+   "statusText": "Haftstrafen, lebenslange Sperren",
+   "vereine": [
+    "SC Paderborn",
+    "Hamburger SV",
+    "LR Ahlen",
+    "Wacker Burghausen"
+   ],
+   "personen": [
+    "Robert Hoyzer (Schiedsrichter, 2 J. 5 Mon. Haft)",
+    "Dominik Marks (Schiedsrichter, 1 J. 6 Mon.)"
+   ],
+   "text": "Schiedsrichter Hoyzer manipulierte 2004 Spiele für eine Wettbande, u. a. das Pokalspiel Paderborn – HSV (unberechtigte Elfmeter). Einige Spiele wurden wiederholt.",
+   "spiele": [],
+   "quellen": [
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bundesliga_scandal_(2005)"
+    }
+   ],
+   "i18n": {
+    "en": {
+     "titel": "Hoyzer referee scandal",
+     "statusText": "Prison sentences, lifetime bans",
+     "text": "Referee Hoyzer manipulated matches in 2004 for a betting gang, including the cup match Paderborn – HSV (unjustified penalties). Some matches were replayed.",
+     "personen": [
+      "Robert Hoyzer (referee, 2 y 5 m prison)",
+      "Dominik Marks (referee, 1 y 6 m)"
+     ]
+    },
+    "fr": {
+     "titel": "Scandale de l'arbitre Hoyzer",
+     "statusText": "Peines de prison, suspensions à vie",
+     "text": "L'arbitre Hoyzer a truqué des matchs en 2004 pour un réseau de paris, dont le match de coupe Paderborn – HSV (penalties injustifiés). Certains matchs ont été rejoués.",
+     "personen": [
+      "Robert Hoyzer (arbitre, 2 ans 5 mois de prison)",
+      "Dominik Marks (arbitre, 1 an 6 mois)"
+     ]
+    },
+    "es": {
+     "titel": "Escándalo del árbitro Hoyzer",
+     "statusText": "Penas de prisión, inhabilitaciones de por vida",
+     "text": "El árbitro Hoyzer amañó partidos en 2004 para una banda de apuestas, entre ellos el de copa Paderborn – HSV (penaltis injustificados). Algunos partidos se repitieron.",
+     "personen": [
+      "Robert Hoyzer (árbitro, 2 años 5 meses de prisión)",
+      "Dominik Marks (árbitro, 1 año 6 meses)"
+     ]
+    },
+    "tr": {
+     "titel": "Hakem Hoyzer skandalı",
+     "statusText": "Hapis cezaları, ömür boyu menler",
+     "text": "Hakem Hoyzer 2004'te bir bahis çetesi için maçlara şike yaptı, aralarında Paderborn – HSV kupa maçı da var (haksız penaltılar). Bazı maçlar tekrarlandı.",
+     "personen": [
+      "Robert Hoyzer (hakem, 2 yıl 5 ay hapis)",
+      "Dominik Marks (hakem, 1 yıl 6 ay)"
+     ]
+    },
+    "it": {
+     "titel": "Scandalo dell'arbitro Hoyzer",
+     "statusText": "Pene detentive, radiazioni",
+     "text": "L'arbitro Hoyzer truccò partite nel 2004 per una banda di scommettitori, tra cui la gara di coppa Paderborn – HSV (rigori ingiusti). Alcune partite furono ripetute.",
+     "personen": [
+      "Robert Hoyzer (arbitro, 2 anni 5 mesi di carcere)",
+      "Dominik Marks (arbitro, 1 anno 6 mesi)"
+     ]
+    }
+   }
+  }
+ ],
+ "hinweisI18n": {
+  "en": "Only publicly documented cases (court verdicts, bans by federations/UEFA/CAS, reputable reports). People are named only if officially banned or convicted. Investigations are not proof of guilt. Sportradar does not publish lists of clubs or people, only totals.",
+  "fr": "Uniquement des cas documentés publiquement (jugements, suspensions par fédérations/UEFA/TAS, médias sérieux). Les personnes ne sont citées que si elles ont été officiellement suspendues ou condamnées. Une enquête n'est pas une preuve. Sportradar ne publie aucune liste de clubs ou de personnes, seulement des chiffres globaux.",
+  "es": "Solo casos documentados públicamente (sentencias, sanciones de federaciones/UEFA/TAS, medios serios). Solo se nombra a personas sancionadas o condenadas oficialmente. Una investigación no es una prueba. Sportradar no publica listas de clubes ni personas, solo cifras totales.",
+  "tr": "Sadece kamuya açık belgelenmiş vakalar (mahkeme kararları, federasyon/UEFA/CAS cezaları, güvenilir haberler). Kişiler yalnızca resmen ceza aldıysa veya mahkûm olduysa yazılır. Soruşturma suç kanıtı değildir. Sportradar kulüp veya kişi listesi yayınlamaz, sadece toplam rakamlar.",
+  "it": "Solo casi documentati pubblicamente (sentenze, squalifiche di federazioni/UEFA/TAS, media seri). Le persone sono nominate solo se squalificate o condannate ufficialmente. Un'indagine non è una prova. Sportradar non pubblica liste di club o persone, solo numeri totali."
+ }
+}

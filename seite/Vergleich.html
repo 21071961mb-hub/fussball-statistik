@@ -270,6 +270,23 @@
     .koSp{min-width:0}
     button.qb{min-width:48px}
   }
+  /* Auffällige Spiele */
+  .afTag{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:600;background:#eceff4;color:#3a4152;white-space:nowrap}
+  .afA1{background:#ffe3b3;color:#7a4300}.afA2{background:#dbe8ff;color:#123f87}.afA3{background:#f6d4f0;color:#6b1460}
+  .afHoch{background:var(--n);color:#fff}.afMittel{background:#ffe680;color:#5a4800}
+  .afS1{background:var(--n);color:#fff}.afS2{background:#f0a23a;color:#fff}.afS3{background:#ffe680;color:#5a4800}.afS4{background:#d8dde5;color:#3a4152}
+  td.afFav{color:var(--s);font-weight:700}
+  .afEv-1x2{background:#ffd6d6;color:#8a1010}.afEv-htft{background:#ffe3b3;color:#7a4300}.afEv-erg{background:#f6d4f0;color:#6b1460}.afEv-rot{background:#d33c3c;color:#fff}.afEv-karten{background:#fff2a8;color:#5a4800}.afEv-ecken{background:#dbe8ff;color:#123f87}.afEv-tore{background:#d7f5df;color:#0b5a2a}.afEv-schuesse{background:#e6e0ff;color:#3b2a8a}
+  td.afUmbruch .afTag{margin:2px 0}
+  td.afVisier{font-weight:700;color:#9b1c1c}
+  td.afVisier::before{content:"👁️ "}
+  .afFall{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fbfcfb}
+  .afKopf{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .afFall p{margin:6px 0}
+  .afQuellen{margin-top:6px;font-size:12px}
+  td.afUmbruch{white-space:normal;min-width:260px}
+  #afReiter button{margin:0}
+  @media(max-width:700px){#afReiter button{padding:6px 10px;font-size:13px}}
 </style>
 <script src="i18n.js"></script>
 </head>
@@ -291,6 +308,7 @@
   <button data-go="archiv"><span class="ic">🗂️</span><span>Spielarchiv</span></button>
   <button data-go="schiri"><span class="ic">🟨</span><span>Schiedsrichter</span></button>
   <button data-go="stand"><span class="ic">📊</span><span>Datenstand</span></button>
+  <button data-go="auffaellig"><span class="ic">🔎</span><span>Auffällige Spiele</span></button>
 </nav>
 <main>
   <details class="card" id="dsBox" data-tab="stand" open hidden><summary><b>Datenstand (bis wann reichen die Daten?)</b> <span id="dsSum" class="muted"></span></summary><div id="dsOut" style="overflow-x:auto;margin-top:10px"></div></details>
@@ -433,6 +451,14 @@
       <button id="srGo">Anzeigen</button>
     </div>
     <div id="srOut" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card" id="afBox" data-tab="auffaellig">
+    <h2 id="afTitel">Auffällige Spiele</h2>
+    <p class="muted" style="margin-top:0" id="afStand"></p>
+    <p class="uebenHinweis">ℹ️ <span id="afHinweis"></span></p>
+    <div class="group" id="afReiter" style="margin:8px 0 12px"></div>
+    <div id="afOut"></div>
   </section>
 
 </main>
@@ -1084,5 +1110,6 @@ init();
 <script src="suche.js"></script>
 <script src="archiv.js"></script>
 <script src="kommende.js"></script>
+<script src="auffaellig.js"></script>
 </body>
 </html>

@@ -76,6 +76,27 @@ jobs:
       - name: Kommende Spiele und Quoten zusammenstellen (football-data.co.uk + Odds API)
         run: python -X utf8 skripte/kommende_bauen.py roh daten/kommende.json daten/archiv.json || true
 
+      # Auffällige Spiele: Meldungen holen (zwischengespeichert, falls die Abfrage mal scheitert), dann auswerten
+      - name: Gespeicherte Meldungen holen
+        uses: actions/cache/restore@v6
+        with:
+          path: roh/meld
+          key: meldungen-${{ github.run_id }}
+          restore-keys: meldungen-
+
+      - name: Auffällige Spiele berechnen
+        run: |
+          mkdir -p roh/meld
+          python -X utf8 skripte/meldungen_laden.py roh/meld/meldungen.json || true
+          python -X utf8 skripte/auffaellig_bauen.py daten/archiv.json roh/Matches.csv seite/faelle.json daten/auffaellig.json roh/meld/meldungen.json || true
+
+      - name: Meldungen zwischenspeichern
+        if: hashFiles('roh/meld/meldungen.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: roh/meld
+          key: meldungen-${{ github.run_id }}
+
       - name: Geschützte Seite bauen
         env:
           SEITEN_CODE: ${{ secrets.SEITEN_CODE }}
