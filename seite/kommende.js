@@ -428,6 +428,8 @@
   zeichneScheine();
   document.querySelectorAll('#side [data-go="scheine"]').forEach(b => b.addEventListener("click", () => { loeschNr = null; zeichneScheine(); }));
   // Wochentage und Uhrzeiten in der gewählten Sprache
+  // Sprache wird erst nach dem Laden gesetzt: dann Wochentage/Uhrzeiten einmal in dieser Sprache neu zeichnen
+  document.addEventListener("DOMContentLoaded", () => { const l = $("koLand").value; filterAufbauen(); $("koLand").value = l; liste(); zeichneScheine(); });
   document.addEventListener("click", e => {
     if (!e.target.closest || !e.target.closest(".langbtn")) return;
     const l = $("koLand").value, d = $("koTag").value;
