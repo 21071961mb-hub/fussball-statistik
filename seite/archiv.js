@@ -188,7 +188,7 @@
       out.querySelectorAll("tr[data-n]").forEach(tr => tr.onclick = ev => {
         ev.preventDefault();
         $("suSchiri").value = tr.dataset.n;
-        $("suBox").scrollIntoView({ behavior: "smooth" });
+        if (window.zeigeTab) zeigeTab("suche");
         $("suGo").click();
       });
     };

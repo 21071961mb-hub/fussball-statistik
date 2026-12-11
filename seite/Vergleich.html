@@ -67,6 +67,62 @@
   #helpBtn:hover{background:#ffe09a}
   .langbtn{background:transparent;color:#c9d2e3;border:1px solid #5a6a8a;border-radius:4px;padding:3px 7px;font-size:12px;cursor:pointer}
   .langbtn.on{background:#fff;color:#14213d;border-color:#fff;font-weight:bold}
+
+  /* ===== Sport-Design + Seitenleiste ===== */
+  :root{--a:#1565d8;--b:#f07d00;--bg:#eef2ee;--line:#dfe5df;--green:#0b6b3a;--green2:#0f8a4a;--night:#0b1f17;--lime:#c6f432}
+  body{background:var(--bg);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+  header{background:linear-gradient(135deg,#0b1f17 0%,#0b3d24 55%,#0f6a3c 100%);padding:16px 22px 16px 22px;border-bottom:4px solid var(--lime);overflow:hidden}
+  header::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 60px,transparent 60px 120px);pointer-events:none}
+  header h1{font-size:22px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  header h1::before{content:"⚽ "}
+  header p{color:#b9d8c6}
+  #topRight{z-index:2}
+  #helpBtn{background:var(--lime);color:var(--night)}
+  #layout{display:flex;align-items:flex-start;max-width:1500px;margin:0 auto}
+  #side{position:sticky;top:0;flex:0 0 220px;height:100vh;overflow-y:auto;background:var(--night);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+  #side .navt{color:#7fa592;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:6px 10px 8px}
+  #side button,#side a{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:#d6e8de;border:0;border-left:4px solid transparent;border-radius:0 8px 8px 0;padding:11px 12px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+  #side button:hover,#side a:hover{background:rgba(255,255,255,.07);color:#fff}
+  #side button.on{background:linear-gradient(90deg,rgba(198,244,50,.18),rgba(198,244,50,0));border-left-color:var(--lime);color:#fff}
+  #side .ic{width:22px;text-align:center;font-size:16px}
+  main{flex:1;min-width:0;max-width:none;padding:20px 22px}
+  .card{border:0;border-radius:14px;box-shadow:0 2px 10px rgba(11,31,23,.08);border-top:4px solid var(--green2);padding:16px 18px}
+  h2{font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--night)}
+  button{background:var(--green);border-radius:8px;font-weight:700}
+  button:hover{background:var(--green2)}
+  button.sec{background:#e3ebe5}
+  button.on{background:var(--green)}
+  th{background:#e7efe9}
+  input[type=text]{border-radius:8px}
+  .tab-weg{display:none!important}
+  #tabTitel{display:none}
+  @media(max-width:800px){
+    #layout{display:block}
+    #side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;overflow-x:auto;padding:6px;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+    #side .navt{display:none}
+    #side button,#side a{flex:0 0 auto;width:auto;border-left:0;border-bottom:3px solid transparent;border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap}
+    #side button.on{border-bottom-color:var(--lime)}
+    main{padding:12px}
+    #topRight{position:static;margin-top:8px}
+  }
+
+  /* ===== Maus-Effekte (nur mit Maus, nicht auf dem Handy) ===== */
+  .card,#side button,button,.tile{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}
+  @media (hover:hover) and (pointer:fine){
+    .card{position:relative;isolation:isolate}
+    .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .25s;
+      background:radial-gradient(500px circle at var(--mx,50%) var(--my,50%),rgba(15,138,74,.10),transparent 45%)}
+    .card:hover::before{opacity:1}
+    .card:hover{box-shadow:0 10px 28px rgba(11,31,23,.14),0 0 0 1px rgba(15,138,74,.25)}
+    #side button:hover{transform:translateX(3px)}
+    #side::after{content:"";position:fixed;pointer-events:none}
+    button:not(.langbtn):not(#side button):hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(11,107,58,.28)}
+    tr:hover td{background:#eef7f1}
+    .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(11,31,23,.12)}
+    header{--hx:50%;--hy:50%}
+    header::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--hx) var(--hy),rgba(198,244,50,.16),transparent 60%)}
+    #side{background:radial-gradient(260px circle at var(--sx,-300px) var(--sy,-300px),rgba(198,244,50,.12),transparent 60%),var(--night)}
+  }
 </style>
 <script src="i18n.js"></script>
 </head>
@@ -76,12 +132,23 @@
   <h1>Fußball – Vereinsvergleich</h1>
   <p id="info">Daten werden geladen …</p>
 </header>
+<div id="layout">
+<nav id="side">
+  <div class="navt"><span>Menü</span></div>
+  <button data-go="vergleich"><span class="ic">⚔️</span><span>Vereinsvergleich</span></button>
+  <button data-go="spieltage"><span class="ic">📅</span><span>Spieltag-Übersicht</span></button>
+  <button data-go="maerkte"><span class="ic">📈</span><span>Wettmärkte – Trend</span></button>
+  <button data-go="suche"><span class="ic">🔍</span><span>Suche</span></button>
+  <button data-go="archiv"><span class="ic">🗂️</span><span>Spielarchiv</span></button>
+  <button data-go="schiri"><span class="ic">🟨</span><span>Schiedsrichter</span></button>
+  <button data-go="stand"><span class="ic">📊</span><span>Datenstand</span></button>
+</nav>
 <main>
-  <details class="card" id="dsBox" hidden><summary><b>Datenstand (bis wann reichen die Daten?)</b> <span id="dsSum" class="muted"></span></summary><div id="dsOut" style="overflow-x:auto;margin-top:10px"></div></details>
-  <section class="card">
+  <details class="card" id="dsBox" data-tab="stand" open hidden><summary><b>Datenstand (bis wann reichen die Daten?)</b> <span id="dsSum" class="muted"></span></summary><div id="dsOut" style="overflow-x:auto;margin-top:10px"></div></details>
+  <section class="card" data-tab="vergleich spieltage maerkte">
     <div class="group" style="margin-bottom:10px"><b>Kontinent:</b><span id="vbBtns" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
     <div class="group" style="margin-bottom:12px"><b>Land wählen:</b><span id="landBtns" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
-    <div class="row">
+    <div class="row" data-tab="vergleich">
       <label class="f">Verein A (Heimteam)
         <input type="text" id="teamA" list="teams" placeholder="z. B. Club Brugge" autocomplete="off">
         <span class="hint" id="hintA"></span>
@@ -121,7 +188,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" data-tab="spieltage">
     <h2>Spieltag-Übersicht</h2>
     <div class="row">
       <div class="group"><b>Liga:</b><select id="mdLiga"></select></div>
@@ -132,7 +199,7 @@
     <div id="mdOut" style="margin-top:10px"></div>
   </section>
 
-  <section class="card">
+  <section class="card" data-tab="maerkte">
     <h2>Wettmärkte – Trend</h2>
     <p class="muted" style="margin-top:0">Gilt für das gewählte Land, die Liga, die Saisons, den Zeitraum, die Phase und die Spieltage von oben.</p>
     <div class="row">
@@ -142,7 +209,7 @@
     <div id="trOut" style="margin-top:10px"></div>
   </section>
 
-  <section class="card" id="suBox">
+  <section class="card" id="suBox" data-tab="suche">
     <h2>Suche</h2>
     <p class="muted" style="margin-top:0">Wie oft kam etwas vor? Bedingungen frei kombinieren, alle müssen gleichzeitig zutreffen.</p>
     <div class="group" style="margin-bottom:8px"><b>Länder:</b><span id="suLaender" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
@@ -169,9 +236,9 @@
     <div id="suOut"></div>
   </section>
 
-  <div id="out"><section class="card"><p class="empty">Gib oben zwei Vereine ein und klicke auf „Vergleichen“.</p></section></div>
+  <div id="out" data-tab="vergleich"><section class="card"><p class="empty">Gib oben zwei Vereine ein und klicke auf „Vergleichen“.</p></section></div>
 
-  <section class="card" id="arBox">
+  <section class="card" id="arBox" data-tab="archiv">
     <h2>Spielarchiv</h2>
     <p class="muted" style="margin-top:0">Alle Spiele seit 2000 mit Quoten. Verein oder Datum eingeben, dann auf ein Spiel klicken.</p>
     <div class="row">
@@ -184,7 +251,7 @@
     <div id="arOut" style="margin-top:10px"></div>
   </section>
 
-  <section class="card" id="srBox">
+  <section class="card" id="srBox" data-tab="schiri">
     <h2>Schiedsrichter</h2>
     <p class="muted" style="margin-top:0">FIFA-Liste 2026 und Liga-Schiedsrichter nach Land, mit ihren Werten aus unseren Spielen.</p>
     <div class="row">
@@ -196,7 +263,33 @@
   </section>
 
 </main>
+</div>
 
+<script>
+// Seitenleiste: zeigt immer nur einen Bereich
+window.zeigeTab = function (t) {
+  document.querySelectorAll("[data-tab]").forEach(el => el.classList.toggle("tab-weg", !el.dataset.tab.split(" ").includes(t)));
+  document.querySelectorAll("#side [data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === t));
+  try { localStorage.setItem("fb-tab", t); } catch (e) {}
+  window.scrollTo(0, 0);
+};
+document.querySelectorAll("#side [data-go]").forEach(b => b.onclick = () => zeigeTab(b.dataset.go));
+(function () { let t = "vergleich"; try { t = localStorage.getItem("fb-tab") || t; } catch (e) {} if (!document.querySelector(`#side [data-go="${t}"]`)) t = "vergleich"; zeigeTab(t); })();
+</script>
+<script>
+// Licht folgt der Maus (wie bei GitHub)
+if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+  let f = 0, ev = null;
+  document.addEventListener("pointermove", e => { ev = e; if (!f) f = requestAnimationFrame(() => {
+    f = 0; const c = ev.target.closest && ev.target.closest(".card");
+    if (c) { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (ev.clientX - r.left) + "px"); c.style.setProperty("--my", (ev.clientY - r.top) + "px"); }
+    const h = document.querySelector("header"), hr = h.getBoundingClientRect();
+    h.style.setProperty("--hx", (ev.clientX - hr.left) + "px"); h.style.setProperty("--hy", (ev.clientY - hr.top) + "px");
+    const sd = document.getElementById("side"), sr = sd.getBoundingClientRect();
+    sd.style.setProperty("--sx", (ev.clientX - sr.left) + "px"); sd.style.setProperty("--sy", (ev.clientY - sr.top) + "px");
+  }); }, { passive: true });
+}
+</script>
 <script src="daten.js"></script>
 <script>
 "use strict";
