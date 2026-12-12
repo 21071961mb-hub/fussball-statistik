@@ -78,10 +78,14 @@
   }
 
   // ---------- Spielschein (Entwurf) ----------
-  // Einsatz wie bei türkischen Wettscheinen: Grundeinsatz 100 Punkte pro Kombination × Misli (frei wählbar)
-  const GRUND = 100, MAX_MISLI = 1000;
-  let schein = lies(ENTWURF, { tipps: [], misli: 1 });
-  const misli = () => Math.min(MAX_MISLI, Math.max(1, Math.round(Number(schein.misli) || 1)));
+  // Einsatz wie bei iddaa (Nesine, Bilyoner …): 1 Punkt pro Kombination (Kolon) × Misli.
+  // Kupon-Betrag = Kombinationen × Misli und muss mindestens 100 sein (Mindest-Misli wird automatisch gesetzt).
+  const KOLON = 1, MIN_KUPON = 100, MAX_MISLI = 10000;
+  let schein = lies(ENTWURF, { tipps: [], misli: 0, v: 2 });
+  if (schein.v !== 2) { schein.misli = 0; schein.v = 2; }  // alte Entwürfe (100 Punkte × Misli): Misli neu, startet beim Minimum
+  const minMisli = kol => Math.min(MAX_MISLI, Math.ceil(MIN_KUPON / (KOLON * Math.max(1, kol))));
+  const misliRoh = () => Math.round(Number(schein.misli) || 0);
+  const misli = kol => Math.min(MAX_MISLI, Math.max(minMisli(kol), misliRoh()));
   schein.tipps = (schein.tipps || []).filter(p => BYID[p.id] && !gesperrt(BYID[p.id]));
   let offen = false;  // Handy: Schein aufgeklappt?
   const gesamtQuote = tipps => tipps.reduce((s, p) => s * p.q, 1);
@@ -114,22 +118,23 @@
   function speichern() {
     schein.tipps = schein.tipps.filter(p => !gesperrt(BYID[p.id] || p));
     if (!schein.tipps.length) return;
-    const m = Math.round(Number(schein.misli));
-    if (!(m >= 1 && m <= MAX_MISLI)) { hinweis("Bitte ein Mehrfach zwischen 1 und 1000 eingeben."); return; }
-    const e = GRUND * m;
-    const alle = lies(SPEICHER, []);
     const sys = systemeVon(schein.tipps.length, schein.system), kol = kolonen(schein.tipps.length, sys);
+    const roh = misliRoh();
+    if (roh > MAX_MISLI) { hinweis("Höchstens 10.000 Misli."); return; }
+    if (roh > 0 && roh < minMisli(kol)) { schein.misli = minMisli(kol); schreib(ENTWURF, schein); hinweis("Der Kupon-Betrag muss mindestens 100 sein. Misli wurde angepasst, bitte prüfen und noch einmal speichern."); return; }
+    const m = misli(kol), e = KOLON * m;
+    const alle = lies(SPEICHER, []);
     alle.unshift({ nr: (alle.reduce((m, s) => Math.max(m, s.nr || 0), 0) + 1), erstellt: new Date().toISOString(), einsatz: e * kol, proKolon: e, misli: m, system: sys,
                    tipps: schein.tipps.map(p => Object.assign({}, p)) });
     schreib(SPEICHER, alle);
-    schein = { tipps: [], misli: m, system: [] };
+    schein = { tipps: [], misli: 0, system: [], v: 2 };
     schreib(ENTWURF, schein);
     zeichneQuoten(); zeichneSchein(true); zeichneScheine();
   }
   function zeichneSchein(gespeichert) {
     const el = $("koSchein");
     if (!el) return;
-    const n = schein.tipps.length, gq = gesamtQuote(schein.tipps), e = GRUND * misli();
+    const n = schein.tipps.length, gq = gesamtQuote(schein.tipps);
     el.classList.toggle("leer", !n && !gespeichert);
     el.classList.toggle("auf", offen);
     let h = `<div class="ssKopf" id="koSchKopf"><b>🎟️ <span>Spielschein</span> (${n})</b>` +
@@ -141,14 +146,18 @@
         `<div class="muted"><span>${esc(MARKT[p.m])}</span>: <b>${tippText(p)}</b></div></div><b>${z2(p.q)}</b>` +
         `<button class="ssX" data-weg="${esc(p.id)}" title="Entfernen">✕</button></div>`).join("") + `</div>`;
       const sys = systemeVon(n, schein.system), kol = kolonen(n, sys), istSys = !(sys.length === 1 && sys[0] === n);
-      h += `<div class="ssZeile"><span>Gesamtquote</span><b>${z2(gq)}</b></div>`;
+      const mm = minMisli(kol), m = misli(kol), e = KOLON * m;
+      h += istSys ? "" : `<div class="ssZeile"><span>Gesamtquote</span><b>${z2(gq)}</b></div>`;
       if (n >= 3) h += `<div class="ssSys"><div class="ssSysT"><span>System</span> <small class="muted"><span>(mehrere möglich, nichts gewählt = Kombi, alle müssen stimmen)</span></small></div>` +
         `<div class="ssSysK">${Array.from({ length: n - 1 }, (_, i) => i + 2).map(k => `<button class="${(schein.system || []).includes(k) ? "on" : "sec"}" data-sys="${k}">${k}<small>/${n}</small></button>`).join("")}</div>` +
-        (istSys ? `<div class="ssZeile"><span>Kombinationen</span><b>${tz(kol)}</b></div>` : "") + `</div>`;
-      h += `<div class="ssZeile"><label for="koMisli"><span>Mehrfach</span> <small class="muted">(× 100 <span>Punkte</span>${istSys ? ` <span>pro Kombination</span>` : ""})</small></label><input type="number" id="koMisli" min="1" max="${MAX_MISLI}" step="1" value="${esc(schein.misli || 1)}"></div>` +
-        `<div class="ssSchnell">${[1, 2, 3, 5, 10, 20, 50, 100].map(x => `<button class="${misli() === x ? "on" : "sec"}" data-misli="${x}">${x}×</button>`).join("")}</div>` +
-        (istSys ? `<div class="ssZeile"><span>Einsatz pro Kombination</span><b id="koPro">${z2(e)}</b></div>` : "") +
-        `<div class="ssZeile"><span>${istSys ? "Gesamteinsatz" : "Einsatz (Spielpunkte)"}</span><b id="koGesamt">${z2(e * kol)}</b></div>` +
+        `</div>`;
+      const schnell = [...new Set([mm, 100, 200, 500, 1000, 2000, 5000].filter(x => x >= mm && x <= MAX_MISLI))].sort((a, b) => a - b).slice(0, 7);
+      h += `<div class="ssZeile"><span>Kombinationen</span><b>${tz(kol)}</b></div>` +
+        `<div class="ssZeile"><label for="koMisli"><span>Mehrfach</span> <small class="muted">(<span>mindestens</span> ${tz(mm)})</small></label><input type="number" id="koMisli" min="${mm}" max="${MAX_MISLI}" step="1" value="${esc(schein.misli || mm)}"></div>` +
+        `<div class="ssSchnell">${schnell.map(x => `<button class="${m === x ? "on" : "sec"}" data-misli="${x}">${tz(x)}×</button>`).join("")}</div>` +
+        `<p class="muted ssMin" id="koMinHinweis"${misliRoh() > 0 && misliRoh() < mm ? "" : " hidden"}><span>Kupon-Betrag mindestens 100: es wird mit dem Mindest-Misli gerechnet.</span></p>` +
+        `<div class="ssZeile"><span>Einsatz pro Kombination</span><b id="koPro">${z2(e)}</b></div>` +
+        `<div class="ssZeile"><span>Kupon-Betrag</span><b id="koGesamt">${z2(e * kol)}</b></div>` +
         `<div class="ssZeile ssGewinn"><span>${istSys ? "Höchstgewinn (alle richtig)" : "Möglicher Gewinn"}</span><b id="koMoegl">${z2(hoechstGewinn(schein.tipps, sys, e))}</b></div>` +
         `<button id="koSpeichern" style="width:100%">Schein speichern</button>` +
         `<button class="sec" id="koLeeren" style="width:100%;margin-top:6px">Schein leeren</button>`;
@@ -162,11 +171,12 @@
     const inp = $("koMisli");
     if (inp) inp.oninput = () => {
       schein.misli = inp.value; schreib(ENTWURF, schein);
-      const v = GRUND * misli(), sys = systemeVon(schein.tipps.length, schein.system);
+      const sys = systemeVon(schein.tipps.length, schein.system), kol = kolonen(schein.tipps.length, sys), v = KOLON * misli(kol);
       $("koMoegl").textContent = z2(hoechstGewinn(schein.tipps, sys, v));
-      $("koGesamt").textContent = z2(v * kolonen(schein.tipps.length, sys));
-      if ($("koPro")) $("koPro").textContent = z2(v);
-      el.querySelectorAll("[data-misli]").forEach(b => b.className = +b.dataset.misli === misli() ? "on" : "sec");
+      $("koGesamt").textContent = z2(v * kol);
+      $("koPro").textContent = z2(v);
+      $("koMinHinweis").hidden = !(misliRoh() > 0 && misliRoh() < minMisli(kol));
+      el.querySelectorAll("[data-misli]").forEach(b => b.className = +b.dataset.misli === misli(kol) ? "on" : "sec");
     };
     el.querySelectorAll("[data-sys]").forEach(b => b.onclick = () => {
       const k = +b.dataset.sys, l = schein.system || [];

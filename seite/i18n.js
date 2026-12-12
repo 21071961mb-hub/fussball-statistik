@@ -8,6 +8,11 @@
   const D = {
     // Kommende Spiele + Übungs-Spielschein
     "Mehrfach": ["Multiplier", "Multiplicateur", "Multiplicador", "Misli", "Moltiplicatore"],
+    "mindestens": ["at least", "au moins", "mínimo", "en az", "almeno"],
+    "Kupon-Betrag": ["Slip amount", "Montant du ticket", "Importe del boleto", "Kupon bedeli", "Importo della schedina"],
+    "Kupon-Betrag mindestens 100: es wird mit dem Mindest-Misli gerechnet.": ["Minimum slip amount is 100: the minimum multiplier is used.", "Montant minimum du ticket : 100. Le multiplicateur minimum est utilisé.", "Importe mínimo del boleto: 100. Se usa el multiplicador mínimo.", "Kupon bedeli en az 100 olmalı: en düşük misli ile hesaplanıyor.", "Importo minimo della schedina: 100. Si usa il moltiplicatore minimo."],
+    "Höchstens 10.000 Misli.": ["At most 10,000 multiplier.", "Multiplicateur maximum : 10 000.", "Multiplicador máximo: 10.000.", "En fazla 10.000 misli.", "Moltiplicatore massimo: 10.000."],
+    "Der Kupon-Betrag muss mindestens 100 sein. Misli wurde angepasst, bitte prüfen und noch einmal speichern.": ["The slip amount must be at least 100. The multiplier was adjusted, please check and save again.", "Le montant du ticket doit être d’au moins 100. Le multiplicateur a été ajusté, vérifie et enregistre à nouveau.", "El importe del boleto debe ser al menos 100. Se ajustó el multiplicador, revisa y guarda de nuevo.", "Kupon bedeli en az 100 olmalı. Misli ayarlandı, lütfen kontrol edip tekrar kaydet.", "L’importo della schedina deve essere almeno 100. Il moltiplicatore è stato adattato, controlla e salva di nuovo."],
     "Punkte": ["points", "points", "puntos", "puan", "punti"],
     "pro Kombination": ["per combination", "par combinaison", "por combinación", "kolon başı", "per combinazione"],
     "Bitte ein Mehrfach zwischen 1 und 1000 eingeben.": ["Please enter a multiplier between 1 and 1000.", "Saisis un multiplicateur entre 1 et 1000.", "Introduce un multiplicador entre 1 y 1000.", "Lütfen 1 ile 1000 arasında bir misli gir.", "Inserisci un moltiplicatore tra 1 e 1000."],
