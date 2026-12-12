@@ -93,10 +93,22 @@
   // e[k] = Summe der Produkte über alle k-er Kombinationen (elementarsymmetrische Summe), ohne alle Kombinationen aufzuzählen
   function esym(werte) { const e = [1]; werte.forEach(x => { for (let k = e.length; k >= 1; k--) e[k] = (e[k] || 0) + (e[k - 1] || 0) * x; }); return e; }
   const binom = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+  // Wie bei iddaa (Bilyoner, Nesine): Banko-Spiele stehen in jeder Kombination. Die System-Zahl k zählt nur die
+  // übrigen Spiele: k aus m (m = Spiele ohne Banko). Kolon = Summe C(m, k). Nichts gewählt = Kombi (alle müssen stimmen).
   const systemeVon = (n, sys) => { const l = (sys || []).filter(k => k >= 1 && k <= n); return l.length ? [...new Set(l)].sort((a, b) => a - b) : [n]; };
-  const kolonen = (n, sys) => systemeVon(n, sys).reduce((s, k) => s + binom(n, k), 0);
-  const hoechstGewinn = (tipps, sys, pro) => { const e = esym(tipps.map(p => p.q)); return systemeVon(tipps.length, sys).reduce((s, k) => s + (e[k] || 0), 0) * pro; };
-  const systemText = (n, sys) => { const l = systemeVon(n, sys); return l.length === 1 && l[0] === n ? "" : `<span>System</span> ${l.join(", ")} <span>aus</span> ${n}`; };
+  const frei = tipps => tipps.filter(p => !p.banko), bankos = tipps => tipps.filter(p => p.banko);
+  const sysListe = (tipps, sys) => systemeVon(frei(tipps).length, sys);
+  const istKombi = (tipps, sys) => { const l = sysListe(tipps, sys); return l.length === 1 && l[0] === frei(tipps).length; };
+  const kolonen = (tipps, sys) => sysListe(tipps, sys).reduce((s, k) => s + binom(frei(tipps).length, k), 0);
+  const hoechstGewinn = (tipps, sys, pro) => {
+    const e = esym(frei(tipps).map(p => p.q)), b = bankos(tipps).reduce((x, p) => x * p.q, 1);
+    return sysListe(tipps, sys).reduce((s, k) => s + (e[k] || 0), 0) * b * pro;
+  };
+  const systemText = (tipps, sys) => {
+    if (istKombi(tipps, sys)) return "";
+    const b = bankos(tipps).length;
+    return `<span>System</span> ${sysListe(tipps, sys).join(", ")} <span>aus</span> ${frei(tipps).length}` + (b ? ` + ${b} <span>Banko</span>` : "");
+  };
   function tippen(id, m, t) {
     const g = BYID[id];
     if (!g) return;
@@ -118,7 +130,7 @@
   function speichern() {
     schein.tipps = schein.tipps.filter(p => !gesperrt(BYID[p.id] || p));
     if (!schein.tipps.length) return;
-    const sys = systemeVon(schein.tipps.length, schein.system), kol = kolonen(schein.tipps.length, sys);
+    const sys = sysListe(schein.tipps, schein.system), kol = kolonen(schein.tipps, sys);
     const roh = misliRoh();
     if (roh > MAX_MISLI) { hinweis("Höchstens 10.000 Misli."); return; }
     if (roh > 0 && roh < minMisli(kol)) { schein.misli = minMisli(kol); schreib(ENTWURF, schein); hinweis("Der Kupon-Betrag muss mindestens 100 sein. Misli wurde angepasst, bitte prüfen und noch einmal speichern."); return; }
@@ -142,14 +154,19 @@
     if (gespeichert) h += `<p class="ssOk"><span>Schein gespeichert. Du findest ihn unter „Meine Spielscheine“.</span></p>`;
     if (!n) h += `<p class="muted"><span>Klicke auf eine Quote, um sie auf den Schein zu legen.</span></p>`;
     else {
-      h += `<div class="ssListe">` + schein.tipps.map(p => `<div class="ssT"><div><div class="ssSp">${esc(p.heim)} – ${esc(p.gast)}</div>` +
+      const zeigB = n >= 3 && ((schein.system || []).length || schein.tipps.some(p => p.banko));
+      h += `<div class="ssListe">` + schein.tipps.map(p => `<div class="ssT${p.banko ? " bk" : ""}"><div><div class="ssSp">${esc(p.heim)} – ${esc(p.gast)}</div>` +
         `<div class="muted"><span>${esc(MARKT[p.m])}</span>: <b>${tippText(p)}</b></div></div><b>${z2(p.q)}</b>` +
+        (zeigB ? `<button class="ssB${p.banko ? " on" : ""}" data-banko="${esc(p.id)}" title="Banko">B</button>` : "") +
         `<button class="ssX" data-weg="${esc(p.id)}" title="Entfernen">✕</button></div>`).join("") + `</div>`;
-      const sys = systemeVon(n, schein.system), kol = kolonen(n, sys), istSys = !(sys.length === 1 && sys[0] === n);
+      const fm = frei(schein.tipps).length, nb = n - fm;
+      const sys = sysListe(schein.tipps, schein.system), kol = kolonen(schein.tipps, sys), istSys = !istKombi(schein.tipps, sys);
       const mm = minMisli(kol), m = misli(kol), e = KOLON * m;
       h += istSys ? "" : `<div class="ssZeile"><span>Gesamtquote</span><b>${z2(gq)}</b></div>`;
       if (n >= 3) h += `<div class="ssSys"><div class="ssSysT"><span>System</span> <small class="muted"><span>(mehrere möglich, nichts gewählt = Kombi, alle müssen stimmen)</span></small></div>` +
-        `<div class="ssSysK">${Array.from({ length: n - 1 }, (_, i) => i + 2).map(k => `<button class="${(schein.system || []).includes(k) ? "on" : "sec"}" data-sys="${k}">${k}<small>/${n}</small></button>`).join("")}</div>` +
+        `<div class="ssSysK">${Array.from({ length: fm }, (_, i) => i + 1).map(k => `<button class="${(schein.system || []).includes(k) ? "on" : "sec"}" data-sys="${k}">${k}<small>/${fm}</small></button>`).join("")}</div>` +
+        (nb ? `<p class="muted ssBText">${nb} <span>Banko</span> · <span>Banko-Spiele stehen in jeder Kombination und müssen stimmen.</span></p>`
+            : istSys ? `<p class="muted ssBText"><span>Mit „B“ kannst du ein Spiel als Banko markieren.</span></p>` : "") +
         `</div>`;
       const schnell = [...new Set([mm, 100, 200, 500, 1000, 2000, 5000].filter(x => x >= mm && x <= MAX_MISLI))].sort((a, b) => a - b).slice(0, 7);
       h += `<div class="ssZeile"><span>Kombinationen</span><b>${tz(kol)}</b></div>` +
@@ -171,13 +188,22 @@
     const inp = $("koMisli");
     if (inp) inp.oninput = () => {
       schein.misli = inp.value; schreib(ENTWURF, schein);
-      const sys = systemeVon(schein.tipps.length, schein.system), kol = kolonen(schein.tipps.length, sys), v = KOLON * misli(kol);
+      const sys = sysListe(schein.tipps, schein.system), kol = kolonen(schein.tipps, sys), v = KOLON * misli(kol);
       $("koMoegl").textContent = z2(hoechstGewinn(schein.tipps, sys, v));
       $("koGesamt").textContent = z2(v * kol);
       $("koPro").textContent = z2(v);
       $("koMinHinweis").hidden = !(misliRoh() > 0 && misliRoh() < minMisli(kol));
       el.querySelectorAll("[data-misli]").forEach(b => b.className = +b.dataset.misli === misli(kol) ? "on" : "sec");
     };
+    el.querySelectorAll("[data-banko]").forEach(b => b.onclick = () => {
+      const p = schein.tipps.find(x => x.id === b.dataset.banko);
+      if (!p) return;
+      if (!p.banko && frei(schein.tipps).length <= 1) { hinweis("Mindestens ein Spiel muss ohne Banko bleiben."); return; }
+      p.banko = !p.banko;
+      const fm = frei(schein.tipps).length;
+      schein.system = (schein.system || []).filter(k => k <= fm);
+      schreib(ENTWURF, schein); zeichneSchein();
+    });
     el.querySelectorAll("[data-sys]").forEach(b => b.onclick = () => {
       const k = +b.dataset.sys, l = schein.system || [];
       schein.system = l.includes(k) ? l.filter(x => x !== k) : l.concat(k);
@@ -370,13 +396,16 @@
       }
       if (p.fk == null) offenN++;
     });
-    const n = s.tipps.length, sys = systemeVon(n, s.system), pro = s.proKolon || s.einsatz;
+    const sys = sysListe(s.tipps, s.system), pro = s.proKolon || s.einsatz;
     // Kombinationen nur aus entschiedenen Tipps sind fertig; solche mit offenen Tipps können noch gewinnen,
-    // wenn genug Tipps nicht verloren sind
-    const fertig = s.tipps.filter(p => p.fk != null), nichtVerloren = s.tipps.filter(p => p.fk == null || p.fk > 0).length;
+    // wenn genug Tipps nicht verloren sind. Banko-Spiele stehen in jeder Kombination.
+    const B = bankos(s.tipps), F = frei(s.tipps);
+    const bOffen = B.some(p => p.fk == null), bVerloren = B.some(p => p.fk === 0);
+    const bFaktor = bOffen ? 0 : B.reduce((x, p) => x * p.fk, 1);
+    const fertig = F.filter(p => p.fk != null), nichtVerloren = F.filter(p => p.fk == null || p.fk > 0).length;
     const ef = esym(fertig.map(p => p.fk));
-    const bisher = sys.reduce((x, k) => x + (ef[k] || 0), 0) * pro;
-    const nochOffen = offenN > 0 && sys.some(k => nichtVerloren >= k);
+    const bisher = sys.reduce((x, k) => x + (ef[k] || 0), 0) * bFaktor * pro;
+    const nochOffen = offenN > 0 && !bVerloren && sys.some(k => nichtVerloren >= k);
     const ausz = Math.round(bisher * 100) / 100;
     const status = nochOffen ? "offen" : ausz > s.einsatz + 1e-9 ? "gewonnen" : ausz <= 1e-9 ? "verloren" : Math.abs(ausz - s.einsatz) < 0.005 ? "zurück" : "teilweise";
     return { status, auszahlung: nochOffen ? null : ausz, bisher: ausz, neu, offenN };
@@ -402,17 +431,17 @@
       const a = info[i];
       if (scheinFilter === "offen" && a.status !== "offen") return;
       if (scheinFilter === "fertig" && a.status === "offen") return;
-      const gq = gesamtQuote(s.tipps), sysT = systemText(s.tipps.length, s.system), pro = s.proKolon || s.einsatz;
+      const gq = gesamtQuote(s.tipps), sysT = systemText(s.tipps, s.system), pro = s.proKolon || s.einsatz;
       h += `<div class="schein st-${a.status === "zurück" ? "zurueck" : a.status}"><div class="schKopf"><b><span>Schein</span> #${s.nr}</b>` +
         `<span class="muted">${esc(new Date(s.erstellt).toLocaleString(lang(), { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }))}</span>` +
-        (sysT ? `<span class="sysBadge">${sysT} · ${tz(kolonen(s.tipps.length, s.system))} <span>Kombinationen</span> × ${z2(pro)}</span>` : "") +
+        (sysT ? `<span class="sysBadge">${sysT} · ${tz(kolonen(s.tipps, s.system))} <span>Kombinationen</span> × ${z2(pro)}</span>` : "") +
         (s.misli > 1 ? `<span class="sysBadge">${s.misli} <span>Mehrfach</span></span>` : "") +
         `<span class="badge"><span>${a.status}</span></span></div>` +
         `<div class="tablewrap"><table><thead><tr><th>Datum</th><th class="l">Spiel</th><th class="l">Tipp</th><th>Quote</th><th>Ergebnis</th><th></th></tr></thead><tbody>` +
         s.tipps.map(p => {
           const sym = p.fk == null ? "⏳" : p.ausfall ? "–" : p.fk === 0 ? "✘" : p.fk === 1 ? "↺" : p.fk < p.q ? "½✔" : "✔";
           return `<tr class="${p.fk == null ? "" : p.fk === 0 ? "tipNein" : "tipJa"}"><td>${dd(p.datum)}</td><td class="l">${esc(p.heim)} – ${esc(p.gast)}</td>` +
-            `<td class="l">${tippText(p)}</td><td>${z2(p.q)}</td><td>${p.erg ? `<b>${p.erg[0]}:${p.erg[1]}</b>` : p.ausfall ? `<span>kein Ergebnis</span>` : "–"}</td><td>${sym}</td></tr>`;
+            `<td class="l">${tippText(p)}${p.banko ? ` <span class="bkTag">B</span>` : ""}</td><td>${z2(p.q)}</td><td>${p.erg ? `<b>${p.erg[0]}:${p.erg[1]}</b>` : p.ausfall ? `<span>kein Ergebnis</span>` : "–"}</td><td>${sym}</td></tr>`;
         }).join("") + `</tbody></table></div>` +
         `<div class="schFuss">${sysT ? "" : `<span><span>Gesamtquote</span> <b>${z2(gq)}</b></span>`}<span><span>Einsatz</span> <b>${z2(s.einsatz)}</b></span>` +
         (a.status === "offen" ? `<span><span>${sysT ? "Höchstgewinn (alle richtig)" : "Möglicher Gewinn"}</span> <b>${z2(hoechstGewinn(s.tipps, s.system, pro))}</b></span>` +

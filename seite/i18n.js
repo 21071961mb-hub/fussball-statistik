@@ -8,6 +8,10 @@
   const D = {
     // Kommende Spiele + Übungs-Spielschein
     "Mehrfach": ["Multiplier", "Multiplicateur", "Multiplicador", "Misli", "Moltiplicatore"],
+    "Banko": ["Banker", "Banko", "Banker", "Banko", "Fisso"],
+    "Banko-Spiele stehen in jeder Kombination und müssen stimmen.": ["Banker matches are in every combination and must be correct.", "Les matchs banko sont dans chaque combinaison et doivent être justes.", "Los partidos banker están en cada combinación y deben acertarse.", "Banko maçlar her kolonda yer alır ve tutmak zorundadır.", "Le partite fisse sono in ogni combinazione e devono essere giuste."],
+    "Mit „B“ kannst du ein Spiel als Banko markieren.": ["Use “B” to mark a match as banker.", "Avec « B », tu marques un match comme banko.", "Con «B» marcas un partido como banker.", "„B“ ile bir maçı banko yapabilirsin.", "Con «B» segni una partita come fissa."],
+    "Mindestens ein Spiel muss ohne Banko bleiben.": ["At least one match must stay non-banker.", "Au moins un match doit rester sans banko.", "Al menos un partido debe quedar sin banker.", "En az bir maç banko olmadan kalmalı.", "Almeno una partita deve restare non fissa."],
     "mindestens": ["at least", "au moins", "mínimo", "en az", "almeno"],
     "Kupon-Betrag": ["Slip amount", "Montant du ticket", "Importe del boleto", "Kupon bedeli", "Importo della schedina"],
     "Kupon-Betrag mindestens 100: es wird mit dem Mindest-Misli gerechnet.": ["Minimum slip amount is 100: the minimum multiplier is used.", "Montant minimum du ticket : 100. Le multiplicateur minimum est utilisé.", "Importe mínimo del boleto: 100. Se usa el multiplicador mínimo.", "Kupon bedeli en az 100 olmalı: en düşük misli ile hesaplanıyor.", "Importo minimo della schedina: 100. Si usa il moltiplicatore minimo."],
