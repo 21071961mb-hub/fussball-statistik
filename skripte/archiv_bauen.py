@@ -89,6 +89,7 @@ alle = sorted(xg_alt + neu, key=lambda g: (g["datum"], g["land"], g["heim"]))
 lig = {}
 for land, liga, name in DIV.values():
     lig.setdefault(land, {})[str(liga)] = name
+lig.setdefault("Deutschland", {}).setdefault("3", "3. Liga")
 # spaltenweise, Vereine/Länder/Schiedsrichter als Nummern (kleiner und schneller)
 namen = {c: sorted({g.get(c) for g in alle if g.get(c)} | ({g.get("gast") for g in alle if g.get("gast")} if c == "heim" else set()))
          for c in ("land", "heim", "schiri")}

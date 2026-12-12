@@ -32,10 +32,13 @@ jobs:
           python-version: "3.12"
 
       - name: Werkzeug installieren
-        run: pip install cryptography
+        run: pip install cryptography penaltyblog==1.13.2
 
       - name: Rohdaten laden
         run: python -X utf8 skripte/quellen_laden.py roh
+
+      - name: OpenLigaDB laden (2. Bundesliga aktuell, 3. Liga, Daten fürs Modell)
+        run: python -X utf8 skripte/openligadb_laden.py roh/olg.json || true
 
       - name: Schiedsrichter laden (football-data.org, optional)
         env:
@@ -48,8 +51,9 @@ jobs:
           python -X utf8 skripte/openfootball_einlesen.py roh/ofmap roh/ofmap.json
           python -X utf8 skripte/open_matchday_umwandeln.py roh/om roh/imp/Claude-Import
           mkdir -p daten
-          SCHIRI_DIR=roh/schiri python -X utf8 -W ignore skripte/daten_aktualisieren.py roh/fd roh/Matches.csv roh/of.json daten roh/ofmap.json roh/imp | grep -E "Gesamt|Fehler|Error|Schiedsrichter" || true
+          SCHIRI_DIR=roh/schiri OLG_JSON=roh/olg.json python -X utf8 -W ignore skripte/daten_aktualisieren.py roh/fd roh/Matches.csv roh/of.json daten roh/ofmap.json roh/imp | grep -E "Gesamt|Fehler|Error|Schiedsrichter|OpenLigaDB" || true
           python -X utf8 skripte/archiv_bauen.py roh/Matches.csv roh/fd daten daten/archiv.json
+          python -X utf8 skripte/modell_bauen.py roh/olg.json daten/modell.json || true
           cat daten/Datenstand.md | tail -40
 
       # Teil 2: The Odds API (kostenloser Plan). Läuft nur, wenn das Secret ODDS_API_KEY eingetragen ist.

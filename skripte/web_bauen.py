@@ -58,12 +58,15 @@ print("Kommende Spiele:", json.loads(kommende).get("spiele", []).__len__())
 # Auffällige Spiele (optional: fehlt die Datei, zeigt die Seite einen Hinweis)
 ap = os.path.join(DATEN, "auffaellig.json")
 auffaellig = lies(ap) if os.path.exists(ap) else "null"
+mp = os.path.join(DATEN, "modell.json")
+modell = lies(mp) if os.path.exists(mp) else '{"spiele":[]}'
 
 for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join(SEITE, "i18n.js")))),
                  ('<script src="daten.js"></script>', inline_js(daten)),
                  ('<script src="suche.js"></script>', inline_js(lies(os.path.join(SEITE, "suche.js")))),
                  ('<script src="kommende.js"></script>', inline_js("window.KOMMENDE=" + kommende + ";\n" + lies(os.path.join(SEITE, "kommende.js")))),
                  ('<script src="auffaellig.js"></script>', inline_js("window.AUFFAELLIG=" + auffaellig + ";\n" + lies(os.path.join(SEITE, "auffaellig.js")))),
+                 ('<script src="modell.js"></script>', inline_js("window.MODELL=" + modell + ";\n" + lies(os.path.join(SEITE, "modell.js")))),
                  ('<script src="archiv.js"></script>', inline_js(f"window.ARCHIV_STAND='{STAND}';window.ARCHIV_RUNDEN={RUNDEN};\n"
                                                                   + lies(os.path.join(SEITE, "archiv.js"))))]:
     assert html.count(alt) == 1, alt

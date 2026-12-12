@@ -43,7 +43,7 @@ VERBAND = {l: "UEFA" for l in ["Belgien", "England", "Spanien", "Deutschland", "
 VERBAND.update({"Brasilien": "CONMEBOL", "Argentinien": "CONMEBOL", "USA": "CONCACAF", "Mexiko": "CONCACAF", "Japan": "AFC", "China": "AFC"})
 LIGANAMEN = {
     "Belgien": {1: "Pro League", 2: "Challenger Pro League"}, "England": {1: "Premier League", 2: "Championship"},
-    "Spanien": {1: "LaLiga", 2: "LaLiga 2"}, "Deutschland": {1: "Bundesliga", 2: "2. Bundesliga"},
+    "Spanien": {1: "LaLiga", 2: "LaLiga 2"}, "Deutschland": {1: "Bundesliga", 2: "2. Bundesliga", 3: "3. Liga"},
     "Italien": {1: "Serie A", 2: "Serie B"}, "Frankreich": {1: "Ligue 1", 2: "Ligue 2"},
     "Niederlande": {1: "Eredivisie", 2: "Eerste Divisie"}, "Portugal": {1: "Liga Portugal", 2: "Liga Portugal 2"},
     "Türkei": {1: "Süper Lig", 2: "1. Lig"}, "Griechenland": {1: "Super League", 2: "Super League 2"},
@@ -240,6 +240,40 @@ for land, ligen in LAENDER.items():
         if g["htH"] is None and g["toreH"] == 0 and g["toreA"] == 0:
             g["htH"], g["htA"] = 0, 0
         games.append(g)
+
+# ---------- OpenLigaDB: 2. Bundesliga (laufende Saison) und 3. Liga ----------
+OLG = os.environ.get("OLG_JSON")
+if OLG and os.path.exists(OLG):
+    olg = [s for s in json.load(open(OLG, encoding="utf-8")) if s["fertig"] and s["toreH"] is not None]
+    de = [g for g in games if g["land"] == "Deutschland"]
+    # Namen nur über gleiche Spiele derselben Liga lernen (sonst falsche Zufallstreffer)
+    omap = {}
+    for nr, code in [(1, "bl1"), (2, "bl2")]:
+        src = [(s["datum"], s["heim"], s["gast"], {"toreH": s["toreH"], "toreA": s["toreA"], "htH": s["htH"]}) for s in olg if s["liga"] == code]
+        ref = [(g["datum"], g["heim"], g["gast"], {"toreH": g["toreH"], "toreA": g["toreA"], "htH": g.get("htH")}) for g in de if g["liga"] == nr]
+        for k, v in learn_map(src, ref).items():
+            omap.setdefault(k, v)
+    print("OpenLigaDB Namenszuordnung:", len(omap), "Vereine")
+    # gleicher Zielname für zwei Quellnamen -> unsicher, nicht umbenennen
+    ziel = collections.Counter(omap.values())
+    omap = {k: v for k, v in omap.items() if ziel[v] == 1}
+    keys = {(g["datum"], g["heim"], g["gast"]) for g in de}
+    neu = collections.Counter()
+    for nr, code in [(2, "bl2"), (3, "bl3")]:
+        last = max((g["datum"] for g in de if g["liga"] == nr), default="0000")
+        for s in olg:
+            if s["liga"] != code or s["datum"] <= last or s["datum"] > stamp_today:
+                continue
+            h, a = omap.get(s["heim"], s["heim"]), omap.get(s["gast"], s["gast"])
+            if h == a or (s["datum"], h, a) in keys:
+                continue
+            hh, ha = s["htH"], s["htA"]
+            if hh is not None and (hh > s["toreH"] or ha > s["toreA"]):
+                hh = ha = None
+            games.append({"land": "Deutschland", "liga": nr, "saison": season_of("Deutschland", s["datum"]), "datum": s["datum"],
+                          "heim": h, "gast": a, "toreH": s["toreH"], "toreA": s["toreA"], "htH": hh, "htA": ha})
+            keys.add((s["datum"], h, a)); neu[nr] += 1
+    print("OpenLigaDB neu:", dict(neu))
 
 # ---------- Zusatz-Importe (Gemini-Import/…, Format aus AUFGABE_GEMINI.md) ----------
 import glob, unicodedata, re as _re
@@ -638,6 +672,7 @@ QUELLE = {
     "xg": "football-data.co.uk (über den GitHub-Datensatz xgabora/Club-Football-Match-Data, zuletzt aktualisiert 06.09.2026)",
     "of": "openfootball (GitHub, nur Ergebnisse und Halbzeit)",
     "fn": "football-data.co.uk (Zusatzligen, Datei new/…csv, täglich aktuell; nur Ergebnisse und Quoten)",
+    "olg": "OpenLigaDB (api.openligadb.de, Lizenz ODbL; 2. Bundesliga ab Herbst 2026 und 3. Liga, Ergebnisse und Halbzeit)",
     "om": "open-matchday (GitHub oladeeayo/open-matchday, täglich aktualisiert, frei für nicht-kommerzielle Nutzung; Saison 2026/27) – geprüft, siehe Gemini-Import/PRUEFBERICHT",
 }
 LAND_QUELLEN = {land: sorted({s for _, _, s in ligen}) for land, ligen in LAENDER.items()}
@@ -646,6 +681,7 @@ for land in ["Österreich", "Tschechien", "Slowakei", "Ukraine", "Aserbaidschan"
 LAND_QUELLEN["Norwegen"] = ["xg", "of"]
 LAND_QUELLEN["Niederlande"] = ["fd", "of"]
 LAND_QUELLEN["Portugal"] = ["fd", "of"]
+LAND_QUELLEN["Deutschland"] = LAND_QUELLEN["Deutschland"] + ["olg"]
 for _l in ["Belgien", "Spanien", "Deutschland", "Italien", "Frankreich", "Niederlande", "Portugal", "Türkei", "Griechenland", "Österreich", "Norwegen", "Tschechien", "Slowakei", "Ukraine"]:
     if IMPORT: LAND_QUELLEN[_l] = LAND_QUELLEN[_l] + ["om"]
 FEHLT = {
@@ -713,7 +749,7 @@ SOLL = {"kj": [str(y) for y in range(2021, 2027)], "sj": [f"{y}/{str(y + 1)[2:]}
 ds_rows = []
 for land in LAENDER:
     soll = SOLL["kj" if land in KALENDERJAHR else "sj"]
-    for liga in (1, 2):
+    for liga in (1, 2, 3):
         if liga not in LIGANAMEN.get(land, {}):
             continue
         gs = [g for g in games if g["land"] == land and g["liga"] == liga]

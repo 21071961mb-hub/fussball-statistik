@@ -344,6 +344,7 @@
   <button data-go="archiv"><span class="ic">🗂️</span><span>Spielarchiv</span></button>
   <button data-go="schiri"><span class="ic">🟨</span><span>Schiedsrichter</span></button>
   <button data-go="stand"><span class="ic">📊</span><span>Datenstand</span></button>
+  <button data-go="modell"><span class="ic">🧮</span><span>Modell</span></button>
   <button data-go="auffaellig"><span class="ic">🔎</span><span>Auffällige Spiele</span></button>
 </nav>
 <main>
@@ -421,7 +422,7 @@
     <div id="suPop" hidden><div class="lpTitel"><span>Land wählen:</span></div><span id="suPopBtns" class="popGrid"></span></div></div>
     <details id="suMehr" class="mehr"><summary><span>Weitere Filter</span> <span class="muted" style="font-weight:400">(<span>Liga</span>, <span>Zeitraum</span>, <span>Phase</span> …)</span></summary>
     <div class="row zr">
-      <div class="group"><b>Liga:</b><select id="suLiga"><option value="">Alle Ligen</option><option value="1">1. Liga</option><option value="2">2. Liga</option></select></div>
+      <div class="group"><b>Liga:</b><select id="suLiga"><option value="">Alle Ligen</option><option value="1">1. Liga</option><option value="2">2. Liga</option><option value="3">3. Liga</option></select></div>
       <div class="group"><b>Zeitraum:</b><select id="suZr"><option value="alle">alle Jahre</option><option value="jahr">Kalenderjahr</option><option value="saison">Saison</option><option value="monat">Monat</option><option value="datum">Datum von/bis</option><option value="jahre">letzte … Jahre ab heute</option></select>
         <span id="suZrJahr"><select id="suJahr"></select></span>
         <span id="suZrSaison" hidden><select id="suSaison"></select></span>
@@ -487,6 +488,18 @@
       <button id="srGo">Anzeigen</button>
     </div>
     <div id="srOut" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card" id="moBox" data-tab="modell">
+    <h2>Modell: Wahrscheinlichkeiten</h2>
+    <p class="muted" style="margin-top:0">Offene Spiele der 1. und 2. Bundesliga und der 3. Liga. Statistische Schätzung aus vergangenen Toren (Dixon-Coles-Modell), keine Vorhersage: Verletzungen, Aufstellungen und Form von heute fließen nicht ein.</p>
+    <div class="row">
+      <div class="group"><b>Liga:</b><select id="moLiga"></select></div>
+      <div class="group"><b>Tag:</b><select id="moTag"></select></div>
+      <div class="group"><b>Verein:</b><input type="text" id="moVerein" placeholder="z. B. Schalke" style="width:180px"></div>
+    </div>
+    <div id="moOut" style="margin-top:10px"></div>
+    <p class="muted" style="font-size:12px"><span>Stand:</span> <span id="moStand"></span> · <span>berechnet aus</span> <span id="moN"></span> <span>Spielen seit Sommer 2025, neuere zählen mehr.</span> <span>Fett = höchste Wahrscheinlichkeit. Maus über eine Zahl: faire Quote.</span><br><span>Daten: OpenLigaDB (api.openligadb.de, Lizenz ODbL). Modell: penaltyblog (MIT).</span></p>
   </section>
 
   <section class="card" id="afBox" data-tab="auffaellig">
@@ -616,8 +629,8 @@ function setLand() {
   setTimeout(trendShow, 0);
   $("teamA").value = ""; $("teamB").value = ""; $("hintA").textContent = ""; $("hintB").textContent = "";
   lastA = lastB = null;
-  const l1 = lg.filter(g => g.liga === 1).length, l2 = lg.filter(g => g.liga === 2).length;
-  $("info").textContent = lg.length ? `${$("land").value}: ${lg.length} Spiele (1. Liga: ${l1}, 2. Liga: ${l2}), Saisons ${SEASONS[0]} bis ${SEASONS[SEASONS.length - 1]}, letztes Spiel ${deDate(lg[lg.length - 1].datum)}` : "Keine Spiele für dieses Land.";
+  const l1 = lg.filter(g => g.liga === 1).length, l2 = lg.filter(g => g.liga === 2).length, l3 = lg.filter(g => g.liga === 3).length;
+  $("info").textContent = lg.length ? `${$("land").value}: ${lg.length} Spiele (1. Liga: ${l1}, 2. Liga: ${l2}${l3 ? `, 3. Liga: ${l3}` : ""}), Saisons ${SEASONS[0]} bis ${SEASONS[SEASONS.length - 1]}, letztes Spiel ${deDate(lg[lg.length - 1].datum)}` : "Keine Spiele für dieses Land.";
   $("out").innerHTML = `<section class="card"><p class="empty">Gib oben zwei Vereine ein und klicke auf „Vergleichen“.</p></section>`;
 }
 let venueMode = "alle";
@@ -1176,5 +1189,6 @@ init();
 <script src="archiv.js"></script>
 <script src="kommende.js"></script>
 <script src="auffaellig.js"></script>
+<script src="modell.js"></script>
 </body>
 </html>
