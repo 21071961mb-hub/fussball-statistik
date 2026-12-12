@@ -344,6 +344,7 @@
   <button data-go="archiv"><span class="ic">🗂️</span><span>Spielarchiv</span></button>
   <button data-go="schiri"><span class="ic">🟨</span><span>Schiedsrichter</span></button>
   <button data-go="stand"><span class="ic">📊</span><span>Datenstand</span></button>
+  <button data-go="hzft"><span class="ic">⏱️</span><span>Halbzeit/Endstand</span></button>
   <button data-go="modell"><span class="ic">🧮</span><span>Modell</span></button>
   <button data-go="auffaellig"><span class="ic">🔎</span><span>Auffällige Spiele</span></button>
 </nav>
@@ -488,6 +489,18 @@
       <button id="srGo">Anzeigen</button>
     </div>
     <div id="srOut" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card" id="hfBox" data-tab="hzft">
+    <h2>Halbzeit/Endstand: genaue Ergebnisse</h2>
+    <p class="muted" style="margin-top:0">Welche Kombination aus Halbzeitstand und Endstand am häufigsten vorkam. Gezählt aus allen Spielen mit Halbzeitstand, jeden Morgen neu. Das ist eine Häufigkeit aus der Vergangenheit, keine Vorhersage.</p>
+    <div class="row">
+      <div class="group"><b>Land:</b><select id="hfLand"></select></div>
+      <div class="group"><b>Liga:</b><select id="hfLiga"><option value="">Alle Ligen</option><option value="1">1. Liga</option><option value="2">2. Liga</option><option value="3">3. Liga</option></select></div>
+      <div class="group"><b>Zeitraum:</b><select id="hfZeit"></select></div>
+    </div>
+    <p class="muted" id="hfInfo"></p>
+    <div id="hfOut"></div>
   </section>
 
   <section class="card" id="moBox" data-tab="modell">
@@ -1190,5 +1203,6 @@ init();
 <script src="kommende.js"></script>
 <script src="auffaellig.js"></script>
 <script src="modell.js"></script>
+<script src="hzft.js"></script>
 </body>
 </html>
