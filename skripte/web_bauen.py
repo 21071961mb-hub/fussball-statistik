@@ -106,9 +106,14 @@ if os.path.exists(archiv):  # Spielarchiv (optional): gleich verschlüsselt, wir
 if os.path.exists(os.path.join(SEITE, "schiris.bin")):  # Schiedsrichterliste (schon verschlüsselt, siehe schiri_liste_umwandeln.py)
     shutil.copy(os.path.join(SEITE, "schiris.bin"), os.path.join(ZIEL, "inhalt", "schiris.bin"))
 shutil.copytree(os.path.join(SEITE, "anleitung-bilder"), os.path.join(ZIEL, "anleitung-bilder"))
+# App-Icon, Manifest (Startbildschirm) und Vorschaubild für WhatsApp/Mail
+if os.path.isdir(os.path.join(SEITE, "app-icon")):
+    shutil.copytree(os.path.join(SEITE, "app-icon"), os.path.join(ZIEL, "app-icon"))
+kopf = "\n".join(z for z in huelle.splitlines() if 'property="og:' in z or "twitter:" in z or 'name="description"' in z
+                 or 'rel="icon"' in z or 'rel="apple-touch-icon"' in z or 'rel="manifest"' in z or "theme-color" in z or "-capable" in z or "app-title" in z)
 with open(os.path.join(ZIEL, "index.html"), "w", encoding="utf-8") as fh:
     fh.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
-             '<meta http-equiv="refresh" content="0;url=Vergleich.html"><title>Fußball</title></head>'
+             '<meta http-equiv="refresh" content="0;url=Vergleich.html"><title>Fußball</title>' + kopf + '</head>'
              '<body><script>location.replace("Vergleich.html"+location.search)</script>'
              '<a href="Vergleich.html">Weiter</a></body></html>')
 with open(os.path.join(ZIEL, "robots.txt"), "w") as fh:
