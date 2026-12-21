@@ -95,6 +95,7 @@ RENAME = {
                    "Hradec Kralove": "Hradec Králové", "FK Mlada Boleslav": "Mladá Boleslav", "FK Mladá Boleslav": "Mladá Boleslav",
                    "Viktoria Plzeň": "Viktoria Pilsen"},
     "Ukraine": {"Dinamo Kiev": "Dynamo Kiew"},
+    "Norwegen": {"Kongsvinger": "Kongsvinger IL", "Mjondalen": "Mjøndalen IF"},
 }
 
 
@@ -293,6 +294,9 @@ IMPORT_RENAME = {
     # open-matchday mischt hier zwei Quellen mit verschiedenen Schreibweisen; Ziel sind die Namen von football-data
     "Russland": {"Akron Tolyatti": "Akron Togliatti", "FC Baltika Kaliningrad": "Baltika", "Dinamo Moscow": "Dynamo Moscow",
                  "Rostov": "FK Rostov", "Gazovik Orenburg": "Orenburg", "Krylia Sovetov": "Krylya Sovetov", "Zenit St Petersburg": "Zenit"},
+    # auch hier zwei Quellen; Ziel sind die Namen von openfootball
+    "Norwegen": {"HamKam": "Hamarkameratene", "Brann": "SK Brann", "Start": "IK Start", "Kristiansund": "Kristiansund BK",
+                 "Sarpsborg FK": "Sarpsborg 08", "Viking": "Viking FK"},
 }
 _RES = {"u23", "u21", "u19", "b", "ii", "jong", "reserves"}
 def _fuzzy(name, known):
@@ -324,6 +328,7 @@ def _f(v):
     except ValueError:
         return None
 for (land, liga), rows in sorted(by_ll.items()):
+    rows.sort(key=lambda r: not (r["Ecken_Heim"] or "").strip())   # doppelt gelieferte Spiele: die Zeile mit Ecken und Karten gewinnt
     ex = [g for g in games if g["land"] == land]
     ex_l = [g for g in ex if g["liga"] == liga]
     last = max((g["datum"] for g in ex_l), default="0000")
@@ -702,7 +707,7 @@ FEHLT = {
     "Griechenland": "2. Liga (Super League 2): nur 2026/27, nur Ergebnisse (open-matchday); 2021/22 bis 2025/26 fehlen.",
     "Belgien": "2. Liga (Challenger Pro League): nur 2026/27, nur Ergebnisse (open-matchday); 2021/22 bis 2025/26 fehlen. U23-Teams stehen als eigene Vereine darin.",
     "Österreich": "Keine Ecken, Karten, Schüsse und Quoten. 1. Liga 2026/27 ab Ende September aus open-matchday. 2. Liga 2025/26 nur teilweise (96 Spiele), 2026/27 fehlt.",
-    "Norwegen": "2021 und 2022: Ergebnisse und Quoten, keine Halbzeit. 2023 und 2024: Ergebnisse und Halbzeit. 2025: nur die ersten Runden (44 Spiele). 2026: nur ab Mitte August, nur Ergebnisse (open-matchday). Keine Ecken und Karten. Spieltage 2026 deshalb nicht offiziell.",
+    "Norwegen": "2021 und 2022: Ergebnisse und Quoten, keine Halbzeit. 2023 und 2024: Ergebnisse und Halbzeit. 2025: nur die ersten Runden (44 Spiele). 2026: alle Spiele mit Ecken und Karten, ohne Halbzeit und Quoten (open-matchday). Ecken und Karten gibt es nur für 2026.",
     "Tschechien": "Nur 2023/24, 2024/25 und 2026/27 (ab Ende September aus open-matchday); 2021/22, 2022/23 und 2025/26 fehlen. 2. Liga nur 2024/25. Keine Ecken, Karten, Quoten.",
     "Slowakei": "Nur 2023/24, 2024/25 und 2026/27 (open-matchday, nur Ergebnisse); 2021/22, 2022/23, 2025/26 fehlen. Keine Ecken, Karten, Quoten. 2. Liga fehlt.",
     "Ukraine": "Nur 2023/24, 2024/25 und 2026/27 (open-matchday, nur Ergebnisse); 2021/22, 2022/23, 2025/26 fehlen. Keine Ecken, Karten, Quoten. 2. Liga fehlt.",
