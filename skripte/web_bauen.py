@@ -97,7 +97,6 @@ for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join
                  ('<script src="kommende.js"></script>', inline_js(lies(os.path.join(SEITE, "kommende.js")))),
                  ('<script src="auffaellig.js"></script>', inline_js(lies(os.path.join(SEITE, "auffaellig.js")))),
                  ('<script src="modell.js"></script>', inline_js(lies(os.path.join(SEITE, "modell.js")))),
-                 ('<script src="hzft.js"></script>', inline_js(lies(os.path.join(SEITE, "hzft.js")))),
                  ('<script src="archiv.js"></script>', inline_js(f"window.ARCHIV_STAND='{STAND}';window.ARCHIV_RUNDEN={RUNDEN};\n"
                                                                   + lies(os.path.join(SEITE, "archiv.js"))))]:
     assert html.count(alt) == 1, alt
