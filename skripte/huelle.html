@@ -103,6 +103,9 @@
     })
     .then(function (html) {
       try { sessionStorage.setItem("fb-z", code); } catch (e) {}
+      // Hinter der Seite hängen die Daten als JSON (siehe web_bauen.py)
+      var trenner = "\n<!--FB-DATEN-->\n", i = html.indexOf(trenner);
+      if (i >= 0) { window.FB_DATEN = JSON.parse(html.slice(i + trenner.length)); html = html.slice(0, i); }
       document.open(); document.write(html); document.close();
     })
     .catch(function (e) {

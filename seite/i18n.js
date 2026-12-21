@@ -6,6 +6,8 @@
   const NAMES = { de: "Deutsch", en: "English", fr: "Français", es: "Español", tr: "Türkçe", it: "Italiano" };
   // Reihenfolge der Übersetzungen: English, Français, Español, Türkçe, Italiano
   const D = {
+    "veraltet": ["outdated", "obsolète", "desactualizado", "güncel değil", "non aggiornato"],
+    "⚠️ veraltet = die kostenlose Quelle liefert für diese Liga seit über 200 Tagen keine neuen Spiele.": ["⚠️ outdated = the free source has not delivered new matches for this league for over 200 days.", "⚠️ obsolète = la source gratuite ne fournit plus de nouveaux matchs pour ce championnat depuis plus de 200 jours.", "⚠️ desactualizado = la fuente gratuita no ofrece partidos nuevos de esta liga desde hace más de 200 días.", "⚠️ güncel değil = ücretsiz kaynak bu lig için 200 günden fazladır yeni maç vermiyor.", "⚠️ non aggiornato = la fonte gratuita non fornisce nuove partite per questo campionato da oltre 200 giorni."],
     // Kommende Spiele + Übungs-Spielschein
     "Mehrfach": ["Multiplier", "Multiplicateur", "Multiplicador", "Misli", "Moltiplicatore"],
     "Banko": ["Banker", "Banko", "Banker", "Banko", "Fisso"],

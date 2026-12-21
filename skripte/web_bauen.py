@@ -3,7 +3,9 @@ Aufruf: python web_bauen.py <seiten-ordner> <daten-ordner> <ziel-ordner>
 Der Zugangscode kommt aus der Umgebungsvariable SEITEN_CODE (bei GitHub als "Secret" hinterlegt).
 
 Was passiert:
-- Vergleich.html wird mit i18n.js, suche.js und allen Daten zu EINER Seite zusammengefügt.
+- Vergleich.html wird mit i18n.js, suche.js usw. zu EINER Seite zusammengefügt.
+- Die Daten hängen als kompaktes JSON hinter der Seite (Trenner siehe TRENNER). huelle.html liest sie getrennt ein;
+  das ist viel schneller, als wenn der Browser sie als Programmtext im HTML lesen muss.
 - Diese Seite (und Anleitung.html) wird gepackt (gzip) und mit dem Code verschlüsselt (AES-256-GCM,
   Schlüssel aus dem Code über PBKDF2 mit 600.000 Runden). Online liegt nur der verschlüsselte Inhalt.
 - Davor kommt eine kleine Seite mit Code-Abfrage, die im Browser entschlüsselt.
@@ -44,11 +46,39 @@ lader = lies(os.path.join(DATEN, "daten.js"))
 dateien = re.findall(r'src="(daten_[a-z]+\.js)"', lader)
 assert dateien, "keine Länderdateien in daten.js gefunden"
 lader = "\n".join(z for z in lader.split("\n") if "document.write" not in z)
-daten = lader + "\n" + "\n".join(lies(os.path.join(DATEN, f)) for f in dateien)
-anzahl = daten.count('"land":')
+spiele = []
+for f in dateien:  # je Spiel eine Zeile (siehe daten_aktualisieren.py)
+    spiele += [json.loads(z.rstrip().rstrip(",")) for z in lies(os.path.join(DATEN, f)).split("\n") if z.startswith("{")]
+anzahl = len(spiele)
 if anzahl < 30000:  # Schutz: kaputte Daten nicht veröffentlichen, die alte Seite bleibt dann online
     raise SystemExit(f"Zu wenige Spiele ({anzahl}) – Abbruch")
 print("Spiele:", anzahl)
+spiele.sort(key=lambda g: g["datum"])  # die Seite braucht sie nach Datum; so ist das im Browser schon erledigt
+
+
+def spalten(zeilen):
+    """Liste von Spielen -> Spalten; Texte als Nummern in eine Wortliste (spart Platz und Lesezeit)."""
+    namen = list(dict.fromkeys(k for g in zeilen for k in g))
+    out = {"n": len(zeilen), "namen": namen, "texte": {}, "werte": {}}
+    for k in namen:
+        w = [g.get(k) for g in zeilen]
+        if any(isinstance(x, str) for x in w):
+            nr = {}
+            w = [None if x is None else nr.setdefault(x, len(nr)) for x in w]
+            out["texte"][k] = list(nr)
+        out["werte"][k] = w
+    return out
+
+
+ENTPACKEN = """(function () {
+  const D = window.FB_DATEN, S = D.spiele, T = S.texte, W = S.werte;
+  const F = new Function("W", "T", "i", "return {" + S.namen.filter(k => k !== "schiri").map(k => { const q = JSON.stringify(k);
+    return q + ":" + (T[k] ? `W[${q}][i]==null?null:T[${q}][W[${q}][i]]` : `W[${q}][i]`); }).join(",") + "}");
+  const A = window.SPIELE = new Array(S.n), R = W.schiri;
+  for (let i = 0; i < S.n; i++) { const g = F(W, T, i); if (R && R[i] != null) g.schiri = T.schiri[R[i]]; A[i] = g; }
+  window.KOMMENDE = D.kommende; window.AUFFAELLIG = D.auffaellig; window.MODELL = D.modell; window.FB_DATEN = null;
+})();"""
+TRENNER = "\n<!--FB-DATEN-->\n"
 
 # Kommende Spiele + Ergebnisse für die Übungs-Spielscheine (optional: fehlt die Datei, bleibt die Liste leer)
 kp = os.path.join(DATEN, "kommende.json")
@@ -62,11 +92,11 @@ mp = os.path.join(DATEN, "modell.json")
 modell = lies(mp) if os.path.exists(mp) else '{"spiele":[]}'
 
 for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join(SEITE, "i18n.js")))),
-                 ('<script src="daten.js"></script>', inline_js(daten)),
+                 ('<script src="daten.js"></script>', inline_js(lader + "\n" + ENTPACKEN)),
                  ('<script src="suche.js"></script>', inline_js(lies(os.path.join(SEITE, "suche.js")))),
-                 ('<script src="kommende.js"></script>', inline_js("window.KOMMENDE=" + kommende + ";\n" + lies(os.path.join(SEITE, "kommende.js")))),
-                 ('<script src="auffaellig.js"></script>', inline_js("window.AUFFAELLIG=" + auffaellig + ";\n" + lies(os.path.join(SEITE, "auffaellig.js")))),
-                 ('<script src="modell.js"></script>', inline_js("window.MODELL=" + modell + ";\n" + lies(os.path.join(SEITE, "modell.js")))),
+                 ('<script src="kommende.js"></script>', inline_js(lies(os.path.join(SEITE, "kommende.js")))),
+                 ('<script src="auffaellig.js"></script>', inline_js(lies(os.path.join(SEITE, "auffaellig.js")))),
+                 ('<script src="modell.js"></script>', inline_js(lies(os.path.join(SEITE, "modell.js")))),
                  ('<script src="hzft.js"></script>', inline_js(lies(os.path.join(SEITE, "hzft.js")))),
                  ('<script src="archiv.js"></script>', inline_js(f"window.ARCHIV_STAND='{STAND}';window.ARCHIV_RUNDEN={RUNDEN};\n"
                                                                   + lies(os.path.join(SEITE, "archiv.js"))))]:
@@ -78,6 +108,10 @@ HANDY_CSS = ("<style>@media(max-width:700px){#topRight{position:static;flex-wrap
              "#langBox{flex-wrap:wrap}}</style>\n</head>")
 assert html.count("</head>") == 1
 html = html.replace("</head>", HANDY_CSS)
+
+assert TRENNER not in html
+html += TRENNER + json.dumps({"spiele": spalten(spiele), "kommende": json.loads(kommende), "auffaellig": json.loads(auffaellig),
+                              "modell": json.loads(modell)}, ensure_ascii=False, separators=(",", ":"))
 
 anleitung = lies(os.path.join(SEITE, "Anleitung.html"))
 

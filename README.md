@@ -4,7 +4,7 @@ Private Statistik-Seite für Freunde. Die Seite ist mit einem Zugangscode versch
 
 ## Wie es funktioniert
 
-- Jeden Tag um 05:30 Uhr (belgische Winterzeit) lädt GitHub Actions die neuesten Spiele aus öffentlichen Quellen, berechnet die Statistik und veröffentlicht die Seite neu.
+- Zweimal am Morgen (geplant 04:17 und 06:47 Uhr belgische Winterzeit, GitHub startet manchmal später) lädt GitHub Actions die neuesten Spiele aus öffentlichen Quellen, berechnet die Statistik und veröffentlicht die Seite neu.
 - Die fertige Seite wird mit dem Code verschlüsselt (AES-256, Schlüssel über PBKDF2). Ohne Code ist nur Zeichensalat zu sehen.
 - Der Code steht nicht hier, sondern als Secret `SEITEN_CODE` in den Einstellungen des Projekts (Settings → Secrets and variables → Actions).
 

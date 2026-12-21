@@ -2,7 +2,10 @@ name: Daten aktualisieren und Seite veröffentlichen
 
 on:
   schedule:
-    - cron: "30 4 * * *"   # jeden Tag 04:30 UTC (05:30 Uhr in Belgien im Winter)
+    # Krumme Minuten, weil GitHub Läufe zu beliebten Zeiten oft stark verspätet startet. Der zweite Lauf ist die Reserve
+    # und holt auch Ergebnisse, die eine Quelle (open-matchday) erst gegen 05:30 UTC einträgt.
+    - cron: "17 3 * * *"   # 03:17 UTC (04:17 Uhr in Belgien im Winter)
+    - cron: "47 5 * * *"   # 05:47 UTC (06:47 Uhr in Belgien im Winter)
   workflow_dispatch:         # von Hand starten: Reiter "Actions" -> "Run workflow"
   push:
     branches: [main]
@@ -40,10 +43,25 @@ jobs:
       - name: OpenLigaDB laden (2. Bundesliga aktuell, 3. Liga, Daten fürs Modell)
         run: python -X utf8 skripte/openligadb_laden.py roh/olg.json || true
 
+      # Abgeschlossene Saisons aus dem Zwischenspeicher, sonst dauert das Laden jeden Tag rund 5 Minuten.
+      - name: Gespeicherte Schiedsrichter holen
+        uses: actions/cache/restore@v6
+        with:
+          path: roh/schiri
+          key: schiri-${{ github.run_id }}
+          restore-keys: schiri-
+
       - name: Schiedsrichter laden (football-data.org, optional)
         env:
           FOOTBALL_DATA_ORG: ${{ secrets.FOOTBALL_DATA_ORG }}
         run: python -X utf8 skripte/schiri_laden.py roh/schiri || true
+
+      - name: Schiedsrichter zwischenspeichern
+        if: hashFiles('roh/schiri/*.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: roh/schiri
+          key: schiri-${{ github.run_id }}
 
       - name: Statistik berechnen
         run: |

@@ -36,6 +36,7 @@ def laden(url, datei, pflicht=False):
 
 # Saisons ab 2021/22 bis zur aktuellen (+1, damit eine neue Saison automatisch dazukommt)
 jahr = datetime.date.today().year
+AKT = jahr if datetime.date.today().month >= 7 else jahr - 1            # Startjahr der laufenden Saison
 SAISONS = [f"{y}-{str(y + 1)[2:]}" for y in range(2021, jahr + 1)]      # 2021-22 ...
 KURZ = [f"{str(y)[2:]}{str(y + 1)[2:]}" for y in range(2021, jahr + 1)]  # 2122 ...
 JAHRE = [str(y) for y in range(2023, jahr + 2)]                          # Norwegen: Kalenderjahre (2021/22 kommen aus xgabora)
@@ -79,12 +80,14 @@ for j in JAHRE:
         n += laden(f"{OF}europe/master/norway/{j}_{kurz}.txt", f"{ZIEL}/of/norway_{j}_{kurz}.txt")
 n += laden(f"{OF}deutschland/master/openliga/2025-26_de.2.txt", f"{ZIEL}/ofmap/de2_2025-26_de2.txt")
 
-# 4) open-matchday (aktuelle Saison der Ligen, die sonst fehlen)
+# 4) open-matchday (Saisons ab 2026/27 der Ligen, die sonst fehlen)
 OM = f"{RAW}oladeeayo/open-matchday/master/data/"
 for f in ["BEL_1_pro-league", "BEL_2_challenger-pro-league", "ESP_2_segunda-division", "FRA_2_ligue-2",
           "GER_2_2-bundesliga", "ITA_2_serie-b", "NED_2_eerste-divisie", "POR_2_liga-portugal-2", "TUR_2_1-lig",
           "GRE_2_super-league-2", "AUT_1_bundesliga", "CZE_1_chance-liga", "NOR_1_eliteserien", "SVK_1_nike-liga",
-          "UKR_1_premier-league"]:
-    n += laden(f"{OM}{f}/results_2627.csv", f"{ZIEL}/om/{f}.csv")
+          "UKR_1_premier-league", "SCO_2_championship", "RUS_1_premier-liga"]:
+    for y in range(2026, AKT + 1):  # open-matchday gibt es ab 2026/27; ältere Saisons bleiben dabei, neue kommen automatisch dazu
+        k = f"{str(y)[2:]}{str(y + 1)[2:]}"
+        n += laden(f"{OM}{f}/results_{k}.csv", f"{ZIEL}/om/{f}__{k}.csv")
 
 print("Geladen:", n, "Dateien")

@@ -1,4 +1,4 @@
-"""Wandelt open-matchday results_2627.csv in das Import-Format (wie in AUFGABE_GEMINI.md) um.
+"""Wandelt open-matchday results_<saison>.csv (Dateiname hier: <LIGA>__<saison>.csv, z. B. __2627) in das Import-Format (wie in AUFGABE_GEMINI.md) um.
 Aufruf: python convert_om.py <ordner mit <CODE>.csv> <zielordner>"""
 import csv, os, sys, glob
 
@@ -8,7 +8,8 @@ MAP = {"BEL_1": ("Belgien", "Belgien"), "BEL_2": ("Belgien", "Belgien"), "ESP_2"
        "GER_2": ("Deutschland", "Deutschland"), "ITA_2": ("Italien", "Italien"), "NED_2": ("Niederlande", "Niederlande"),
        "POR_2": ("Portugal", "Portugal"), "TUR_2": ("Türkei", "Tuerkei"), "GRE_2": ("Griechenland", "Griechenland"),
        "AUT_1": ("Österreich", "Oesterreich"), "CZE_1": ("Tschechien", "Tschechien"), "NOR_1": ("Norwegen", "Norwegen"),
-       "SVK_1": ("Slowakei", "Slowakei"), "UKR_1": ("Ukraine", "Ukraine")}
+       "SVK_1": ("Slowakei", "Slowakei"), "UKR_1": ("Ukraine", "Ukraine"),
+       "SCO_2": ("Schottland", "Schottland"), "RUS_1": ("Russland", "Russland")}
 COLS = "Land;Liga;Saison;Datum;Heimteam;Gastteam;Tore_Heim;Tore_Gast;HZ_Heim;HZ_Gast;Ecken_Heim;Ecken_Gast;Gelb_Heim;Gelb_Gast;Rot_Heim;Rot_Gast;Quote_1;Quote_X;Quote_2;Quelle_URL".split(";")
 for fn in sorted(glob.glob(os.path.join(SRC, "*.csv"))):
     b = os.path.basename(fn)
@@ -17,10 +18,11 @@ for fn in sorted(glob.glob(os.path.join(SRC, "*.csv"))):
         continue
     land, fland = MAP[code]
     liga = int(code[4])
-    saison = "2026" if land == "Norwegen" else "2026/27"
-    url = f"https://github.com/oladeeayo/open-matchday/blob/master/data/{b[:-4]}/results_2627.csv"
+    name, kurz = b[:-4].split("__")
+    saison = "20" + kurz[:2] if land == "Norwegen" else f"20{kurz[:2]}/{kurz[2:]}"
+    url = f"https://github.com/oladeeayo/open-matchday/blob/master/data/{name}/results_{kurz}.csv"
     rows = list(csv.DictReader(open(fn, encoding="utf-8-sig")))
-    out = os.path.join(OUT, f"{fland}_{liga}_{saison.replace('/', '-').replace('2026-27', '2026-27')}.csv")
+    out = os.path.join(OUT, f"{fland}_{liga}_{saison.replace('/', '-')}.csv")
     with open(out, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, delimiter=";")
         w.writerow(COLS)

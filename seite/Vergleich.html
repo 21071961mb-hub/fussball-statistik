@@ -125,15 +125,15 @@
   }
 
   /* ===== Intro wie Sportnachrichten ===== */
-  #intro{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;background:linear-gradient(135deg,#06140e,#0b3d24 60%,#0f6a3c);animation:inAus .5s ease 2.4s forwards}
-  #intro .streifen{position:absolute;inset:-20%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 80px,transparent 80px 160px);animation:schieb 2.9s linear}
-  #intro .blitz{position:absolute;top:0;bottom:0;width:35%;left:-40%;background:linear-gradient(100deg,transparent,rgba(198,244,50,.35),transparent);transform:skewX(-20deg);animation:blitz 1s ease .25s}
+  #intro{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;background:linear-gradient(135deg,#06140e,#0b3d24 60%,#0f6a3c);animation:inAus .3s ease .9s forwards}
+  #intro .streifen{position:absolute;inset:-20%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 80px,transparent 80px 160px);animation:schieb 1.2s linear}
+  #intro .blitz{position:absolute;top:0;bottom:0;width:35%;left:-40%;background:linear-gradient(100deg,transparent,rgba(198,244,50,.35),transparent);transform:skewX(-20deg);animation:blitz .6s ease .1s}
   #intro .mitte{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff}
-  #intro .ball{font-size:64px;display:inline-block;animation:ball 1.1s cubic-bezier(.2,.8,.3,1) both}
-  #intro .titel{font:800 clamp(26px,6vw,56px)/1.05 "Segoe UI",system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;margin-top:10px;animation:rein .6s ease .55s both}
-  #intro .band{display:inline-block;margin-top:14px;background:#c6f432;color:#06140e;font:800 clamp(13px,2.4vw,18px) "Segoe UI",sans-serif;letter-spacing:3px;text-transform:uppercase;padding:8px 22px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);animation:band .5s ease .95s both}
-  #intro .ticker{position:absolute;left:0;right:0;bottom:0;background:#c6f432;color:#06140e;font:700 14px "Segoe UI",sans-serif;padding:9px 0;white-space:nowrap;animation:hoch .4s ease 1.1s both}
-  #intro .ticker span{display:inline-block;padding-left:100%;animation:lauf 3s linear 1.1s}
+  #intro .ball{font-size:64px;display:inline-block;animation:ball .6s cubic-bezier(.2,.8,.3,1) both}
+  #intro .titel{font:800 clamp(26px,6vw,56px)/1.05 "Segoe UI",system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;margin-top:10px;animation:rein .3s ease .15s both}
+  #intro .band{display:inline-block;margin-top:14px;background:#c6f432;color:#06140e;font:800 clamp(13px,2.4vw,18px) "Segoe UI",sans-serif;letter-spacing:3px;text-transform:uppercase;padding:8px 22px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);animation:band .3s ease .3s both}
+  #intro .ticker{position:absolute;left:0;right:0;bottom:0;background:#c6f432;color:#06140e;font:700 14px "Segoe UI",sans-serif;padding:9px 0;white-space:nowrap;animation:hoch .3s ease .3s both}
+  #intro .ticker span{display:inline-block;padding-left:16px}
   @keyframes schieb{from{transform:translateX(-160px)}to{transform:translateX(0)}}
   @keyframes blitz{from{left:-40%}to{left:120%}}
   @keyframes ball{0%{transform:translateX(-60vw) rotate(-720deg)}100%{transform:translateX(0) rotate(0)}}
@@ -566,7 +566,7 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
   const d = document.createElement("div"); d.id = "intro";
   d.innerHTML = '<div class="streifen"></div><div class="blitz"></div><div class="mitte"><div class="ball">⚽</div>' +
     '<div class="titel">' + document.querySelector("header h1").textContent + '</div><div class="band">Statistik · Quoten · Archiv</div></div>' +
-    '<div class="ticker"><span>248.490 Spiele seit 2000 · alle großen Ligen · Quoten 1X2, Über/Unter, Asian Handicap · Schiedsrichter · täglich aktuell</span></div>';
+    '<div class="ticker"><span>Über 250.000 Spiele seit 2000 · alle großen Ligen · Quoten 1X2, Über/Unter, Asian Handicap · Schiedsrichter · täglich aktuell</span></div>';
   const weg = () => d.remove();
   d.onclick = weg; d.addEventListener("animationend", e => { if (e.animationName === "inAus") weg(); });
   document.body.appendChild(d);
@@ -659,9 +659,12 @@ function dsShow() {
   $("dsBox").hidden = false;
   const last = D.zeilen.filter(r => r.letztes).map(r => r.letztes).sort().pop();
   $("dsSum").innerHTML = `<span>Aktualisiert am ${deDate(D.stand)}</span> · <span>neuestes Spiel ${deDate(last)}</span>`;
+  // länger als 200 Tage nichts Neues: keine Winterpause mehr, die Quelle ist stehen geblieben
+  const alt = r => r.letztes && (Date.parse(D.stand) - Date.parse(r.letztes)) / 864e5 > 200;
   $("dsOut").innerHTML = `<table><thead><tr><th>Land</th><th>Liga</th><th>Erste Saison</th><th>Letztes Spiel</th><th>Spiele</th><th>Fehlende Saisons</th></tr></thead><tbody>` +
-    D.zeilen.map(r => `<tr><td>${esc(r.land)}</td><td>${esc(r.liga + ". Liga (" + r.name + ")")}</td><td>${r.erste || "–"}</td><td>${r.letztes ? deDate(r.letztes) : "–"}</td><td>${r.spiele}</td><td>${esc(r.fehlt)}</td></tr>`).join("") +
-    `</tbody></table><p class="muted">„alle“ = für diese Liga gibt es keine freie Quelle, die von diesem PC erreichbar ist.</p>`;
+    D.zeilen.map(r => `<tr><td>${esc(r.land)}</td><td>${esc(r.liga + ". Liga (" + r.name + ")")}</td><td>${r.erste || "–"}</td><td>${r.letztes ? deDate(r.letztes) : "–"}${alt(r) ? ` <span class="alt" style="white-space:nowrap;color:#b45309;font-weight:600">⚠️ <span>veraltet</span></span>` : ""}</td><td>${r.spiele}</td><td>${esc(r.fehlt)}</td></tr>`).join("") +
+    `</tbody></table><p class="muted">„alle“ = für diese Liga gibt es keine freie Quelle, die von diesem PC erreichbar ist.</p>` +
+    (D.zeilen.some(alt) ? `<p class="muted"><span>⚠️ veraltet = die kostenlose Quelle liefert für diese Liga seit über 200 Tagen keine neuen Spiele.</span></p>` : "");
 }
 
 function init() {

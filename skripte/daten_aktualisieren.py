@@ -8,7 +8,9 @@ FD, XG, OF, OUT = sys.argv[1:5]
 OFMAP = sys.argv[5] if len(sys.argv) > 5 and sys.argv[5] != "-" else None
 IMPORT = sys.argv[6] if len(sys.argv) > 6 else None  # Ordner mit geprüften Import-CSVs (Format aus AUFGABE_GEMINI.md)
 NOR_MAP = {}  # openfootball-Dateien nur zur Namenszuordnung (1. Ligen NL/PT)
-SEASONS_FD = ["2122", "2223", "2324", "2425", "2526", "2627"]
+_heute = datetime.date.today()
+AKT = _heute.year if _heute.month >= 7 else _heute.year - 1        # Startjahr der laufenden Saison
+SEASONS_FD = [f"{str(y)[2:]}{str(y + 1)[2:]}" for y in range(2021, AKT + 1)]   # 2122, 2223, … (neue Saison kommt automatisch dazu)
 START = "2021-07-01"
 import datetime as _dt
 stamp_today = _dt.date.today().isoformat()
@@ -288,6 +290,9 @@ IMPORT_RENAME = {
                 "Veres-Rivne": "NK Veres", "FC Kharkiv": "FC Kharkiv"},
     "Slowakei": {"Dun. Streda": "FC DAC 1904"},
     "Griechenland": {"AEL Larissa": "Larisa"},
+    # open-matchday mischt hier zwei Quellen mit verschiedenen Schreibweisen; Ziel sind die Namen von football-data
+    "Russland": {"Akron Tolyatti": "Akron Togliatti", "FC Baltika Kaliningrad": "Baltika", "Dinamo Moscow": "Dynamo Moscow",
+                 "Rostov": "FK Rostov", "Gazovik Orenburg": "Orenburg", "Krylia Sovetov": "Krylya Sovetov", "Zenit St Petersburg": "Zenit"},
 }
 _RES = {"u23", "u21", "u19", "b", "ii", "jong", "reserves"}
 def _fuzzy(name, known):
@@ -338,7 +343,8 @@ for (land, liga), rows in sorted(by_ll.items()):
         else:
             fz = _fuzzy(n, known)
             how[n] = (fz, "ähnliche Schreibweise") if fz else (n, "neu (nur in dieser Liga)")
-    targets = collections.Counter(v[0] for v in how.values())
+    # zwei Quellnamen mit gleichem Ziel sind unsicher – außer sie stehen in der von Hand geprüften Liste
+    targets = collections.Counter(v[0] for v in how.values() if not v[1].startswith("Liste"))
     probleme, neu, alt, ausgelassen = [], 0, 0, 0
     exkeys = {(g["datum"], g["heim"], g["gast"]) for g in ex}
     per_team = collections.Counter()
@@ -683,7 +689,7 @@ LAND_QUELLEN["Norwegen"] = ["xg", "of"]
 LAND_QUELLEN["Niederlande"] = ["fd", "of"]
 LAND_QUELLEN["Portugal"] = ["fd", "of"]
 LAND_QUELLEN["Deutschland"] = LAND_QUELLEN["Deutschland"] + ["olg"]
-for _l in ["Belgien", "Spanien", "Deutschland", "Italien", "Frankreich", "Niederlande", "Portugal", "Türkei", "Griechenland", "Österreich", "Norwegen", "Tschechien", "Slowakei", "Ukraine"]:
+for _l in ["Belgien", "Spanien", "Deutschland", "Italien", "Frankreich", "Niederlande", "Portugal", "Türkei", "Griechenland", "Österreich", "Norwegen", "Tschechien", "Slowakei", "Ukraine", "Schottland", "Russland"]:
     if IMPORT: LAND_QUELLEN[_l] = LAND_QUELLEN[_l] + ["om"]
 FEHLT = {
     "Spanien": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
@@ -701,7 +707,7 @@ FEHLT = {
     "Slowakei": "Nur 2023/24, 2024/25 und 2026/27 (open-matchday, nur Ergebnisse); 2021/22, 2022/23, 2025/26 fehlen. Keine Ecken, Karten, Quoten. 2. Liga fehlt.",
     "Ukraine": "Nur 2023/24, 2024/25 und 2026/27 (open-matchday, nur Ergebnisse); 2021/22, 2022/23, 2025/26 fehlen. Keine Ecken, Karten, Quoten. 2. Liga fehlt.",
     "Aserbaidschan": "Nur 2023/24 und 2024/25. Keine Ecken, Karten, Quoten. 2. Liga fehlt.",
-    "Schottland": "2. Liga (Championship) nur bis August 2026 (xgabora); 2026/27 fehlt dort noch.",
+    "Schottland": "2. Liga (Championship) ab September 2026 nur Ergebnisse (open-matchday), ohne Quoten.",
 }
 for _l, _c in LAENDER.items():
     if _c and all(s == "fn" for _, _, s in _c):
@@ -746,7 +752,10 @@ for land, rows in overview.items():
 
 
 # ---------- Datenstand (Tabelle für Obsidian und Webseite) ----------
-SOLL = {"kj": [str(y) for y in range(2021, 2027)], "sj": [f"{y}/{str(y + 1)[2:]}" for y in range(2021, 2027)]}
+# erwartete Saisons: ein neues Kalenderjahr zählt erst ab Mai, eine neue Saison erst ab September (vorher wird noch kaum gespielt)
+_kj = _heute.year if _heute.month >= 5 else _heute.year - 1
+_sj = _heute.year if _heute.month >= 9 else _heute.year - 1
+SOLL = {"kj": [str(y) for y in range(2021, _kj + 1)], "sj": [f"{y}/{str(y + 1)[2:]}" for y in range(2021, _sj + 1)]}
 ds_rows = []
 for land in LAENDER:
     soll = SOLL["kj" if land in KALENDERJAHR else "sj"]
@@ -764,7 +773,7 @@ for land in LAENDER:
                         "spiele": len(gs), "fehlt": ", ".join(fehlt) if fehlt else "–"})
 with open(os.path.join(OUT, "Datenstand.md"), "w", encoding="utf-8") as fh:
     fh.write(f"---\ntags: [fussball, statistik]\nstand: {stamp}\n---\n\n# Datenstand Fußball-Statistik\n\n"
-             f"Stand der Aktualisierung: {d_de(stamp)}. Ziel: die letzten 5 Jahre (Saisons 2021/22 bis 2026/27, bei Norwegen 2021 bis 2026) bis heute.\n\n"
+             f"Stand der Aktualisierung: {d_de(stamp)}. Ziel: die letzten 5 Jahre (Saisons {SOLL['sj'][0]} bis {SOLL['sj'][-1]}, bei Norwegen {SOLL['kj'][0]} bis {SOLL['kj'][-1]}) bis heute.\n\n"
              "Zurück: [[Fußball Belgien]]\n\n| Land | Liga | Erste Saison | Letztes Spiel | Spiele | Fehlende Saisons |\n|---|---|---|---|---|---|\n")
     for r in ds_rows:
         fh.write(f"| {r['land']} | {r['liga']}. Liga ({r['name']}) | {r['erste'] or '–'} | {d_de(r['letztes']) if r['letztes'] else '–'} | {r['spiele']} | {r['fehlt']} |\n")
