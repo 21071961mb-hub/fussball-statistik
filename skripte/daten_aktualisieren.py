@@ -325,7 +325,8 @@ for (land, liga), rows in sorted(by_ll.items()):
     known = sorted({t for g in ex for t in (g["heim"], g["gast"])})
     # 1) Namen über gleiche Spiele lernen, 2) Norwegen-Tabelle, 3) ähnliche Schreibweise
     src = [(r["Datum"], r["Heimteam"], r["Gastteam"], {"toreH": _i(r["Tore_Heim"]), "toreA": _i(r["Tore_Gast"]), "htH": None}) for r in rows]
-    ref = [(g["datum"], g["heim"], g["gast"], {"toreH": g["toreH"], "toreA": g["toreA"], "htH": None}) for g in ex]
+    # nur Spiele derselben Liga: sonst zufällige Treffer mit der 1. Liga (gleicher Tag, gleiches Ergebnis, anderes Spiel)
+    ref = [(g["datum"], g["heim"], g["gast"], {"toreH": g["toreH"], "toreA": g["toreA"], "htH": None}) for g in ex_l]
     mp = learn_map(src, ref, use_ht=False)
     names = sorted({x for r in rows for x in (r["Heimteam"], r["Gastteam"])})
     how = {}
