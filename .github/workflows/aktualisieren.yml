@@ -6,12 +6,14 @@ on:
     # und holt auch Ergebnisse, die eine Quelle (open-matchday) erst gegen 05:30 UTC einträgt.
     - cron: "17 3 * * *"   # 03:17 UTC (04:17 Uhr in Belgien im Winter)
     - cron: "47 5 * * *"   # 05:47 UTC (06:47 Uhr in Belgien im Winter)
+    - cron: "23 10 * * *"  # mittags und nachmittags: neue Quoten, neue Tipps vor dem Anstoß
+    - cron: "37 15 * * *"
   workflow_dispatch:         # von Hand starten: Reiter "Actions" -> "Run workflow"
   push:
     branches: [main]
 
 permissions:
-  contents: write   # nur für das monatliche "Lebenszeichen" (siehe unten)
+  contents: write   # für die festgeschriebenen Tipps und das "Lebenszeichen" (siehe unten)
   pages: write
   id-token: write
 
@@ -97,6 +99,22 @@ jobs:
 
       - name: Kommende Spiele und Quoten zusammenstellen (football-data.co.uk + Odds API)
         run: python -X utf8 skripte/kommende_bauen.py roh daten/kommende.json daten/archiv.json || true
+
+      # Prognosen für alle Länder + feste Tipps mit Bilanz. tipps/tipps.bin ist mit dem Zugangscode verschlüsselt.
+      - name: Prognosen für alle Länder und Tipps
+        env:
+          SEITEN_CODE: ${{ secrets.SEITEN_CODE }}
+        run: python -X utf8 -W ignore skripte/modell_welt.py roh daten tipps/tipps.bin || true
+
+      - name: Tipps sichern
+        run: |
+          if [ -n "$(git status --porcelain tipps)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add tipps/tipps.bin
+            git commit -m "Tipps vor dem Anstoß festgeschrieben (automatisch)"
+            git pull --rebase origin main && git push origin HEAD:main || echo "::warning::Tipps konnten nicht gesichert werden"
+          fi
 
       # Auffällige Spiele: Meldungen holen (zwischengespeichert, falls die Abfrage mal scheitert), dann auswerten
       - name: Gespeicherte Meldungen holen

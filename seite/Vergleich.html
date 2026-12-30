@@ -496,14 +496,18 @@
 
   <section class="card" id="moBox" data-tab="modell">
     <h2>Modell: Wahrscheinlichkeiten</h2>
-    <p class="muted" style="margin-top:0">Offene Spiele der 1. und 2. Bundesliga und der 3. Liga. Statistische Schätzung aus vergangenen Toren (Dixon-Coles-Modell), keine Vorhersage: Verletzungen, Aufstellungen und Form von heute fließen nicht ein.</p>
+    <p class="muted" style="margin-top:0">Kommende Spiele aller Länder mit genug Daten. Statistische Schätzung aus vergangenen Toren (Dixon-Coles-Modell), keine Vorhersage: Verletzungen, Aufstellungen und Form von heute fließen nicht ein.</p>
     <div class="row">
+      <div class="group"><b>Land:</b><select id="moLand"></select></div>
       <div class="group"><b>Liga:</b><select id="moLiga"></select></div>
       <div class="group"><b>Tag:</b><select id="moTag"></select></div>
       <div class="group"><b>Verein:</b><input type="text" id="moVerein" placeholder="z. B. Schalke" style="width:180px"></div>
     </div>
     <div id="moOut" style="margin-top:10px"></div>
-    <p class="muted" style="font-size:12px"><span>Stand:</span> <span id="moStand"></span> · <span>berechnet aus</span> <span id="moN"></span> <span>Spielen seit Sommer 2025, neuere zählen mehr.</span> <span>Fett = höchste Wahrscheinlichkeit. Maus über eine Zahl: faire Quote.</span><br><span>Daten: OpenLigaDB (api.openligadb.de, Lizenz ODbL). Modell: penaltyblog (MIT).</span></p>
+    <p class="muted" style="font-size:12px"><span>Stand:</span> <span id="moStand"></span> · <span>berechnet aus</span> <span id="moN"></span> <span>Spielen seit Sommer der Vorsaison, neuere zählen mehr.</span> <span>Fett = höchste Wahrscheinlichkeit. Maus über eine Zahl: faire Quote.</span><br><span>Daten: football-data.co.uk, xgabora (GitHub), OpenLigaDB (Lizenz ODbL). Modell: penaltyblog (MIT).</span></p>
+    <h2 style="margin-top:22px">Bilanz der Modell-Tipps (nur Spielpunkte)</h2>
+    <p class="muted" style="margin-top:0">Für jedes Spiel mit Quote wird vor dem Anstoß ein Tipp festgeschrieben (10 Punkte auf den wahrscheinlichsten Ausgang) und danach nicht mehr geändert. Zum Vergleich: der gleiche Einsatz auf den Favoriten der Buchmacher. Kein echtes Geld, keine Wettberatung.</p>
+    <div id="moBilanz"></div>
   </section>
 
   <section class="card" id="afBox" data-tab="auffaellig">

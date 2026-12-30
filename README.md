@@ -27,3 +27,12 @@ football-data.co.uk (© Joseph Buchdahl, über Char2mant/futbol-veri-aynasi und 
 - `skripte/kommende_bauen.py` lädt jeden Morgen die kommenden Spiele mit Quoten von football-data.co.uk (`fixtures.csv`, `new_league_fixtures.csv`) und die Ergebnisse der letzten Wochen. Daraus entsteht die Seite „Kommende Spiele“.
 - Der Spielschein ist **nur zum Üben** (Spielpunkte, kein Geld). Die Scheine liegen nur im Browser des jeweiligen Geräts und werden mit unseren eigenen Ergebnissen ausgewertet.
 - Teil 2 (optional): `skripte/oddsapi_laden.py` holt für Süper Lig, Bundesliga, LaLiga und Champions League aktuelle Quoten von The Odds API (kostenloser Plan, 500 Abfragen im Monat, Verbrauch ca. 12–14 pro Tag). Dafür das Secret `ODDS_API_KEY` eintragen. Ohne Secret wird der Schritt übersprungen.
+
+## Prognosen für alle Länder (Reiter „Modell“)
+
+`skripte/modell_welt.py` rechnet je Land ein eigenes Dixon-Coles-Modell (penaltyblog) aus den Ergebnissen seit Sommer der Vorsaison. Quoten fließen nicht in die Prognose ein. Ein Land braucht mindestens 100 Ergebnisse, jeder Verein mindestens 6.
+
+- **Feste Tipps (nur Spielpunkte):** 10 Punkte auf den wahrscheinlichsten Ausgang, vor dem Anstoß festgeschrieben, danach nie mehr geändert. Vergleich: gleicher Einsatz auf den Favoriten der Buchmacher. Kein echtes Geld, keine Wettberatung.
+- **`tipps/tipps.bin`** enthält alle Tipps, verschlüsselt mit dem Zugangscode. Wird der Code geändert, muss diese Datei mit dem alten Code geöffnet und neu verschlüsselt werden.
+- **Rückprüfung** (1163 Spiele, 01.10.–28.12.2026, 11 Länder): Modell 54,0 % richtig, Favorit der Buchmacher 55,6 %; Rückzahlung je 100 Punkte 97,3 gegen 98,3.
+- Tests: `python -m unittest discover -s tests`
