@@ -27,7 +27,7 @@
   const geld = b => `<td>${farbe(b.zurueck - b.einsatz, z0)}</td><td>${z0(b.einsatz)}</td><td>${z0(b.zurueck)}</td><td>${b.scheine}</td><td>${b.gew}</td>`;
   const GELD = ["Plus / Minus", "Eingesetzt", "Zurückbekommen", "Scheine", "Gewonnen"];
 
-  const STRAT = { S1: "Strategie 1: 2 bis 11 Spiele", S2: "Strategie 2: Kernspiele" };
+  const STRAT = { S1: "Strategie 1: 2 bis 11 Spiele", S2: "Strategie 2: Kernspiele", S3: "Strategie 3: Zwei Bankos" };
   function kasse(B) {
     const k = B.kasse;
     let h = `<div class="tiles">${kachel(z0(k.einsatz), "Eingesetzt")}${kachel(z0(k.zurueck), "Zurückbekommen")}${kachel(farbe(k.zurueck - k.einsatz, z0), "Plus / Minus")}` +
@@ -60,9 +60,10 @@
       tab(["Wettart", `${sp("Vertrauen")}: ${sp("normale Quote")}`, `${sp("Vertrauen")}: ${sp("hohe Quote")}`], Object.keys(ART).map(m => `<tr><td class="l">${ART[m]}</td>${zelle(M[m + "s"])}${zelle(M[m + "r"])}</tr>`));
   }
   // Warum dieser Tipp? Zahlen von vor dem Spiel (t.k = Kernspiele des Tages), danach auch, was passiert ist
-  const ROLLE = { S: "Sicher", M: "Mittel", R: "Riskant", J: "Joker", alt: "Alte Regel (nur 01.01.2027)" };
-  const RTEXT = { S: "Nur Siege der Favoriten, immer anders gepaart. So kommt auch etwas zurück, wenn ein Spiel schiefgeht.", M: "Zwei Favoriten gewinnen, ein Spiel endet unentschieden.", R: "Zwei Favoriten gewinnen, ein Spiel bringt eine Überraschung zwischen Halbzeit und Ende.", J: "Der Joker: zwei Favoriten und eine sehr hohe Quote. Er klappt selten, zahlt dann aber viel." };
-  const TTEXT = { G: "Grundtipp: Sieg des Favoriten.", X: "Absicherung: Der Favorit gewinnt nicht, es wird unentschieden.", U: "Überraschung: von drei möglichen Wendungen die wahrscheinlichste.", J: "Joker: Der Gegner führt zur Pause, am Ende steht es unentschieden." };
+  const ROLLE = { S: "Sicher", L: "Groß", N: "Unterwetten", M: "Mittel", R: "Riskant", J: "Joker", alt: "Alte Regel (nur 01.01.2027)" };
+  const RTEXT = { S: "Nur Siege der Favoriten, immer anders gepaart. So kommt auch etwas zurück, wenn ein Spiel schiefgeht.", L: "Beide Bankos und weitere Favoriten auf einem Schein. Gewinnt seltener, zahlt aber mehr.", N: "Beide Bankos, dazu Unterwetten wie Tore, Ecken oder die Halbzeit.", M: "Zwei Favoriten gewinnen, ein Spiel endet unentschieden.", R: "Zwei Favoriten gewinnen, ein Spiel bringt eine Überraschung zwischen Halbzeit und Ende.", J: "Der Joker: zwei Favoriten und eine sehr hohe Quote. Er klappt selten, zahlt dann aber viel." };
+  const TTEXT = { G: "Grundtipp: Sieg des Favoriten.", X: "Absicherung: Der Favorit gewinnt nicht, es wird unentschieden.", U: "Überraschung: von drei möglichen Wendungen die wahrscheinlichste.", J: "Joker: Der Gegner führt zur Pause, am Ende steht es unentschieden.",
+    T: "Unterwette: Tore im Spiel, nach den Quoten der Buchmacher.", E: "Unterwette: Ecken, nach den Werten beider Vereine.", H: "Unterwette: Der Favorit führt zur Pause." };
   const SIGNAL = { 2: "Großer Verein gegen kleineren", 1: "Großer Verein gegen großen", 0: "Klarer Favorit" };
   const pz = p => z1(100 * p) + " %";
   function warum(s, t) {
@@ -73,22 +74,45 @@
         (x.echt ? `${sp("Nach den Quoten:")} ${pz(x.pm)}. ${sp("Quote echt:")} ${z2(x.q)}.` : `${sp("Quote geschätzt:")} ≈ ${z2(x.q)}.`) + (nachher ? `<br>${nachher}` : "") + `</li>`;
     }).join("") + `</ul></details>`;
   }
+  // Alle durchgerechneten Wettarten je Kernspiel (k.w) und ob sie auf einem Schein stehen
+  const WARUM = { "1X2": "Grundtipp des Tages: die einzige Wettart, die im Test fast ohne Verlust lief.", HR: "Auf Scheinen mit Unterwetten: Der Favorit führt zur Pause.", HF: "Wahrscheinlichster Verlauf. Auf die Scheine kommen seltene Wendungen mit hoher Quote.",
+    OU: "Auf Scheinen mit Unterwetten, weil es echte Quoten gibt.", EC: "Auf Scheinen mit Unterwetten: Bei Ecken weiß unsere Statistik etwas mehr als der Durchschnitt.", H1: "Nur gerechnet: kein Vorteil im Test, Quote nur geschätzt.", H2: "Nur gerechnet: kein Vorteil im Test, Quote nur geschätzt.", BTTS: "Nur gerechnet: kein Vorteil im Test, Quote nur geschätzt." };
+  function geprueft(t) {
+    if (!t.k[0].w) return "";
+    const gleich = (a, b) => a.m === b.m && a.l === b.l && a.t === b.t;
+    return `<h4>${sp("Alle geprüften Wetten je Kernspiel")}</h4>` + t.k.map((k, i) => {
+      const legs = t.s.map((s, n) => [n + 1, s.legs.find(x => x.heim === k.heim && x.land === k.land)]).filter(x => x[1]);
+      const mehr = legs.map(x => x[1]).filter((x, j, a) => !k.w.some(w => gleich(w, x)) && a.findIndex(y => gleich(x, y)) === j);
+      return `<details class="btW"><summary>${esc(k.heim)} – ${esc(k.gast)}${i < 2 ? " · " + sp("Banko") : ""}</summary>` + tab(["Wettart", "Tipp", "Chance", "Quote", "Auf Schein", "Warum"], k.w.concat(mehr).map(w => {
+        const n = legs.filter(x => gleich(x[1], w)).map(x => x[0]), extra = mehr.includes(w);
+        return `<tr><td class="l">${sp(ART[w.m])}</td><td>${n.length ? `<b>${tipp(w)}</b>` : tipp(w)}</td><td>${pz(w.p)}</td><td>${w.echt ? "" : "≈ "}${z2(w.q)}</td><td>${n.join(", ") || "–"}</td>` +
+          `<td class="l">${sp(extra ? TTEXT[w.r] : !n.length && w.m !== "HF" && !/^Nur/.test(WARUM[w.m]) ? "Heute nur gerechnet: Hier steht ein anderer Tipp auf den Scheinen." : WARUM[w.m])}</td></tr>`;
+      })) + `</details>`;
+    }).join("");
+  }
+  function arten() {
+    const A = O.arten || [];
+    if (!A.length) return "";
+    return `<h3>Welche Wettarten prüfen wir?</h3><p class="muted">Für jedes Kernspiel rechnet das Programm alle diese Wetten durch. Die Zahlen zeigen, was der beste Tipp in alten Spielen je 100 Lira zurückgebracht hätte, in zwei getrennten Zeiträumen.</p>` +
+      tab(["Wettart", "Auf den Scheinen?", "2022 bis 2024", "2025 und 2026", "Quoten"], A.map(a => `<tr><td class="l">${sp(ART[a.m])}</td><td>${sp(a.s ? "Ja" : "Nur gerechnet")}</td><td>${z1(a.a)}</td><td>${z1(a.b)}</td><td>${sp(a.m === "1X2" ? "echt" : a.m === "OU" ? "meist echt" : "geschätzt")}</td></tr>`)) +
+      `<p class="muted">Noch nicht möglich, weil Daten oder Quoten fehlen: Karten, Torschützen, genaues Ergebnis, Aufstellungen und Verletzte.</p>`;
+  }
   function kern(t) {
     if (!t.k || !t.k.length) return "";
     const form = f => esc(f.f.split("").map(c => ({ S: "✓", U: "–", N: "✗" }[c])).join(" "));
-    return `<h4>${sp("Die Kernspiele")}</h4>` + tab(["Spiel", "Bewertung", "Signal", "Chance 1 / X / 2", "Quoten 1 / X / 2", "Erwartete Tore", "Letzte 5 Spiele", "Zur Pause remis", "Zur Pause zurück", "Davon gedreht"], t.k.map(k =>
-      `<tr><td class="l"><b>${esc(k.heim)}</b><br>${esc(k.gast)}</td><td><b>${k.b ? Math.round(100 * k.b) + " %" : "–"}</b></td><td>${sp(k.schwach ? "Schwächer, nur aufgefüllt" : SIGNAL[k.sig || 0])}</td><td>${k.p.map(x => Math.round(100 * x)).join(" / ")} %</td><td>${k.q.map(z2).join(" / ")}</td><td>${z1(k.tore[0])} : ${z1(k.tore[1])}</td>` +
+    return `<h4>${sp("Die Kernspiele")}</h4>` + tab(["Spiel", "Bewertung", "Signal", "Chance 1 / X / 2", "Quoten 1 / X / 2", "Erwartete Tore", "Letzte 5 Spiele", "Zur Pause remis", "Zur Pause zurück", "Davon gedreht"], t.k.map((k, i) =>
+      `<tr><td class="l"><b>${esc(k.heim)}</b><br>${esc(k.gast)}${i < 2 ? `<br><b class="otPlus">${sp("Banko")}</b>` : ""}</td><td><b>${k.b ? Math.round(100 * k.b) + " %" : "–"}</b></td><td>${sp(k.schwach ? "Schwächer, nur aufgefüllt" : SIGNAL[k.sig || 0])}</td><td>${k.p.map(x => Math.round(100 * x)).join(" / ")} %</td><td>${k.q.map(z2).join(" / ")}</td><td>${z1(k.tore[0])} : ${z1(k.tore[1])}</td>` +
       `<td>${k.v.map(form).join("<br>")}</td><td>${k.v.map(v => `${v.x} / ${v.n}`).join("<br>")}</td><td>${k.v.map(v => `${v.z} / ${v.n}`).join("<br>")}</td><td>${k.v.map(v => v.d).join("<br>")}</td></tr>`)) +
       (t.k.some(k => k.schwach) ? `<p class="warn"><span>${sp("Schwächerer Kern: An diesem Tag gab es keine drei Spiele mit passender Quote.")}</span></p>` : "") +
-      `<p class="muted" style="font-size:12px">${sp("Bewertung = Chance, dass der Favorit gewinnt. Die besten drei Spiele sind immer dabei, Spiel 4 und 5 erst ab 58 %.")}</p>` +
+      `<p class="muted" style="font-size:12px">${sp("Bewertung = Chance, dass der Favorit gewinnt. Die zwei besten Spiele sind die Bankos, das dritte ist immer dabei, Spiel 4 bis 6 erst ab 50 %.")}</p>` +
       `<p class="muted" style="font-size:12px">✓ = ${sp("Sieg")}, – = ${sp("Unentschieden")}, ✗ = ${sp("Niederlage")}. ${sp("Pausen: letzte 20 Ligaspiele. Nicht dabei: Verletzte, Sperren, Aufstellung und Wetter.")}</p>` +
       `<p class="muted" style="font-size:12px">${sp("Signal: Große Vereine gewannen gegen kleinere in 2.090 alten Spielen etwas öfter, als die Quoten sagen. Form, Halbzeit-Muster, Ecken, Ruhetage und Schiedsrichter brachten im Test keinen Vorteil.")}</p>` +
       (t.c ? `<p>${sp("Mögliche Ausgänge für Halbzeit und Ende:")} ${t.k.map(() => 9).join(" × ")} = <b>${z0(t.c.n || 729)}</b>. ${sp("So stehen die Chancen für unsere 10 Scheine:")}</p><div class="tiles">${kachel(Math.round(100 * (1 - t.c.null)) + " %", "Etwas kommt zurück")}` +
         `${kachel(Math.round(100 * t.c.plus) + " %", "Tag im Plus")}${kachel(z0(t.c.je100), "Im Schnitt zurück je 100 Lira")}${kachel(z0(t.c.beste) + " ₺", "Bester Fall")}</div>` : "") +
-      `<h4>${sp("Das Schema der 10 Scheine")}</h4>` + tab(["Schein", "Rolle"].concat(t.k.map(k => `${esc(k.heim)}<br>${esc(k.gast)}`), ["Gesamtquote", "Chance"], t.s.some(s => s.st) ? ["Plus / Minus"] : []), t.s.map((s, i) =>
-        `<tr><td class="l">${i + 1}</td><td>${sp(ROLLE[s.r])}</td>${t.k.map(k => { const x = s.legs.find(x => x.heim === k.heim && x.land === k.land); return `<td${x && x.ok != null ? ` class="${x.ok === 1 ? "otPlus" : x.ok === 0 ? "otMinus" : ""}"` : ""}>${x ? `<b>${x.t.replace("/", " / ")}</b>` : "–"}</td>`; }).join("")}` +
+      `<h4>${sp("Das Schema der 10 Scheine")}</h4>` + tab(["Schein", "Rolle"].concat(t.k.map((k, i) => `${esc(k.heim)}<br>${esc(k.gast)}${i < 2 ? `<br><span class="otPlus">${sp("Banko")}</span>` : ""}`), ["Gesamtquote", "Chance"], t.s.some(s => s.st) ? ["Plus / Minus"] : []), t.s.map((s, i) =>
+        `<tr><td class="l">${i + 1}</td><td>${sp(ROLLE[s.r])}</td>${t.k.map(k => { const x = s.legs.find(x => x.heim === k.heim && x.land === k.land); return `<td${x && x.ok != null ? ` class="${x.ok === 1 ? "otPlus" : x.ok === 0 ? "otMinus" : ""}"` : ""}>${x ? `<b>${x.m === "1X2" || x.m === "HF" ? x.t.replace("/", " / ") : x.m === "HR" ? sp("HZ") + " " + x.t : (x.m === "EC" ? sp("Ecken") + " " : "") + tipp(x)}</b>` : "–"}</td>`; }).join("")}` +
         `<td>${s.legs.every(x => x.echt) ? "" : "≈ "}${z2(s.max / s.e)}</td><td>${pz(s.ch)}</td>${t.s.some(s => s.st) ? `<td>${s.st ? farbe(s.aus - s.e, z0) + " ₺" : "–"}</td>` : ""}</tr>`)) +
-      `<p class="muted" style="font-size:12px">1 = ${sp("Heim")}, X = ${sp("Unentschieden")}, 2 = ${sp("Gast")}. ${sp("X / 2 heißt: zur Pause unentschieden, am Ende gewinnt der Gast.")}</p>`;
+      `<p class="muted" style="font-size:12px">1 = ${sp("Heim")}, X = ${sp("Unentschieden")}, 2 = ${sp("Gast")}. ${sp("X / 2 heißt: zur Pause unentschieden, am Ende gewinnt der Gast.")}</p>` + geprueft(t);
   }
 
   // Ein Schein wie ein gespielter Wettschein: jedes Spiel mit Wettart, Tipp, Quote und Ergebnis, unten Einsatz und Gewinn
@@ -105,7 +129,7 @@
     return `<article class="bt bt-${kl}"><header><div><b>${sp("Schein")} ${tag.slice(8, 10)}${tag.slice(5, 7)}${tag.slice(2, 4)}-${i + 1}</b><small>${s.n} ${sp("Spiele")} · ${istSys ? `${sp("System")} ${s.sys.length > 1 ? s.sys[0] + "–" : s.sys[0] + "/"}${s.n}` : sp("Kombi")}${s.r ? " · " + sp(ROLLE[s.r]) : ""}${(t.k || []).some(k => k.schwach) ? " · " + sp("Schwächerer Kern") : ""}<br>${sp(STRAT[s.str || "S1"])}</small></div><span class="btSt">${st}</span></header>` +
       `<ol>` + s.legs.map(x => `<li class="${x.ok === 1 ? "ja" : x.ok === 0 ? "nein" : ""}"><span class="btH">${x.ok === 1 ? "✓" : x.ok === 0 ? "✗" : x.ok === -1 ? "↩" : "•"}</span><div>` +
         `<small class="muted">${x.datum.slice(8, 10)}.${x.datum.slice(5, 7)}. ${esc(uhr(x.zeit))} · ${sp(esc(x.land))} · ${esc(x.liga)}</small><div class="btM"><b>${esc(x.heim)} – ${esc(x.gast)}</b></div>` +
-        `<div class="btT">${sp(ART[x.m])}: <b>${tipp(x)}</b>${x.r ? ` <small class="muted">· ${sp("Chance")} ${pz(x.p)}</small>` : ""}</div><div class="btR">${erg(x)}</div></div><span class="btQ">${x.echt ? "" : "≈ "}${z2(x.q)}</span></li>`).join("") + `</ol><footer>` +
+        `<div class="btT">${sp(ART[x.m])}: <b>${tipp(x)}</b>${(t.k || []).slice(0, 2).some(k => k.heim === x.heim && k.land === x.land) ? ` <small class="otPlus"><b>${sp("Banko")}</b></small>` : ""}${x.r ? ` <small class="muted">· ${sp("Chance")} ${pz(x.p)}</small>` : ""}</div><div class="btR">${erg(x)}</div></div><span class="btQ">${x.echt ? "" : "≈ "}${z2(x.q)}</span></li>`).join("") + `</ol><footer>` +
       (istSys ? "" : zeile("Gesamtquote", z2(quote))) + zeile("Richtige Tipps", `${richtig} / ${s.n}${fertig < s.n ? ` <small>(${s.n - fertig} ${sp("offen")})</small>` : ""}`) +
       (istSys ? zeile("Kombinationen", z0(s.kol)) + zeile("Einsatz pro Kombination", z2(s.e / s.kol)) : "") +
       zeile("Einsatz", z2(s.e) + " ₺") +
@@ -146,7 +170,7 @@
   }
 
   function varianten() {
-    const V = O.var || [], N = { regel: "Unsere Regel (3 bis 5 Spiele, mit Joker)", ohne: "Ohne Joker", drei: "Immer 3 Kernspiele", fuenf: "Möglichst 5 Kernspiele" };
+    const V = O.var || [], N = { regel: "Unsere Regel (Strategie 3)", s2: "Strategie 2: Kernspiele", ohne: "Ohne Joker", remis: "Unentschieden statt riskanter Tipps", favoriten: "Nur Favoriten statt Unterwetten" };
     if (!V.length || !V[0].tage) return "";
     return `<h3>Im Hintergrund mitgerechnet: andere Strategien</h3><p class="muted">Gleiche Spieltage, andere Einstellungen. Nur zum Vergleich, nicht in der Kasse. Die Quoten stammen aus einer anderen Quelle und weichen leicht ab.</p>` +
       tab(["Strategie", "Zurück je 100 Lira", "Plus / Minus", "Tage im Plus", "Bester Tag"], V.map(v => `<tr><td class="l">${sp(N[v.k])}</td><td>${z1(100 * v.zurueck / v.einsatz)}</td><td>${farbe(v.zurueck - v.einsatz, z0)}</td><td>${v.plus} / ${v.tage}</td><td>${z0(v.max)}</td></tr>`));
@@ -196,7 +220,7 @@
     const L = O.live, T = (O.tage || []).filter(t => t.s.length);
     let h = T.length ? `<h3>Gespielte Scheine</h3>` + T.map((t, i) => spieltag(t, !i)).join("") : `<p class="warn"><span>Noch keine Scheine. Die ersten kommen für den 01.01.2027.</span></p>`;
     if (L) h += kasse(L) + (T.length ? berichte(O.berichte) + beweis(L) + gruende(O.berichte.gesamt) : "") + varianten() + groessen() + schema();
-    out.innerHTML = h + simBox() + matrix() + `<h3>Regeln und Änderungen</h3><ul>${(O.regeln || []).map(x => `<li><b>${dd(x.d)}</b> ${sp(esc(x.t))}</li>`).join("")}</ul>` +
+    out.innerHTML = h + arten() + simBox() + matrix() + `<h3>Regeln und Änderungen</h3><ul>${(O.regeln || []).map(x => `<li><b>${dd(x.d)}</b> ${sp(esc(x.t))}</li>`).join("")}</ul>` +
       `<p class="muted" style="font-size:12px">≈ = geschätzte Quote. Für Halbzeiten, Ecken und einige Tor-Wetten gibt es keine kostenlosen echten Quoten. Wir schätzen sie vorsichtig, mit 8 % Abzug für den Buchmacher, bei Halbzeit / Ende mit 15 %.</p>`;
     [["otSn", "n"], ["otSq", "q"], ["otSv", "v"]].forEach(([id, k]) => $(id).onchange = e => { SIM[k] = +e.target.value; $("otSim").innerHTML = simulation(); });
   }

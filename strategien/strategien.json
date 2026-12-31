@@ -85,8 +85,8 @@
    "id": "S2",
    "name": "Kernspiele",
    "version": "1.0",
-   "von": "2027-01-02",
-   "bis": "2027-02-01",
+   "von": "2027-02-02",
+   "bis": "2027-03-01",
    "regeln": "Jeder Favorit bekommt eine Bewertung in Prozent. Die drei besten sind Kernspiele, das vierte und fünfte erst ab 58 %. Fehlen passende Spiele, füllen die nächstbesten auf drei auf. Festes Schema mit 10 Kombi-Scheinen zu 100 Lira: sichere (nur Favoriten), mittlere (ein Unentschieden), riskante (eine Wendung zwischen Halbzeit und Ende) und ein Joker (Gegner führt zur Pause, am Ende remis, Quote um 17).",
    "programm": "S2_oto_kupon.py",
    "sha256": "dab469ef255db48b2e3a20271418723b52fb4bafe6f69f8c0116d95e1a73e05f",
@@ -370,8 +370,434 @@
      "2026-10": 2161,
      "2026-11": -1233,
      "2026-12": -6615
-    }
+    },
+    "mit_nesine_abschlag_je100": 70.8
+   }
+  },
+  {
+   "id": "S3",
+   "name": "Zwei Bankos",
+   "version": "1.0",
+   "von": "2027-01-02",
+   "bis": "2027-02-01",
+   "regeln": "Jeder Favorit bekommt eine Bewertung in Prozent. Die zwei besten sind die Bankos, das dritte Spiel ist immer dabei, das vierte bis sechste erst ab 50 %. Je Kernspiel werden acht Wettarten durchgerechnet. 10 Kombi-Scheine zu 100 Lira mit 2 bis 6 Spielen: sichere, ein großer (ab 4 Kernspielen), zwei mit Unterwetten (Tore, Ecken, Halbzeit), mittlere (Unentschieden), ein riskanter (Wendung zwischen Halbzeit und Ende) und ein Joker (Gegner führt zur Pause, am Ende remis).",
+   "programm": "S3_oto_kupon.py",
+   "sha256": "ec8e703e16d8926e1017d9334df24998c72e3a461622ee8b9ace04e453200e9d",
+   "einstellungen": {
+    "EINSATZ": 100,
+    "MARGE": 0.08,
+    "MIN_TEAM": 15,
+    "LERN_AB": "2021-07-01",
+    "VERFALL": 10,
+    "RATE": {
+     "t1": 0.035,
+     "t2": 0.035,
+     "tg": 0.035,
+     "ec": 0.02
+    },
+    "AUSGANG": [
+     [
+      -0.081,
+      [
+       1.2269,
+       0.1189,
+       -0.0088,
+       -0.1541
+      ]
+     ],
+     [
+      -0.0687,
+      [
+       0.1216,
+       1.2244,
+       0.0573,
+       0.0886
+      ]
+     ]
+    ],
+    "STREU_EC": 1.15,
+    "WERT_QUOTE": [
+     1.6,
+     3.7
+    ],
+    "WERT_AB": 1.01,
+    "WERT_EINSATZ": 20,
+    "WERT_MAX": 10,
+    "NICHT_EUROPA": [
+     "Argentinien",
+     "Brasilien",
+     "China",
+     "Europa",
+     "Japan",
+     "Mexiko",
+     "USA"
+    ],
+    "KERN_QUOTE": [
+     1.45,
+     2.2
+    ],
+    "SIG_PLUS": 0.025,
+    "KERN_AB": 0.5,
+    "GROSS": [
+     "AC Milan",
+     "Ajax",
+     "Anderlecht",
+     "Arsenal",
+     "Atlético Madrid",
+     "Barcelona",
+     "Bayer Leverkusen",
+     "Bayern München",
+     "Benfica",
+     "Beşiktaş",
+     "Borussia Dortmund",
+     "Celtic",
+     "Chelsea",
+     "Club Brugge",
+     "Fenerbahçe",
+     "Feyenoord",
+     "Galatasaray",
+     "Inter Mailand",
+     "Juventus",
+     "Liverpool",
+     "Lyon",
+     "Manchester City",
+     "Manchester United",
+     "Marseille",
+     "Monaco",
+     "Napoli",
+     "PSV Eindhoven",
+     "Paris Saint-Germain",
+     "Porto",
+     "RB Leipzig",
+     "Rangers",
+     "Real Madrid",
+     "Roma",
+     "Sporting CP",
+     "Tottenham",
+     "Trabzonspor"
+    ],
+    "HF_FAKTOR": [
+     1.011,
+     1.259,
+     1.328,
+     0.985,
+     1.006,
+     0.872,
+     1.38,
+     1.082,
+     0.851
+    ],
+    "HF_GROSS": [
+     1.05,
+     1.06,
+     1.22,
+     1.06,
+     0.9,
+     0.87,
+     0.98,
+     0.86,
+     0.95
+    ],
+    "HF_MARGE": 0.15,
+    "EC_VERTRAUEN": 0.4,
+    "SCHEMA": {
+     "3": [
+      [
+       "S",
+       "GG- G-G -GG GGG"
+      ],
+      [
+       "N",
+       "GGT GGE"
+      ],
+      [
+       "M",
+       "GXG GGX"
+      ],
+      [
+       "R",
+       "GGU"
+      ],
+      [
+       "J",
+       "GGJ"
+      ]
+     ],
+     "4": [
+      [
+       "S",
+       "GG-- G-G- -G-G GGG-"
+      ],
+      [
+       "L",
+       "GGGG"
+      ],
+      [
+       "N",
+       "GGTE GGHE"
+      ],
+      [
+       "M",
+       "GGX-"
+      ],
+      [
+       "R",
+       "GGU-"
+      ],
+      [
+       "J",
+       "GG-J"
+      ]
+     ],
+     "5": [
+      [
+       "S",
+       "GG--- G-G-- -G-G- GGG--"
+      ],
+      [
+       "L",
+       "GGGG-"
+      ],
+      [
+       "N",
+       "GGTE- GGTEH"
+      ],
+      [
+       "M",
+       "GGX--"
+      ],
+      [
+       "R",
+       "GG-U-"
+      ],
+      [
+       "J",
+       "GG--J"
+      ]
+     ],
+     "6": [
+      [
+       "S",
+       "GG---- G-G--- -G-G-- GGG---"
+      ],
+      [
+       "L",
+       "GGGG--"
+      ],
+      [
+       "N",
+       "GGTE-- GGTEHG"
+      ],
+      [
+       "M",
+       "GGX---"
+      ],
+      [
+       "R",
+       "GG-U--"
+      ],
+      [
+       "J",
+       "GG---J"
+      ]
+     ]
+    },
+    "WETTARTEN": [
+     {
+      "m": "1X2",
+      "s": 1,
+      "a": 100.7,
+      "b": 98.1
+     },
+     {
+      "m": "HF",
+      "s": 1,
+      "a": 88.7,
+      "b": 87.4
+     },
+     {
+      "m": "HR",
+      "s": 1,
+      "a": 96.9,
+      "b": 94.0
+     },
+     {
+      "m": "OU",
+      "s": 1,
+      "a": 97.4,
+      "b": 93.4
+     },
+     {
+      "m": "EC",
+      "s": 1,
+      "a": 91.6,
+      "b": 91.8
+     },
+     {
+      "m": "H1",
+      "s": 0,
+      "a": 92.2,
+      "b": 91.7
+     },
+     {
+      "m": "H2",
+      "s": 0,
+      "a": 94.0,
+      "b": 94.7
+     },
+     {
+      "m": "BTTS",
+      "s": 0,
+      "a": 92.9,
+      "b": 93.5
+     }
+    ]
+   },
+   "rueckwaertstest": {
+    "2022-07 bis 2025": {
+     "tage": 499,
+     "je100": 89.6,
+     "pm": 11.1,
+     "plus": 0.349,
+     "null": 0.363,
+     "ende": -52005,
+     "max": 8429
+    },
+    "2025 bis 2027": {
+     "tage": 384,
+     "je100": 96.9,
+     "pm": 14.2,
+     "plus": 0.344,
+     "null": 0.359,
+     "ende": -12086,
+     "max": 9684
+    },
+    "2022-07 bis 2027": {
+     "tage": 883,
+     "je100": 92.7,
+     "pm": 8.8,
+     "plus": 0.347,
+     "null": 0.361,
+     "ende": -64091,
+     "max": 9684
+    },
+    "rollen": {
+     "S": {
+      "scheine": 3532,
+      "gewonnen": 1138,
+      "je100": 100.8
+     },
+     "N": {
+      "scheine": 1766,
+      "gewonnen": 211,
+      "je100": 87.4
+     },
+     "M": {
+      "scheine": 1300,
+      "gewonnen": 116,
+      "je100": 95.7
+     },
+     "R": {
+      "scheine": 883,
+      "gewonnen": 20,
+      "je100": 64.7
+     },
+     "J": {
+      "scheine": 883,
+      "gewonnen": 16,
+      "je100": 92.2
+     },
+     "L": {
+      "scheine": 466,
+      "gewonnen": 73,
+      "je100": 98.2
+     }
+    },
+    "kerne": {
+     "3": 417,
+     "4": 67,
+     "5": 43,
+     "6": 356
+    },
+    "schwache_tage": 172,
+    "monate": {
+     "2022-07": -466,
+     "2022-08": 1417,
+     "2022-09": -5027,
+     "2022-10": 4569,
+     "2022-11": -4743,
+     "2022-12": -570,
+     "2023-01": -12860,
+     "2023-02": -5556,
+     "2023-03": -6473,
+     "2023-04": 1240,
+     "2023-05": -4228,
+     "2023-06": -534,
+     "2023-07": -1000,
+     "2023-08": 3841,
+     "2023-09": -1997,
+     "2023-10": 6843,
+     "2023-11": 1514,
+     "2023-12": -8279,
+     "2024-01": -6279,
+     "2024-02": 455,
+     "2024-03": 2718,
+     "2024-04": -8784,
+     "2024-05": -5275,
+     "2024-07": -647,
+     "2024-08": 6542,
+     "2024-09": 3647,
+     "2024-10": 4036,
+     "2024-11": -4345,
+     "2024-12": -11761,
+     "2025-01": -6786,
+     "2025-02": 3671,
+     "2025-03": -7930,
+     "2025-04": -2223,
+     "2025-05": 4800,
+     "2025-07": 1094,
+     "2025-08": -6702,
+     "2025-09": -9282,
+     "2025-10": -645,
+     "2025-11": 7731,
+     "2025-12": 1299,
+     "2026-01": 4226,
+     "2026-02": -4830,
+     "2026-03": 5368,
+     "2026-04": 5114,
+     "2026-05": -1470,
+     "2026-08": -2641,
+     "2026-09": 2265,
+     "2026-10": 6488,
+     "2026-11": -5866,
+     "2026-12": -5771
+    },
+    "mit_nesine_abschlag_je100": 67.7,
+    "ohne_unterwetten_je100": 94.3
    }
   }
- ]
+ ],
+ "fahrplan": [
+  {
+   "monat": "Januar",
+   "von": "2027-01-02",
+   "bis": "2027-02-01",
+   "strategie": "S3"
+  },
+  {
+   "monat": "Februar",
+   "von": "2027-02-02",
+   "bis": "2027-03-01",
+   "strategie": "S2",
+   "hinweis": "geplant, wird bei der Monatsbilanz mit Boylu bestätigt"
+  },
+  {
+   "monat": "März",
+   "von": "2027-03-02",
+   "bis": "2027-03-31",
+   "strategie": "S4",
+   "hinweis": "Mischung aus dem, was im Januar und Februar gut lief"
+  }
+ ],
+ "nesine_abschlag": "Schätzung vom 31.12.2026: Nesine zahlt bei Favoriten rund 10 % weniger als der europäische Schnitt (1.790 Spiele), bei Halbzeit/Ende 17 bis 19 % weniger als unsere Schätzung (135 Spiele, ein Tag). Für die anderen Unterwetten sind 10 % angenommen."
 }

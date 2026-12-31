@@ -36,16 +36,16 @@ class Scheine(unittest.TestCase):
         tage = {}
         self.assertEqual(O.festschreiben(tage, self.W, kommend(6), ABEND), 10)
         t = tage["2027-01-02"]
-        self.assertEqual(["".join(x["r"] for x in s["legs"]) for s in t["s"]], ["GG"] * 3 + ["GGG", "XGG", "GXG", "GGX", "UGG", "GUG", "GGJ"])
-        self.assertEqual("".join(s["r"] for s in t["s"]), "SSSSMMMRRJ")
-        self.assertEqual(len({(x["heim"], x["m"], x["t"]) for s in t["s"] for x in s["legs"]}), 9)
+        self.assertEqual(["".join(x["r"] for x in s["legs"]) for s in t["s"]], ["GG"] * 3 + ["GGG", "GGT", "GGE", "GXG", "GGX", "GGU", "GGJ"])
+        self.assertEqual("".join(s["r"] for s in t["s"]), "SSSSNNMMRJ")
         for s in t["s"]:
             self.assertEqual((s["e"], s["sys"], len({x["heim"] for x in s["legs"]})), (100, [s["n"]], s["n"]))
-            self.assertTrue(all(x["echt"] == (x["m"] == "1X2") for x in s["legs"]))
+            self.assertTrue(all(x["echt"] == (x["m"] in ("1X2", "OU")) for x in s["legs"]))
         self.assertTrue(0 < t["c"]["null"] < 1 and 0 < t["c"]["plus"] < 1 - t["c"]["null"] + 1e-9)
         self.assertEqual(O.festschreiben(tage, self.W, kommend(6), FRUEH), 0)
-        for n in (4, 5):                                   # mit 4 und 5 Kernspielen: wieder 10 Scheine, jedes Spiel kommt vor
+        for n in (4, 5, 6):                                # mit 4 bis 6 Kernspielen: wieder 10 Scheine, jedes Spiel kommt vor
             k = O.kernspiele(self.W, kommend(2 * n), 0)
+            self.assertEqual({len(p) for _, m in O.SCHEMA[n] for p in m.split()}, {n})
             s = O.scheine(k)
             self.assertEqual((len(k), len(s), len({x["heim"] for y in s for x in y["legs"]}), O.chancen(k, s)["n"]), (n, 10, n, 9 ** n))
 
@@ -56,12 +56,12 @@ class Scheine(unittest.TestCase):
         self.W.n.update({(a, "Türkei", x): 20 for a in ("tg", "t1", "ec") for x in ("Fenerbahçe", "Klein")})
         l.append({**l[0], "id": "x", "heim": "Klein", "gast": "Fenerbahçe", "q1": 3.4, "q2": 2.1})
         k = O.kernspiele(self.W, l, 0)
-        self.assertEqual((k[0]["heim"], k[0]["fav"], k[1]["heim"], len(k)), ("V6", "1", "Klein", 5))       # nach Bewertung, großer Verein mit Zuschlag
+        self.assertEqual((k[0]["heim"], k[0]["fav"], k[1]["heim"], len(k)), ("V6", "1", "Klein", 6))       # nach Bewertung, großer Verein mit Zuschlag
         for x in k:
             self.assertAlmostEqual(sum(x["hf"]), 1, 2)
             self.assertAlmostEqual(x["hf"][0] + x["hf"][3] + x["hf"][6], x["p"][0], 2)      # .../1 zusammen = Heimsieg
         self.assertNotIn("V8", [x["heim"] for x in k])
-        self.assertEqual(len(O.kernspiele(self.W, l)), 3)                        # Spiel 4 und 5 nur ab KERN_AB
+        self.assertEqual(len(O.kernspiele(self.W, l)), 3)                        # weitere Spiele nur ab KERN_AB
         k = O.kernspiele(self.W, [l[4], l[0], l[1]])                             # nur zwei passende: mit dem nächstbesten auffüllen
         self.assertEqual([x.get("schwach") for x in k], [None, None, 1])
         self.assertEqual(len(O.scheine(k)), 10)
