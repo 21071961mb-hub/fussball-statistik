@@ -3,13 +3,13 @@ Aufruf: python oto_kupon.py <roh-ordner> <daten-ordner> <oto.bin>
 Liest daten/kommende.json (kommende_bauen.py) und die CSV-Dateien in <roh>, schreibt daten/oto.json.
 
 Regeln (Boylu, 31.12.2026, ab 02.01.2027): jeden Abend 10 Scheine zu 100 Lira für den nächsten Tag (00:00 bis 24:00 türkischer Zeit), nur Europa.
-- Drei Kernspiele: Favoriten, geordnet nach Signal (sig 2 = großer Verein gegen kleineren, 1 = groß gegen groß, 0 = andere), dann nach der größten Chance auf den Sieg.
+- Drei bis fünf Kernspiele: Favoriten, geordnet nach Signal (sig 2 = großer Verein gegen kleineren, 1 = groß gegen groß, 0 = andere), dann nach der größten Chance auf den Sieg.
   Weniger als drei: keine Scheine. Geprüfte Signale (8.964 Favoriten mit Quote 1,45-2,20, 7/2022-12/2026): Groß gegen klein gewann 4,7 Punkte öfter, als die Quoten
   sagen (2.090 Spiele). Form, Halbzeit-Bilanz, Ecken, Ruhetage und Schiedsrichter halfen nicht. Quotenbewegung bis zum Anstoß hilft, ist am Vorabend aber noch nicht bekannt.
 - Je Kernspiel drei Tipps: G = Sieg des Favoriten, X = Unentschieden (beide echte Quoten), U = Überraschung bei Halbzeit/Ende, die wahrscheinlichste
   aus Favorit führt zur Pause und Ende remis, Pause remis und Gegner gewinnt, Gegner führt zur Pause und Favorit gewinnt (geschätzte Quote).
-- Festes Schema, kein Zufall: 1-3 je zwei Spiele G+G, 4 alle drei G, 5-7 zweimal G und einmal X, 8-10 zweimal G und einmal U.
-- Drei Spiele haben 9 x 9 x 9 = 729 mögliche Halbzeit/Ende-Ausgänge. chancen() rechnet alle durch.
+- Festes Schema (SCHEMA), kein Zufall: sichere Scheine nur mit G, mittlere mit einmal X, riskante mit einmal U.
+- Drei Spiele haben 9 x 9 x 9 = 729 mögliche Halbzeit/Ende-Ausgänge, fünf 59.049. chancen() rechnet alle durch.
 - Die Scheine für den 01.01.2027 stammen aus der ersten Regel (2 bis 11 Spiele, Quoten 2,50 bis 3,00).
 - Hat der Abendlauf noch keine Spiele, holt es der nächste Lauf nach, nur mit Spielen, die noch nicht begonnen haben.
 - Zum Vergleich, nicht in der Kasse: schema() rechnet dieselben Tipps als Einzel, 2er-, 3er- und 4er-System.
@@ -27,7 +27,7 @@ freien Quoten; sie werden geschätzt: 1 / max(p, pm), abzüglich 8 % Buchmacher-
 verhindert, dass sich die Statistik über zu hoch geschätzte Quoten selbst reich rechnet. Halbzeit/Ende: 1 / p abzüglich 15 %, denn dort behalten Buchmacher
 meist mehr (eigene vorsichtige Annahme, keine Messung).
 """
-import ast, collections, datetime, glob, itertools, json, math, os, sys
+import ast, collections, datetime, glob, json, math, os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +37,7 @@ TR = "Europe/Istanbul"     # ein Spieltag ist ein Kalendertag in der Türkei
 START, ENDE = "2027-01-01", "2027-03-31"      # Beobachtung über 3 Monate, Kasse beginnt bei null
 # Jede Regeländerung mit Datum eintragen, sonst ist die Auswertung nicht ehrlich. Alte Einträge nie ändern.
 REGELN = [{"d": "2027-01-01", "t": "Start: jeden Abend 10 Kombi-Scheine zu 100 Lira mit 2 bis 11 Spielen, Quoten 2,50 bis 3,00."},
-          {"d": "2027-01-02", "t": "Neu: 3 Kernspiele und ein festes Schema mit 10 Scheinen (4 sichere, 3 mittlere, 3 riskante)."}]
+          {"d": "2027-01-02", "t": "Neu: 3 bis 5 Kernspiele und ein festes Schema mit 10 Scheinen: sichere, mittlere und riskante."}]
 EINSATZ = 100
 KERN_QUOTE = (1.45, 2.20)      # Siegquote des Favoriten in einem Kernspiel. Darunter wäre selbst ein Tag mit drei richtigen Favoriten meist im Minus
 GROSS = {"Bayern München", "Borussia Dortmund", "Bayer Leverkusen", "RB Leipzig", "Arsenal", "Chelsea", "Liverpool", "Manchester City", "Manchester United", "Tottenham",
@@ -46,6 +46,7 @@ GROSS = {"Bayern München", "Borussia Dortmund", "Bayer Leverkusen", "RB Leipzig
          "Club Brugge", "Anderlecht"}
 HF = tuple(a + "/" + b for a in "1X2" for b in "1X2")      # Halbzeit/Ende
 HF_FAKTOR = (1.011, 1.259, 1.328, 0.985, 1.006, 0.872, 1.380, 1.082, 0.851)      # Korrektur (1 = Favorit), gelernt aus 7/2021-12/2024, an 2025-26 geprüft
+HF_GROSS = (1.05, 1.06, 1.22, 1.06, 0.90, 0.87, 0.98, 0.86, 0.95)        # dazu bei großen Vereinen als Favorit: nach einem Remis zur Pause gewinnen sie öfter (gleiche Zeiträume)
 HF_MARGE = 0.15
 LERN_AB = "2021-07-01"
 MARGE = 0.08
@@ -85,7 +86,7 @@ def ausgang(g):
     return float(np.tril(g, -1).sum()), float(np.trace(g)), float(np.triu(g, 1).sum())
 
 
-def halbzeit_ende(mh, ma, teil, w, p):
+def halbzeit_ende(mh, ma, teil, w, p, gross=False):
     """Chancen der 9 Ausgänge Halbzeit/Ende (Reihenfolge HF): erwartete Tore (Heim, Gast), Anteil der 1. Halbzeit, w = Chancen nach den Quoten, p = unsere Chancen auf 1/X/2.
     Beide Halbzeiten getrennt, mit HF_FAKTOR korrigiert und so angepasst, dass die Summen je Endergebnis genau p ergeben."""
     n = 11
@@ -94,7 +95,8 @@ def halbzeit_ende(mh, ma, teil, w, p):
     for i, x in enumerate(da):
         for j, y in enumerate(db):
             r[platz(i - n + 1), platz(i + j - 2 * n + 2)] += x * y
-    r *= np.array(HF_FAKTOR if w[0] >= w[2] else HF_FAKTOR[::-1]).reshape(3, 3)
+    f = np.array(HF_FAKTOR) * (HF_GROSS if gross else 1)
+    r *= (f if w[0] >= w[2] else f[::-1]).reshape(3, 3)
     return (r / r.sum(axis=0) * np.array(p)).ravel()
 
 
@@ -288,7 +290,7 @@ def verein_kurz(W, land, t):
 
 
 def kernspiele(W, spiele):
-    """Die drei Kernspiele des Tages mit allen Zahlen, aus denen die Tipps entstehen. Leer, wenn es keine drei gibt."""
+    """Die drei bis fünf Kernspiele des Tages mit allen Zahlen, aus denen die Tipps entstehen. Leer, wenn es keine drei gibt."""
     out, dabei = [], set()
     for g in spiele:
         q = [g.get("q" + t) for t in "1X2"]
@@ -301,7 +303,7 @@ def kernspiele(W, spiele):
         mh, ma, w = tore_aus_quoten(*q, g.get("o25"), g.get("u25"))
         p = W.ausgang(w, g["land"], g["heim"], g["gast"])
         m1, m2 = sum(W._mittel("t1", g["div"])), sum(W._mittel("t2", g["div"]))
-        hf = halbzeit_ende(mh, ma, m1 / (m1 + m2), w, p)
+        hf = halbzeit_ende(mh, ma, m1 / (m1 + m2), w, p, fav in GROSS)
         out.append({"land": g["land"], "liga": g.get("ligaName") or g["div"], "datum": g["datum"], "zeit": g.get("zeit"), "heim": g["heim"], "gast": g["gast"],
                     "fav": "1X2"[f], "sig": 0 if fav not in GROSS else 1 if geg in GROSS else 2, "q": [round(float(x), 2) for x in q], "p": [round(float(x), 4) for x in p],
                     "pm": [round(float(x), 4) for x in w], "hf": [round(float(x), 4) for x in hf], "tore": [round(mh, 1), round(ma, 1)],
@@ -312,11 +314,17 @@ def kernspiele(W, spiele):
         if not {(k["land"], k["heim"]), (k["land"], k["gast"])} & dabei:
             kern.append(k)
             dabei |= {(k["land"], k["heim"]), (k["land"], k["gast"])}
-    return kern[:3] if len(kern) >= 3 else []
+    return kern[:5] if len(kern) >= 3 else []
+
+
+# Das feste Schema je Anzahl Kernspiele, G/X/U wie oben. S = sicher, M = mittel, R = riskant. An 7/2022-12/2026 geprüft: Zweier schwanken weniger als Dreier
+SCHEMA = {3: (("S", "GG- G-G -GG GGG"), ("M", "XGG GXG GGX"), ("R", "UGG GUG GGU")),
+          4: (("S", "GG-- G-G- G--G -GG- -G-G --GG"), ("M", "GGX- GG-X"), ("R", "GGU- GG-U")),
+          5: (("S", "GG--- -GG-- --GG- ---GG G---G"), ("M", "GGX-- GG-X- GG--X"), ("R", "GG-U- GG--U"))}
 
 
 def scheine(kern):
-    """Das feste Schema: 10 Scheine aus drei Kernspielen. r = Rolle des Scheins (S sicher, M mittel, R riskant), r je Tipp: G, X oder U."""
+    """10 Scheine aus drei bis fünf Kernspielen nach SCHEMA. r = Rolle des Scheins (S sicher, M mittel, R riskant), r je Tipp: G, X oder U."""
     if len(kern) < 3:
         return []
 
@@ -331,7 +339,7 @@ def scheine(kern):
             i = "1X2".index(t)
             p, pm, q = k["p"][i], k["pm"][i], k["q"][i]
         return {**{x: k[x] for x in ("land", "liga", "datum", "zeit", "heim", "gast")}, "m": m, "l": None, "t": t, "p": p, "pm": pm, "q": q, "echt": m == "1X2", "r": r}
-    plan = [("S", x) for x in ("GG-", "G-G", "-GG", "GGG")] + [("M", x) for x in ("XGG", "GXG", "GGX")] + [("R", x) for x in ("UGG", "GUG", "GGU")]
+    plan = [(rolle, x) for rolle, muster in SCHEMA[len(kern)] for x in muster.split()]
     out = []
     for rolle, muster in plan:
         legs = [tipp(k, r) for k, r in zip(kern, muster) if r != "-"]
@@ -342,15 +350,21 @@ def scheine(kern):
 
 
 def chancen(kern, liste):
-    """Alle 729 Ausgänge der drei Kernspiele: Chance, dass nichts zurückkommt (null), dass mehr als der Einsatz zurückkommt (plus), Schnitt je 100 Lira und bester Fall"""
-    null = plus = schnitt = 0.0
-    beste, einsatz = 0.0, sum(s["e"] for s in liste)
-    for aus in itertools.product(range(9), repeat=3):
-        p = math.prod(k["hf"][i] for k, i in zip(kern, aus))
-        real = {k["heim"]: HF[i] for k, i in zip(kern, aus)}
-        z = sum(s["e"] * math.prod(x["q"] * ((real[x["heim"]] if x["m"] == "HF" else real[x["heim"]][2]) == x["t"]) for x in s["legs"]) for s in liste)
-        null, plus, schnitt, beste = null + p * (z == 0), plus + p * (z > einsatz), schnitt + p * z, max(beste, z)
-    return {"null": round(null, 3), "plus": round(plus, 3), "je100": round(100 * schnitt / einsatz, 1), "beste": round(beste)}
+    """Alle 9 hoch n Halbzeit/Ende-Ausgänge der Kernspiele: Anzahl (n), Chance, dass nichts zurückkommt (null), dass mehr als der Einsatz zurückkommt (plus),
+    Schnitt je 100 Lira und bester Fall"""
+    n = len(kern)
+    form = lambda v, i: np.array(v, dtype=float).reshape([9 if j == i else 1 for j in range(n)])      # Achse i = Ausgang von Kernspiel i
+    p, z = np.ones([9] * n), np.zeros([9] * n)
+    for i, k in enumerate(kern):
+        p = p * form(k["hf"], i)
+    platz = {(k["land"], k["heim"]): i for i, k in enumerate(kern)}
+    for s in liste:
+        w = np.full([9] * n, float(s["e"]))
+        for x in s["legs"]:
+            w = w * form([x["q"] * ((a if x["m"] == "HF" else a[2]) == x["t"]) for a in HF], platz[(x["land"], x["heim"])])
+        z += w
+    p, e = p / p.sum(), sum(s["e"] for s in liste)
+    return {"n": 9 ** n, "null": round(float(p[z < 0.01].sum()), 3), "plus": round(float(p[z > e].sum()), 3), "je100": round(float(100 * (p * z).sum() / e), 1), "beste": round(float(z.max()))}
 
 
 def wertwetten(W, spiele):

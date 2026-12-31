@@ -59,7 +59,7 @@
   }
   // Warum dieser Tipp? Zahlen von vor dem Spiel (t.k = Kernspiele des Tages), danach auch, was passiert ist
   const ROLLE = { S: "Sicher", M: "Mittel", R: "Riskant", alt: "Alte Regel (nur 01.01.2027)" };
-  const RTEXT = { S: "Nur Siege der Favoriten. Die drei Zweier-Scheine helfen, wenn ein Spiel schiefgeht.", M: "Zwei Favoriten gewinnen, ein Spiel endet unentschieden.", R: "Zwei Favoriten gewinnen, ein Spiel bringt eine Überraschung zwischen Halbzeit und Ende." };
+  const RTEXT = { S: "Nur Siege der Favoriten, immer anders gepaart. So kommt auch etwas zurück, wenn ein Spiel schiefgeht.", M: "Zwei Favoriten gewinnen, ein Spiel endet unentschieden.", R: "Zwei Favoriten gewinnen, ein Spiel bringt eine Überraschung zwischen Halbzeit und Ende." };
   const TTEXT = { G: "Grundtipp: Sieg des Favoriten.", X: "Absicherung: Der Favorit gewinnt nicht, es wird unentschieden.", U: "Überraschung: von drei möglichen Wendungen die wahrscheinlichste." };
   const SIGNAL = { 2: "Großer Verein gegen kleineren", 1: "Großer Verein gegen großen", 0: "Klarer Favorit" };
   const pz = p => z1(100 * p) + " %";
@@ -74,16 +74,16 @@
   function kern(t) {
     if (!t.k || !t.k.length) return "";
     const form = f => esc(f.f.split("").map(c => ({ S: "✓", U: "–", N: "✗" }[c])).join(" "));
-    return `<h4>${sp("Die 3 Kernspiele")}</h4>` + tab(["Spiel", "Signal", "Chance 1 / X / 2", "Quoten 1 / X / 2", "Erwartete Tore", "Letzte 5 Spiele", "Zur Pause remis", "Zur Pause zurück", "Davon gedreht"], t.k.map(k =>
+    return `<h4>${sp("Die Kernspiele")}</h4>` + tab(["Spiel", "Signal", "Chance 1 / X / 2", "Quoten 1 / X / 2", "Erwartete Tore", "Letzte 5 Spiele", "Zur Pause remis", "Zur Pause zurück", "Davon gedreht"], t.k.map(k =>
       `<tr><td class="l"><b>${esc(k.heim)}</b><br>${esc(k.gast)}</td><td>${sp(SIGNAL[k.sig || 0])}</td><td>${k.p.map(x => Math.round(100 * x)).join(" / ")} %</td><td>${k.q.map(z2).join(" / ")}</td><td>${z1(k.tore[0])} : ${z1(k.tore[1])}</td>` +
       `<td>${k.v.map(form).join("<br>")}</td><td>${k.v.map(v => `${v.x} / ${v.n}`).join("<br>")}</td><td>${k.v.map(v => `${v.z} / ${v.n}`).join("<br>")}</td><td>${k.v.map(v => v.d).join("<br>")}</td></tr>`)) +
       `<p class="muted" style="font-size:12px">✓ = ${sp("Sieg")}, – = ${sp("Unentschieden")}, ✗ = ${sp("Niederlage")}. ${sp("Pausen: letzte 20 Ligaspiele. Nicht dabei: Verletzte, Sperren, Aufstellung und Wetter.")}</p>` +
       `<p class="muted" style="font-size:12px">${sp("Signal: Große Vereine gewannen gegen kleinere in 2.090 alten Spielen etwas öfter, als die Quoten sagen. Form, Halbzeit-Muster, Ecken, Ruhetage und Schiedsrichter brachten im Test keinen Vorteil.")}</p>` +
-      (t.c ? `<p>${sp("3 Spiele haben 9 × 9 × 9 = 729 mögliche Ausgänge für Halbzeit und Ende. So stehen die Chancen für unsere 10 Scheine:")}</p><div class="tiles">${kachel(Math.round(100 * (1 - t.c.null)) + " %", "Etwas kommt zurück")}` +
+      (t.c ? `<p>${sp("Mögliche Ausgänge für Halbzeit und Ende:")} ${t.k.map(() => 9).join(" × ")} = <b>${z0(t.c.n || 729)}</b>. ${sp("So stehen die Chancen für unsere 10 Scheine:")}</p><div class="tiles">${kachel(Math.round(100 * (1 - t.c.null)) + " %", "Etwas kommt zurück")}` +
         `${kachel(Math.round(100 * t.c.plus) + " %", "Tag im Plus")}${kachel(z0(t.c.je100), "Im Schnitt zurück je 100 Lira")}${kachel(z0(t.c.beste) + " ₺", "Bester Fall")}</div>` : "") +
-      `<h4>${sp("Das Schema der 10 Scheine")}</h4>` + tab(["Schein", "Rolle"].concat(t.k.map(k => `${esc(k.heim)}<br>${esc(k.gast)}`), ["Gesamtquote", "Chance"]), t.s.map((s, i) =>
+      `<h4>${sp("Das Schema der 10 Scheine")}</h4>` + tab(["Schein", "Rolle"].concat(t.k.map(k => `${esc(k.heim)}<br>${esc(k.gast)}`), ["Gesamtquote", "Chance"], t.s.some(s => s.st) ? ["Plus / Minus"] : []), t.s.map((s, i) =>
         `<tr><td class="l">${i + 1}</td><td>${sp(ROLLE[s.r])}</td>${t.k.map(k => { const x = s.legs.find(x => x.heim === k.heim && x.land === k.land); return `<td${x && x.ok != null ? ` class="${x.ok === 1 ? "otPlus" : x.ok === 0 ? "otMinus" : ""}"` : ""}>${x ? `<b>${x.t.replace("/", " / ")}</b>` : "–"}</td>`; }).join("")}` +
-        `<td>${s.legs.every(x => x.echt) ? "" : "≈ "}${z2(s.max / s.e)}</td><td>${pz(s.ch)}</td></tr>`)) +
+        `<td>${s.legs.every(x => x.echt) ? "" : "≈ "}${z2(s.max / s.e)}</td><td>${pz(s.ch)}</td>${t.s.some(s => s.st) ? `<td>${s.st ? farbe(s.aus - s.e, z0) + " ₺" : "–"}</td>` : ""}</tr>`)) +
       `<p class="muted" style="font-size:12px">1 = ${sp("Heim")}, X = ${sp("Unentschieden")}, 2 = ${sp("Gast")}. ${sp("X / 2 heißt: zur Pause unentschieden, am Ende gewinnt der Gast.")}</p>`;
   }
 
