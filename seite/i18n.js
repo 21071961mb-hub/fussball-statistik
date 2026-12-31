@@ -160,6 +160,7 @@
     "Fußball – Team-Analyse": ["Football – Team analysis", "Football – Analyse d’équipes", "Fútbol – Análisis de equipos", "Futbol – Takım analizi", "Calcio – Analisi squadre"],
     "Team-Analyse": ["Team analysis", "Analyse d’équipes", "Análisis de equipos", "Takım analizi", "Analisi squadre"],
     "Spiele:": ["Matches:", "Matchs :", "Partidos:", "Maçlar:", "Partite:"],
+    "Nationalmannschaft": ["National team", "Équipe nationale", "Selección nacional", "Milli takım", "Nazionale"],
     "Rechentabelle:": ["Calculation table:", "Tableau de calcul :", "Tabla de cálculo:", "Hesap tablosu:", "Tabella di calcolo:"],
     "Das Wichtigste": ["The essentials", "L’essentiel", "Lo más importante", "En önemliler", "Le più importanti"],
     "letzte 10": ["last 10", "10 derniers", "últimos 10", "son 10", "ultime 10"],

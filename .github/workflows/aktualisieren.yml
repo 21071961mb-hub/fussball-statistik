@@ -97,6 +97,26 @@ jobs:
           path: roh/turniere.json
           key: turniere-${{ github.run_id }}
 
+      # Nationalmannschaften: Aufstellungen, Kader, Trainer. Klappt das Laden nicht, bleibt die letzte gespeicherte Fassung.
+      - name: Gespeicherte Nationalmannschaften holen
+        uses: actions/cache/restore@v6
+        with:
+          path: roh/national.json
+          key: national-${{ github.run_id }}
+          restore-keys: national-
+
+      - name: Nationalmannschaften laden
+        run: |
+          python -X utf8 skripte/national_laden.py daten/turniere.json roh/national.json || true
+          if [ -f roh/national.json ]; then cp roh/national.json daten/national.json; fi
+
+      - name: Nationalmannschaften zwischenspeichern
+        if: hashFiles('roh/national.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: roh/national.json
+          key: national-${{ github.run_id }}
+
       # Teil 2: The Odds API (kostenloser Plan). Läuft nur, wenn das Secret ODDS_API_KEY eingetragen ist.
       # Die letzte Antwort wird zwischengespeichert, damit höchstens alle 20 Stunden Abfragen verbraucht werden.
       - name: Gespeicherte Odds-API-Quoten holen

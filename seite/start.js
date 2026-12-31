@@ -32,6 +32,7 @@
     "Als Lieblingsland merken": ["Add to my countries", "Ajouter à mes pays", "Añadir a mis países", "Ülkelerime ekle", "Aggiungi ai miei paesi"],
     "Aus meinen Ländern entfernen": ["Remove from my countries", "Retirer de mes pays", "Quitar de mis países", "Ülkelerimden çıkar", "Rimuovi dai miei paesi"],
     "Spiele": ["matches", "matchs", "partidos", "maç", "partite"],
+    "Ligen": ["Leagues", "Championnats", "Ligas", "Ligler", "Campionati"],
     "Länder": ["countries", "pays", "países", "ülke", "paesi"],
     "Mannschaften": ["teams", "équipes", "equipos", "takım", "squadre"],
     "Was möchtest du sehen?": ["What would you like to see?", "Que veux-tu voir ?", "¿Qué quieres ver?", "Ne görmek istersin?", "Cosa vuoi vedere?"],
@@ -147,14 +148,14 @@
     ["auffaellig", "🔎", "Auffällige Spiele", "Ergebnisse, mit denen kaum jemand gerechnet hat"],
     ["scheine", "🎟️", "Meine Spielscheine", "Deine gespeicherten Übungs-Scheine"],
     ["stand", "📊", "Datenstand", "Bis wann reichen die Daten?"]];
-  const NUR_LAND = ["uebersicht", "vergleich", "spieltage"];         // brauchen ein Land, gibt es nicht für „alle Länder“
+  const NUR_LAND = ["uebersicht", "vergleich", "spieltage", "national"];         // brauchen ein Land, gibt es nicht für „alle Länder“
   const kacheln = (basis, liste) => `<div class="bkGitter">` + liste.map(([k, ic, n, text]) =>
     `<a class="bk" href="${basis}${k}"><span class="bkIc">${ic}</span><span><b>${t(n)}</b><small>${t(text)}</small></span></a>`).join("") + `</div>`;
 
   // ---------- Adresse ----------
   function lesen() {
     const p = location.hash.replace(/^#\/?/, "").split("/");
-    if (p[0] === "land" && landVon(p[1])) return { ort: "land", land: landVon(p[1]), tab: BEREICHE.some(b => b[0] === p[2]) ? p[2] : "uebersicht" };
+    if (p[0] === "land" && landVon(p[1])) return { ort: "land", land: landVon(p[1]), tab: p[2] === "national" || BEREICHE.some(b => b[0] === p[2]) ? p[2] : "uebersicht" };
     if (p[0] === "turnier" && TID[p[1]]) { let j = ""; try { j = decodeURIComponent(p[2] || ""); } catch (e) {} return { ort: "turnier", id: p[1], jahr: j }; }
     if (p[0] === "alle" && BEREICHE.some(b => b[0] === p[1]) && !NUR_LAND.includes(p[1])) return { ort: "alle", tab: p[1] };
     return { ort: "start" };
@@ -209,6 +210,10 @@
       `<section class="card"><h2>${t("Für alle Länder zusammen")}</h2>${kacheln("#/alle/", BEREICHE.filter(b => !NUR_LAND.includes(b[0])))}</section>`;
   }
 
+  const NA = window.NATIONALTEAM;
+  let ligaWunsch = 0;   // Klick auf eine Liga: Spieltag-Übersicht gleich mit dieser Liga öffnen
+  const nationalteam = l => NA.zeichnen($("naBox"), LAND_ISO[l], { esc, flagge, isoName, landname: landName(l) });
+
   // ---------- Übersicht eines Landes ----------
   function uebersicht(l) {
     const iso = LAND_ISO[l], gs = ALL.filter(g => g.land === l), letzte = gs.filter(g => g.liga === 1).slice(-8).reverse();
@@ -217,7 +222,9 @@
       const T = TID[id], a = T.ausgaben[0], wer = teamsVon(a).filter(x => TU.teams[x] === iso);
       return wer.length ? `<a class="tk" href="#/turnier/${id}"><span class="tkIc">${ic}</span><b>${t(n)}</b><small>${esc(a.jahr)}${T.art === "verein" ? " · " + wer.map(esc).join(", ") : ""}</small></a>` : "";
     }).join("") : "";
-    $("ueBox").innerHTML = `<section class="card"><h2>${t("Was möchtest du sehen?")}</h2>${kacheln(`#/land/${kurz(l)}/`, BEREICHE)}</section>` +
+    const ligen = Object.keys(LIGA_NAMEN[l] || {}).map(Number).filter(n => gs.some(g => g.liga === n)).sort();
+    const nat = NA.hat(iso) ? `<a class="naBanner" href="#/land/${kurz(l)}/national">${flagge(iso)}<span><b>${NA.t("Nationalmannschaft")}</b><small>${NA.t("Aufstellung auf dem Spielfeld, Ersatzspieler, Trainer und Länderspiele")}</small></span><span class="naPf">›</span></a>` : "";
+    $("ueBox").innerHTML = nat + (ligen.length ? `<section class="card"><h2>${t("Ligen")}</h2><div class="bkGitter">${ligen.map(n => `<a class="bk" href="#/land/${kurz(l)}/spieltage" data-liga="${n}"><span class="bkIc">🏟️</span><span><b translate="no">${esc(LIGA_NAMEN[l][n])}</b><small>${t("Alle Ergebnisse, Spieltag für Spieltag")}</small></span></a>`).join("")}</div></section>` : "") + `<section class="card"><h2>${t("Was möchtest du sehen?")}</h2>${kacheln(`#/land/${kurz(l)}/`, BEREICHE)}</section>` +
       (K.length ? `<section class="card"><h2>${t("Nächste Spiele")}</h2><div class="tablewrap"><table><tr><th>${t("Datum")}</th><th class="l">${t("Liga")}</th><th class="l">${t("Heim")}</th><th class="l">${t("Gast")}</th><th>1</th><th>X</th><th>2</th></tr>` +
         K.map(g => `<tr><td>${deDate(g.datum)}</td><td class="l">${esc(g.ligaName || g.liga + ".")}</td><td class="l">${esc(g.heim)}</td><td class="l">${esc(g.gast)}</td><td>${q(g.q1)}</td><td>${q(g.qX)}</td><td>${q(g.q2)}</td></tr>`).join("") + `</table></div></section>` : "") +
       (letzte.length ? `<section class="card"><h2>${t("Letzte Ergebnisse")}</h2><p class="muted" style="margin-top:0">${esc((LIGA_NAMEN[l] || {})[1] || "1.")}</p><div class="tablewrap"><table><tr><th>${t("Datum")}</th><th class="l">${t("Heim")}</th><th>${t("Ergebnis")}</th><th class="l">${t("Gast")}</th></tr>` +
@@ -312,6 +319,7 @@
     if (o.ort === "land") teile.push(`<a class="ortLand" href="#/land/${kurz(o.land)}">${flagge(LAND_ISO[o.land], "klein")} ${esc(landName(o.land))}</a>${stern(o.land)}`);
     if (o.ort === "alle") teile.push(`<span>🌐 ${t("Alle Länder")}</span>`);
     if (o.ort === "turnier") teile.push(`<span>${tuName(o.id)}</span>`);
+    if (o.tab === "national") teile.push(`<span class="ortTab">${NA.t("Nationalmannschaft")}</span>`);
     if (tab) teile.push(`<span class="ortTab">${t(tab[2])}</span>`);
     $("ortLeiste").innerHTML = teile.join(`<span class="ortPf">›</span>`);
   }
@@ -325,6 +333,9 @@
     if (o.ort === "start") start();
     if (o.ort === "turnier") turnier(o.id, o.jahr);
     if (o.tab === "uebersicht") uebersicht(o.land);
+    if (o.tab === "national") nationalteam(o.land);
+    if (o.tab === "spieltage" && ligaWunsch) { $("mdLiga").value = ligaWunsch; mdSeasons(); }
+    ligaWunsch = 0;
     if (o.tab === "schiri" && ort !== letzterOrt) window.schiriLand();
     leiste(o);
     if (o.ort === "land") $("info").textContent = landInfo;
@@ -337,7 +348,8 @@
   }
   window.addEventListener("scroll", () => { if (document.body.dataset.ort === "start" && lesen().ort === "start") yStart = window.scrollY; }, { passive: true });
   document.addEventListener("click", e => {
-    const s = e.target.closest && e.target.closest("[data-stern]");
+    const s = e.target.closest && e.target.closest("[data-stern]"), lg = e.target.closest && e.target.closest("a[data-liga]");
+    if (lg) ligaWunsch = +lg.dataset.liga;
     if (s) {
       const l = s.dataset.stern; merken(l); zeichnen();
       const neu = [...document.querySelectorAll("[data-stern]")].filter(x => x.dataset.stern === l).pop(); if (neu) neu.focus({ preventScroll: true });

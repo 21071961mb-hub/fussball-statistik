@@ -373,12 +373,34 @@
   .tk small{color:#b9d8c6;font-size:12px;align-self:start}
   @media (min-width:1300px){#ueBox .tk{flex-basis:155px;padding:12px 8px;column-gap:8px} #ueBox .tk b{font-size:14.5px}}
   @container (min-width:290px){.tk .tkIc{font-size:38px} .tk b{font-size:21px} .tk small{font-size:14px}}
-  .bkGitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-  .bk{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--txt);text-decoration:none;background:#fff}
+  .bkGitter{display:flex;flex-wrap:wrap;gap:10px}
+  .bk{flex:1 1 260px;min-width:0;box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--txt);text-decoration:none;background:#fff}
   .bk:hover{border-color:var(--green2);background:#f3faf5}
   .bk .bkIc{font-size:24px;width:32px;text-align:center;flex:0 0 auto}
   .bk b{display:block;font-size:15px}
   .bk small{color:var(--muted);font-size:13px}
+  /* zehn Bereiche = zwei volle Reihen zu fünf */
+  @media (min-width:1300px){#ueBox .bk{flex-basis:185px;padding:12px 10px;gap:8px} #ueBox .bk b{font-size:14.5px} #ueBox .bk small{font-size:12.5px}}
+  .naBanner{display:flex;align-items:center;gap:16px;margin:0 0 16px;padding:16px 20px;border-radius:14px;background:linear-gradient(100deg,var(--night),#14603c);color:#fff;text-decoration:none}
+  .naBanner:hover{background:linear-gradient(100deg,#12402c,#1a7a4c)}
+  .naBanner .fl{width:80px;height:60px;border-radius:6px} .naBanner b{display:block;font-size:22px} .naBanner small{font-size:14px;color:#cfe6d8}
+  .naPf{margin-left:auto;font-size:34px;line-height:1;color:var(--lime)}
+  .naKopf{display:flex;align-items:center;gap:14px;margin-bottom:12px} .naKopf .fl{width:64px;height:48px} .naKopf h2{margin:0} .naKopf p{margin:4px 0 0}
+  .naWahl{align-items:center;margin-bottom:12px} .naWahl select{font-size:15px;padding:7px 8px;border:1px solid #bfc6d1;border-radius:8px;max-width:100%} .naWahl label{min-width:0;max-width:100%}
+  .naForm{background:var(--lime);color:var(--night);border-radius:8px;padding:7px 12px}
+  .naRaster{display:grid;grid-template-columns:minmax(0,560px) minmax(220px,1fr);gap:22px;align-items:start}
+  .naFeld{position:relative;aspect-ratio:68/84;border-radius:12px;overflow:hidden;background:repeating-linear-gradient(0deg,#1d7a45 0 10%,#208a4e 10% 20%)}
+  .naFeld svg{position:absolute;inset:0;width:100%;height:100%} .naFeld ol{list-style:none;margin:0;padding:0;position:absolute;inset:0 1.5%}
+  .naSp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:20%}
+  .naNr{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--night);color:#fff;font-weight:800;font-size:13px}
+  .naSp .naNr{width:46px;height:46px;font-size:19px;background:#fff;color:var(--night);box-shadow:0 3px 8px rgba(0,0,0,.35)} .naSp.tw .naNr{background:var(--lime)}
+  .naNa{background:rgba(8,28,20,.82);color:#fff;font-weight:700;font-size:13px;line-height:1.2;padding:3px 7px;border-radius:6px;text-align:center;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+  .naSeite h3{margin:0 0 8px} .naSeite ul+h3,.naSeite p+h3{margin-top:18px} .naTr{margin:0;font-size:17px;font-weight:700}
+  .naBank{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px} .naBank li{display:flex;align-items:center;gap:8px;min-width:0} .naBank small{color:var(--muted)}
+  .naGr th{background:#eef3ee;color:var(--green)}
+  @media(max-width:1000px){.naRaster{grid-template-columns:minmax(0,1fr)} .naFeld{width:100%;max-width:560px;margin:0 auto}}
+  @media(max-width:800px){.naBanner{padding:12px;gap:12px} .naBanner .fl{width:60px;height:45px} .naBanner b{font-size:18px} .naBanner small{font-size:13px}
+    .naFeld{aspect-ratio:68/92} .naSp .naNr{width:36px;height:36px;font-size:15px} .naNa{font-size:10.5px;padding:2px 4px} .naKader td,.naKader th{padding:5px 4px;font-size:12px}}
   .tmGitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
   button.tmK{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;color:var(--txt);border:1px solid var(--line);padding:8px 10px;font-size:14px;min-width:0}
   button.tmK .fl{width:36px;height:27px}
@@ -393,7 +415,7 @@
   @media(max-width:800px){
     .lkGitter,.tmGitter{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .tkGitter{gap:8px} .tk{flex-basis:40%}
-    .favKarte .lkGitter,.bkGitter{grid-template-columns:minmax(0,1fr)}
+    .favKarte .lkGitter{grid-template-columns:minmax(0,1fr)} .bk{flex-basis:100%}
     .lk:not(.gross) a{padding:9px 0 9px 8px;gap:7px;font-size:13px}
     .lk:not(.gross) .fl{width:30px;height:23px}
     .lk:not(.gross) button.stern{width:34px;height:44px;font-size:22px}
@@ -417,6 +439,7 @@
   <div class="navt"><span>Menü</span></div>
   <button data-go="start"><span class="ic">🏠</span><span>Hauptseite</span></button>
   <button data-go="uebersicht"><span class="ic">🧭</span><span>Übersicht</span></button>
+  <button data-go="national"><span class="ic">👕</span><span>Nationalmannschaft</span></button>
   <button data-go="vergleich"><span class="ic">⚔️</span><span>Team-Analyse</span></button>
   <button data-go="kommende"><span class="ic">🗓️</span><span>Kommende Spiele</span></button>
   <button data-go="scheine"><span class="ic">🎟️</span><span>Meine Spielscheine</span></button>
@@ -432,6 +455,7 @@
   <nav id="ortLeiste"></nav>
   <div id="startBox" data-tab="start"></div>
   <div id="ueBox" class="tab-weg" data-tab="uebersicht"></div>
+  <div id="naBox" class="tab-weg" data-tab="national"></div>
   <div id="tuBox" class="tab-weg" data-tab="turnier"></div>
   <details class="card" id="dsBox" data-tab="stand" open hidden><summary><b>Datenstand (bis wann reichen die Daten?)</b> <span id="dsSum" class="muted"></span></summary><div id="dsOut" style="overflow-x:auto;margin-top:10px"></div></details>
   <section class="card" data-tab="vergleich spieltage">
@@ -1295,6 +1319,7 @@ init();
 <script src="kommende.js"></script>
 <script src="auffaellig.js"></script>
 <script src="modell.js"></script>
+<script src="national.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

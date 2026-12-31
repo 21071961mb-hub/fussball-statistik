@@ -27,6 +27,7 @@ football-data.co.uk (© Joseph Buchdahl, über Char2mant/futbol-veri-aynasi und 
 
 - `seite/start.js`: Hauptseite (Turniere, Lieblingsländer, alle Länder), Übersicht je Land und Turnierseite. Auf einer Länderseite steht das Land in `window.AKT_LAND`; alle Bereiche zeigen dann nur dieses Land. Lieblingsländer liegen nur im Browser (`fb-favoriten`).
 - `skripte/turniere_laden.py` holt die Turniere: Länderspiele von martj42/international_results (CC0), Europapokale von openfootball (CC0), laufende Europapokal-Saison von open-matchday. Es gibt nur Ergebnisse, keine Ecken, Karten und Quoten. Die Europa League und die Conference League 2025/26 fehlen in den Quellen.
+- `skripte/national_laden.py` und `seite/national.js`: Nationalmannschaft je Land (Spielfeld mit Aufstellung, Ersatzspieler, Trainer, Kader, letzte Länderspiele). Aufstellungen, Kader und Trainer stammen aus der englischen Wikipedia (CC BY-SA 4.0), der WM-Kader 2026 von openfootball (CC0), Ergebnisse von martj42 (CC0). Aufstellungen gibt es nur von großen Turnieren, die Formation wird aus den Positionen abgeleitet. Klappt das Laden nicht, bleibt die letzte gespeicherte Fassung.
 - `seite/flaggen/`: Flaggen aus flag-icons (MIT), auf 120×90 verkleinert. Neues Land: Code in `LAND_ISO` (start.js) eintragen und `<code>.webp` ablegen.
 
 ## Kommende Spiele und Übungs-Spielschein
