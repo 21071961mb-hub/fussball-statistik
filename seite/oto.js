@@ -152,6 +152,13 @@
       tab(["Strategie", "Zurück je 100 Lira", "Plus / Minus", "Tage im Plus", "Bester Tag"], V.map(v => `<tr><td class="l">${sp(N[v.k])}</td><td>${z1(100 * v.zurueck / v.einsatz)}</td><td>${farbe(v.zurueck - v.einsatz, z0)}</td><td>${v.plus} / ${v.tage}</td><td>${z0(v.max)}</td></tr>`));
   }
 
+  function groessen() {
+    const G = O.gr || [];
+    if (!G.length || !G[0].scheine) return "";
+    return `<h3>Im Hintergrund mitgerechnet: 2, 3, 4 oder 5 Spiele pro Schein</h3><p class="muted">Alle möglichen Scheine aus fünf Favoriten desselben Tages, nur mit echten Quoten. Nur zum Vergleich, nicht in der Kasse.</p>` +
+      tab(["Spiele pro Schein", "Scheine", "Gewonnen", "Zurück je 100 Lira", "Bester Schein"], G.map(g => `<tr><td class="l">${g.n}</td><td>${z0(g.scheine)}</td><td>${z0(g.gew)} (${z1(100 * g.gew / g.scheine)} %)</td><td>${z1(100 * g.zurueck / g.einsatz)}</td><td>${z0(g.max)}</td></tr>`));
+  }
+
   // Simulation: rechnet alle möglichen Ausgänge durch. Auszahlung je Ausgang mit betlib (MIT), danach zufällig gespielte Monate
   const SIM = { n: 5, q: 2.75, v: -8 };
   function simulation() {
@@ -188,7 +195,7 @@
   function zeigen() {
     const L = O.live, T = (O.tage || []).filter(t => t.s.length);
     let h = T.length ? `<h3>Gespielte Scheine</h3>` + T.map((t, i) => spieltag(t, !i)).join("") : `<p class="warn"><span>Noch keine Scheine. Die ersten kommen für den 01.01.2027.</span></p>`;
-    if (L) h += kasse(L) + (T.length ? berichte(O.berichte) + beweis(L) + gruende(O.berichte.gesamt) : "") + varianten() + schema();
+    if (L) h += kasse(L) + (T.length ? berichte(O.berichte) + beweis(L) + gruende(O.berichte.gesamt) : "") + varianten() + groessen() + schema();
     out.innerHTML = h + simBox() + matrix() + `<h3>Regeln und Änderungen</h3><ul>${(O.regeln || []).map(x => `<li><b>${dd(x.d)}</b> ${sp(esc(x.t))}</li>`).join("")}</ul>` +
       `<p class="muted" style="font-size:12px">≈ = geschätzte Quote. Für Halbzeiten, Ecken und einige Tor-Wetten gibt es keine kostenlosen echten Quoten. Wir schätzen sie vorsichtig, mit 8 % Abzug für den Buchmacher, bei Halbzeit / Ende mit 15 %.</p>`;
     [["otSn", "n"], ["otSq", "q"], ["otSv", "v"]].forEach(([id, k]) => $(id).onchange = e => { SIM[k] = +e.target.value; $("otSim").innerHTML = simulation(); });

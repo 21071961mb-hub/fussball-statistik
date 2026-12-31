@@ -30,7 +30,7 @@ freien Quoten; sie werden geschätzt: 1 / max(p, pm), abzüglich 8 % Buchmacher-
 verhindert, dass sich die Statistik über zu hoch geschätzte Quoten selbst reich rechnet. Halbzeit/Ende: 1 / p abzüglich 15 %, denn dort behalten Buchmacher
 meist mehr (eigene vorsichtige Annahme, keine Messung).
 """
-import ast, collections, datetime, glob, json, math, os, sys
+import ast, collections, datetime, glob, itertools, json, math, os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -678,6 +678,20 @@ def varianten(spiele, von, bis):
     return aus
 
 
+def groessen_vergleich(spiele, von, bis):
+    """Scheine mit 2, 3, 4 oder 5 Favoriten aus denselben fünf Kernspielen, nur zum Vergleich: alle möglichen Scheine jeder Größe an Tagen mit fünf Kernspielen, nur echte Quoten."""
+    W, aus = Werte(), {n: [] for n in (2, 3, 4, 5)}
+    for d, l in nach_tag(spiele).items():
+        if von <= d <= bis and len(kern := kernspiele(W, l, 0)) == 5:
+            erg = {(x["land"], x["heim"], x["gast"]): x for x in l}
+            w = [k["q"]["1X2".index(k["fav"])] * treffer({"m": "1X2", "l": None, "t": k["fav"]}, erg[(k["land"], k["heim"], k["gast"])]) for k in kern]
+            for n, z in aus.items():
+                z += [math.prod(c) * EINSATZ for c in itertools.combinations(w, n)]
+        for x in l:
+            W.lernen(x)
+    return [{"n": n, "scheine": len(z), "gew": sum(x > 0 for x in z), "einsatz": EINSATZ * len(z), "zurueck": round(sum(z), 2), "max": round(max(z, default=0))} for n, z in aus.items()]
+
+
 def nach_paarung(spiele):
     e = {}
     for s in spiele:
@@ -737,10 +751,11 @@ def main(roh, daten, datei):
         aus["live"], aus["wLive"] = bilanz(tage), wert_bilanz(tage)
         aus["berichte"], aus["schema"] = berichte(tage), schema(tage)
         aus["var"] = varianten(spiele, REGELN[-1]["d"], ENDE)
+        aus["gr"] = groessen_vergleich(spiele, REGELN[-1]["d"], ENDE)
         aus["tage"] = [{"d": d, **tage[d]} for d in sorted(tage, reverse=True)[:30]]
         print(f"Oto-Kupon: {neu} Scheine und Einzelwetten neu festgeschrieben, {fertig} Tipps abgerechnet, {len(tage)} Tage gesamt")
         print("BERICHT", json.dumps({"stand": aus["stand"], "woche": aus["berichte"]["wochen"][:2], "monat": aus["berichte"]["monate"][:2],
-                                     "gesamt": aus["berichte"]["gesamt"], "schema": aus["schema"], "rollen": aus["live"]["rollen"], "strategien": aus["live"]["strategien"], "varianten": aus["var"]}, ensure_ascii=False))      # nur Summen: Das Protokoll ist öffentlich
+                                     "gesamt": aus["berichte"]["gesamt"], "schema": aus["schema"], "rollen": aus["live"]["rollen"], "strategien": aus["live"]["strategien"], "varianten": aus["var"], "groessen": aus["gr"]}, ensure_ascii=False))      # nur Summen: Das Protokoll ist öffentlich
     else:
         print("SEITEN_CODE fehlt: keine Oto-Kupons")
     with open(os.path.join(daten, "oto.json"), "w", encoding="utf-8") as fh:
