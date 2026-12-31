@@ -54,6 +54,11 @@ if os.environ.get("OHNE_ZUSATZLIGEN") != "1":
         laden(f"https://www.football-data.co.uk/new/{c}.csv", f"{ZIEL}/fd/NEW_{c}.csv", pflicht=True)
         n += 1
 
+    # 2. Bundesliga ab 2026/27 mit Quoten, Ecken und Karten (freiwillig: fehlt die Datei, liefert OpenLigaDB die Ergebnisse)
+    for s in KURZ:
+        if s >= "2627":
+            n += laden(f"https://www.football-data.co.uk/mmz4281/{s}/D2.csv", f"{ZIEL}/fd/D2_{s}.csv")
+
 # 1c) Untere Ligen mit früher Quote (nur für „Quotenbewegung" auf der Seite „Auffällige Spiele"). Freiwillig:
 #     eigener Ordner fd_unten/, damit die übrige Statistik unverändert bleibt; fehlt eine Datei, läuft alles weiter.
 if os.environ.get("OHNE_ZUSATZLIGEN") != "1":
@@ -87,7 +92,7 @@ for s in SAISONS:
 # 4) open-matchday (Saisons ab 2026/27 der Ligen, die sonst fehlen)
 OM = f"{RAW}oladeeayo/open-matchday/master/data/"
 for f in ["BEL_1_pro-league", "BEL_2_challenger-pro-league", "ESP_2_segunda-division", "FRA_2_ligue-2",
-          "GER_2_2-bundesliga", "ITA_2_serie-b", "NED_2_eerste-divisie", "POR_2_liga-portugal-2", "TUR_2_1-lig",
+          "GER_2_2-bundesliga", "GER_3_3-liga", "ITA_2_serie-b", "NED_2_eerste-divisie", "POR_2_liga-portugal-2", "TUR_2_1-lig",
           "GRE_2_super-league-2", "AUT_1_bundesliga", "CZE_1_chance-liga", "NOR_1_eliteserien", "SVK_1_nike-liga",
           "UKR_1_premier-league", "SCO_2_championship", "RUS_1_premier-liga"]:
     for y in range(2026, AKT + 1):  # open-matchday gibt es ab 2026/27; ältere Saisons bleiben dabei, neue kommen automatisch dazu
