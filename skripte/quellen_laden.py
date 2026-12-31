@@ -3,7 +3,7 @@ Aufruf: python quellen_laden.py <zielordner>
 Legt an: fd/ (football-data), Matches.csv (xgabora), of/ (openfootball), ofmap/ (nur Namenszuordnung), om/ (open-matchday).
 Fehlende Dateien (z. B. eine Saison, die es noch nicht gibt) werden übersprungen.
 """
-import os, sys, time, urllib.request, urllib.error, datetime
+import glob, os, shutil, sys, time, urllib.request, urllib.error, datetime
 
 ZIEL = sys.argv[1]
 RAW = "https://raw.githubusercontent.com/"
@@ -93,5 +93,11 @@ for f in ["BEL_1_pro-league", "BEL_2_challenger-pro-league", "ESP_2_segunda-divi
     for y in range(2026, AKT + 1):  # open-matchday gibt es ab 2026/27; ältere Saisons bleiben dabei, neue kommen automatisch dazu
         k = f"{str(y)[2:]}{str(y + 1)[2:]}"
         n += laden(f"{OM}{f}/results_{k}.csv", f"{ZIEL}/om/{f}__{k}.csv")
+
+# 5) Einmalig übernommene Ergebnisse aus diesem Projekt (importe/*.csv, z. B. türkische 1. Lig von tff.org)
+for datei in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "importe", "*.csv"))):
+    os.makedirs(f"{ZIEL}/imp/TFF", exist_ok=True)
+    shutil.copy(datei, f"{ZIEL}/imp/TFF/")
+    n += 1
 
 print("Geladen:", n, "Dateien")

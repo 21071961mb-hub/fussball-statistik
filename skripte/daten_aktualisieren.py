@@ -736,6 +736,7 @@ QUELLE = {
     "fn": "football-data.co.uk (Zusatzligen, Datei new/…csv, täglich aktuell; nur Ergebnisse und Quoten)",
     "olg": "OpenLigaDB (api.openligadb.de, Lizenz ODbL; 2. Bundesliga ab Herbst 2026 und 3. Liga, Ergebnisse und Halbzeit)",
     "om": "open-matchday (GitHub oladeeayo/open-matchday, täglich aktualisiert, frei für nicht-kommerzielle Nutzung; Saison 2026/27) – geprüft, siehe Gemini-Import/PRUEFBERICHT",
+    "tff": "Türkischer Fußballverband TFF (tff.org, nicht kommerzielle Nutzung mit Quellenangabe; 1. Lig 2021/22 bis 2025/26 und Beginn 2026/27, Datei importe/Tuerkei_2_TFF.csv, nur Ergebnisse)",
 }
 LAND_QUELLEN = {land: sorted({s for _, _, s in ligen}) for land, ligen in LAENDER.items()}
 for land in ["Österreich", "Tschechien", "Slowakei", "Ukraine", "Aserbaidschan"]:
@@ -746,6 +747,7 @@ LAND_QUELLEN["Portugal"] = ["fd", "of"]
 LAND_QUELLEN["Deutschland"] = LAND_QUELLEN["Deutschland"] + ["olg", "of"]
 for _l in ["Belgien", "Spanien", "Deutschland", "Italien", "Frankreich", "Niederlande", "Portugal", "Türkei", "Griechenland", "Österreich", "Norwegen", "Tschechien", "Slowakei", "Ukraine", "Schottland", "Russland"]:
     if IMPORT: LAND_QUELLEN[_l] = LAND_QUELLEN[_l] + ["om"]
+if IMPORT: LAND_QUELLEN["Türkei"] = LAND_QUELLEN["Türkei"] + ["tff"]
 FEHLT = {
     "Spanien": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
     "Deutschland": "2. Liga 2026/27: ab September aus OpenLigaDB (über open-matchday) mit Halbzeit, Ecken, Karten und Schüssen, aber ohne Quoten. 3. Liga: Ergebnisse und Halbzeit (OpenLigaDB, ergänzt und korrigiert mit openfootball), keine Ecken, Karten und Quoten. 3. Liga 2021/22 enthält auch die später annullierten Spiele von Türkgücü München.",
@@ -753,7 +755,7 @@ FEHLT = {
     "Frankreich": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
     "Niederlande": "2. Liga (Eerste Divisie): 2021/22 bis 2024/25 Ergebnisse und Halbzeit (openfootball), 2024/25 ohne die letzten Spiele; 2025/26 fehlt; 2026/27 nur Ergebnisse (open-matchday).",
     "Portugal": "2. Liga (Liga Portugal 2): 2021/22 bis 2024/25 Ergebnisse und Halbzeit (openfootball), 2024/25 nur bis März 2025; 2025/26 fehlt; 2026/27 nur Ergebnisse (open-matchday).",
-    "Türkei": "2. Liga (1. Lig): nur 2026/27, nur Ergebnisse (open-matchday); 2021/22 bis 2025/26 fehlen. 2022/23: 29 Spiele der 1. Liga ohne Halbzeit/Ecken/Karten (Saisonabbruch nach dem Erdbeben, Spiele kampflos gewertet).",
+    "Türkei": "2. Liga (1. Lig): nur Ergebnisse (TFF und open-matchday), ohne Halbzeit, Ecken, Karten und Quoten; Play-offs mit Stand nach 90 Minuten; Göztepe – Altay vom 27.11.2022 (abgebrochen, für beide als Niederlage gewertet) ist nicht enthalten. 2022/23: 29 Spiele der 1. Liga ohne Halbzeit/Ecken/Karten (Saisonabbruch nach dem Erdbeben, Spiele kampflos gewertet).",
     "Griechenland": "2. Liga (Super League 2): nur 2026/27, nur Ergebnisse (open-matchday); 2021/22 bis 2025/26 fehlen.",
     "Belgien": "2. Liga (Challenger Pro League): nur 2026/27, nur Ergebnisse (open-matchday); 2021/22 bis 2025/26 fehlen. U23-Teams stehen als eigene Vereine darin.",
     "Österreich": "Keine Ecken, Karten, Schüsse und Quoten. 1. Liga 2026/27 ab Ende September aus open-matchday. 2. Liga 2025/26 nur teilweise (96 Spiele), 2026/27 fehlt.",

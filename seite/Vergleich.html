@@ -654,7 +654,7 @@ function dsShow() {
   const alt = r => r.letztes && (Date.parse(D.stand) - Date.parse(r.letztes)) / 864e5 > 200;
   $("dsOut").innerHTML = `<table><thead><tr><th>Land</th><th>Liga</th><th>Erste Saison</th><th>Letztes Spiel</th><th>Spiele</th><th>Fehlende Saisons</th></tr></thead><tbody>` +
     D.zeilen.map(r => `<tr><td>${esc(r.land)}</td><td>${esc(r.liga + ". Liga (" + r.name + ")")}</td><td>${r.erste || "–"}</td><td>${r.letztes ? deDate(r.letztes) : "–"}${alt(r) ? ` <span class="alt" style="white-space:nowrap;color:#b45309;font-weight:600">⚠️ <span>veraltet</span></span>` : ""}</td><td>${r.spiele}</td><td>${esc(r.fehlt)}</td></tr>`).join("") +
-    `</tbody></table><p class="muted">„alle“ = für diese Liga gibt es keine freie Quelle, die von diesem PC erreichbar ist.</p>` +
+    `</tbody></table><p class="muted">„alle“ = für diese Liga gibt es keine freie Quelle, die von diesem PC erreichbar ist.</p><p class="muted" translate="no">Türkiye 1. Lig: TFF (<a href="https://www.tff.org/default.aspx?pageID=563" target="_blank" rel="noopener">tff.org</a>)</p>` +
     (D.zeilen.some(alt) ? `<p class="muted"><span>⚠️ veraltet = die kostenlose Quelle liefert für diese Liga seit über 200 Tagen keine neuen Spiele.</span></p>` : "");
 }
 

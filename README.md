@@ -1,6 +1,6 @@
 # Fußball-Vereinsvergleich (online)
 
-Private Statistik-Seite für Freunde. Die Seite ist mit einem Zugangscode verschlüsselt; in diesem Projekt liegen nur Programme, keine Daten.
+Private Statistik-Seite für Freunde. Die Seite ist mit einem Zugangscode verschlüsselt; in diesem Projekt liegen nur Programme und eine öffentliche Ergebnisliste der türkischen 1. Lig (`importe/`, Quelle: tff.org).
 
 ## Wie es funktioniert
 
@@ -11,6 +11,7 @@ Private Statistik-Seite für Freunde. Die Seite ist mit einem Zugangscode versch
 ## Ordner
 
 - `skripte/` – Laden (`quellen_laden.py`), Berechnen (`daten_aktualisieren.py` und Helfer), Verschlüsseln (`web_bauen.py`, `huelle.html` = Code-Abfrage)
+- `importe/` – einmalig übernommene Ergebnisse, die in den täglichen Quellen fehlen (türkische 1. Lig ab 2021/22, Quelle: TFF, tff.org)
 - `seite/` – die Webseite selbst (Vergleich, Anleitung, Bilder)
 - `.github/workflows/aktualisieren.yml` – der tägliche Ablauf
 
@@ -20,7 +21,7 @@ Secret `SEITEN_CODE` ändern, dann unter „Actions“ → „Daten aktualisiere
 
 ## Quellen (nicht kommerzielle Nutzung)
 
-football-data.co.uk (© Joseph Buchdahl, über Char2mant/futbol-veri-aynasi und xgabora/Club-Football-Match-Data), open-matchday (oladeeayo/open-matchday), openfootball, OpenLigaDB.
+football-data.co.uk (© Joseph Buchdahl, über Char2mant/futbol-veri-aynasi und xgabora/Club-Football-Match-Data), open-matchday (oladeeayo/open-matchday), openfootball, OpenLigaDB, Türkischer Fußballverband TFF (tff.org, türkische 1. Lig).
 
 ## Kommende Spiele und Übungs-Spielschein
 
