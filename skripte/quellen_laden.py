@@ -66,6 +66,12 @@ if os.environ.get("OHNE_ZUSATZLIGEN") != "1":
         for liga in ["E2", "E3", "EC", "SC1", "SC2", "SC3"]:
             laden(f"https://www.football-data.co.uk/mmz4281/{s}/{liga}.csv", f"{ZIEL}/fd_unten/{liga}_{s}.csv")
 
+# 1d) Serie B (Italien) ab 2026/27 direkt: Halbzeit, Schüsse, Ecken, Karten und Quoten. Freiwillig:
+#     fehlt die Datei, bleiben xgabora und open-matchday (nur Ergebnisse, Ecken, Karten) wie bisher.
+if os.environ.get("OHNE_ZUSATZLIGEN") != "1":
+    for s in [k for k in KURZ if k >= "2627"]:
+        n += laden(f"https://www.football-data.co.uk/mmz4281/{s}/I2.csv", f"{ZIEL}/fd/I2_{s}.csv")
+
 # 2) xgabora (2. Ligen, Norwegen) – großer Datensatz, Pflicht
 laden(f"{RAW}xgabora/Club-Football-Match-Data/main/data/Matches.csv", f"{ZIEL}/Matches.csv", pflicht=True)
 n += 1

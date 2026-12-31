@@ -11,7 +11,7 @@ Private Statistik-Seite für Freunde. Die Seite ist mit einem Zugangscode versch
 ## Ordner
 
 - `skripte/` – Laden (`quellen_laden.py`), Berechnen (`daten_aktualisieren.py` und Helfer), Verschlüsseln (`web_bauen.py`, `huelle.html` = Code-Abfrage)
-- `importe/` – einmalig übernommene Ergebnisse, die in den täglichen Quellen fehlen (türkische 1. Lig ab 2021/22, Quelle: TFF, tff.org)
+- `importe/` – einmalig übernommene Ergebnisse, die in den täglichen Quellen fehlen (türkische 1. Lig ab 2021/22, Quelle: TFF, tff.org; `playoffs/`: Play-offs der Serie B, Quellen: openfootball und Sportpresse)
 - `seite/` – die Webseite selbst (Vergleich, Anleitung, Bilder)
 - `.github/workflows/aktualisieren.yml` – der tägliche Ablauf
 

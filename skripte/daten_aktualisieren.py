@@ -216,6 +216,11 @@ for land, ligen in LAENDER.items():
             rows = load_fn(code)
         else:
             rows = [(d, nm.get(h, h), nm.get(a, a), v) for d, h, a, v in XGROWS.get(code, [])]
+            # Serie B ab 2026/27: vollständige Datei von football-data vorhanden? Dann ab dort diese nehmen
+            direkt = load_fd(code) if land == "Italien" else []
+            if direkt:
+                ab = min(r[0] for r in direkt)
+                rows = [r for r in rows if r[0] < ab] + direkt
         rows_all += [(liga, r) for r in rows]
     if land == "Deutschland":
         # 2. Bundesliga ab 2026/27 direkt von football-data.co.uk (mit Quoten); xgabora endet im September 2026
@@ -434,6 +439,14 @@ for (land, liga), rows in sorted(by_ll.items()):
     PRUEF.append({"land": land, "liga": liga, "dateien": sorted({r["_datei"] for r in rows}), "zeilen": len(rows), "neu": neu, "schon_da": alt,
                   "fehler": probleme, "unklar": ausgelassen, "namen": how, "spiele_je_team": (min(per_team.values()), max(per_team.values())) if per_team else None})
     print("Import", land, liga, "neu", neu, "schon da", alt, "Fehler", len(probleme), "unklar", ausgelassen, "ergänzt", ergaenzt)
+
+# ---------- Play-offs, die in den Ligadateien fehlen (importe/playoffs/*.csv im Projekt, Namen wie auf der Seite) ----------
+for fn in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "importe", "playoffs", "*.csv"))):
+    with open(fn, encoding="utf-8-sig") as fh:
+        po = [{"land": r["Land"], "liga": int(r["Liga"]), "saison": r["Saison"], "datum": r["Datum"], "heim": r["Heimteam"], "gast": r["Gastteam"],
+               "toreH": _i(r["Tore_Heim"]), "toreA": _i(r["Tore_Gast"]), "htH": _i(r["HZ_Heim"]), "htA": _i(r["HZ_Gast"])} for r in csv.DictReader(fh, delimiter=";")]
+    games += po
+    print("Play-offs", os.path.basename(fn), len(po))
 
 for g in games:
     rn = RENAME.get(g["land"], {})
@@ -761,7 +774,7 @@ if IMPORT: LAND_QUELLEN["Türkei"] = LAND_QUELLEN["Türkei"] + ["tff"]
 FEHLT = {
     "Spanien": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
     "Deutschland": "3. Liga: Ergebnisse und Halbzeit (OpenLigaDB, ergänzt und korrigiert mit openfootball), keine Quoten; Ecken und Karten erst für einzelne Spiele ab Dezember 2026 (open-matchday). 3. Liga 2021/22 ohne die annullierten Spiele von Türkgücü München.",
-    "Italien": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
+    "Italien": "2. Liga: Play-offs und Play-outs 2021/22 bis 2025/26 nur Ergebnisse (openfootball und Sportpresse), Stand nach 90 Minuten, 2025/26 meist ohne Halbzeit; zwei Play-out-Spiele wurden am grünen Tisch 0:3 gewertet (Brescia – Cosenza 01.06.2023, Salernitana – Sampdoria 22.06.2025).",
     "Frankreich": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
     "Niederlande": "2. Liga (Eerste Divisie): 2021/22 bis 2024/25 Ergebnisse und Halbzeit (openfootball), 2024/25 ohne die letzten Spiele; 2025/26 fehlt; 2026/27 nur Ergebnisse (open-matchday).",
     "Portugal": "2. Liga (Liga Portugal 2): 2021/22 bis 2024/25 Ergebnisse und Halbzeit (openfootball), 2024/25 nur bis März 2025; 2025/26 fehlt; 2026/27 nur Ergebnisse (open-matchday).",
