@@ -125,7 +125,7 @@ for alt in os.listdir(ZIEL):  # Inhalt leeren (Ordner selbst bleibt)
 os.makedirs(os.path.join(ZIEL, "inhalt"))
 huelle = lies(os.path.join(os.path.dirname(os.path.abspath(__file__)), "huelle.html"))
 
-for name, inhalt, titel in [("Vergleich", html, "Fußball – Team-Analyse"),
+for name, inhalt, titel in [("Vergleich", html, "Fußball-Statistik"),
                             ("Anleitung", anleitung, "Gebrauchsanweisung – Fußball-Team-Analyse")]:
     with open(os.path.join(ZIEL, "inhalt", name + ".bin"), "wb") as fh:
         fh.write(verschluesseln(inhalt))
