@@ -24,45 +24,55 @@ def kommend(n=14, zeit="2027-01-02T17:00Z", land="Türkei"):
              "q1": 2.1, "qX": 3.3, "q2": 3.4, "o25": 1.9, "u25": 1.9} for i in range(0, n, 2)]
 
 
-FRUEH = datetime.datetime(2027, 1, 2, 4, 0, tzinfo=UTC)
+FRUEH, ABEND = datetime.datetime(2027, 1, 2, 4, 0, tzinfo=UTC), datetime.datetime(2027, 1, 1, 20, 11, tzinfo=UTC)
 
 
 class Scheine(unittest.TestCase):
     def setUp(self):
         self.W, self.M = welt()
 
-    def test_fuenf_scheine_fest(self):
+    def test_scheine_fest(self):
+        """Abends für den nächsten Tag: je ein Schein mit 2, 3, 4 ... Spielen, so weit die Spiele reichen, danach nie wieder geändert"""
         tage = {}
-        self.assertEqual(O.festschreiben(tage, self.W, self.M, kommend(), FRUEH), 5)
-        for s in tage["2027-01-02"]["s"]:
-            self.assertEqual(s["e"], 100)
-            self.assertTrue(5 <= s["n"] <= 10)
-            self.assertEqual(len({x["heim"] for x in s["legs"]}), s["n"])            # jedes Spiel nur einmal je Schein
-        self.assertEqual(O.festschreiben(tage, self.W, self.M, kommend(), FRUEH), 0)  # nie ein zweites Mal
+        spiele = [{**g, "q1": 2.6, "qX": 3.2, "q2": 2.7, "o25": 2.1, "u25": 1.7} for g in kommend()]
+        da = len({c["g"]["id"] for c in O.kandidaten(self.W, self.M, spiele)})
+        self.assertEqual(O.festschreiben(tage, self.W, self.M, spiele, ABEND), da - 1)
+        s = tage["2027-01-02"]["s"]
+        self.assertEqual([x["n"] for x in s], list(range(2, da + 1)))
+        for x in s:
+            self.assertEqual((x["e"], x["sys"], len({l["heim"] for l in x["legs"]})), (100, [x["n"]], x["n"]))     # Kombi, jedes Spiel nur einmal
+            self.assertTrue(all(2.5 <= l["q"] <= 3.0 for l in x["legs"]))
+        viele = [{**g, "id": f"{i}{g['id']}"} for i in range(3) for g in spiele]
+        self.assertEqual([x["n"] for x in O.scheine(self.W, self.M, viele, "2027-01-02")], list(range(2, 12)))
+        self.assertEqual(O.festschreiben(tage, self.W, self.M, spiele, FRUEH), 0)
 
     def test_kein_schein(self):
-        self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(8), FRUEH), 0)                      # nur 4 Spiele
+        self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(2), FRUEH), 0)                      # nur 1 Spiel
         self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(land="Brasilien"), FRUEH), 0)       # nicht Europa
         self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(), FRUEH.replace(hour=16, minute=45)), 0)  # zu kurz vor dem Anstoß
+        self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(), ABEND.replace(hour=15)), 0)      # nachmittags noch nicht für morgen
+        self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(zeit="2027-04-01T17:00Z"), datetime.datetime(2027, 4, 1, 4, tzinfo=UTC)), 0)  # Zeitraum vorbei
 
-    def test_quoten(self):
-        """Nie unter 1,60; hohe Quoten höchstens so viele wie vorgesehen; Anzahl der Zweier-Kombinationen stimmt"""
-        for s in O.scheine(self.W, self.M, kommend(20), "2027-01-02"):
-            q = [x["q"] for x in s["legs"]]
-            self.assertTrue(all(1.6 <= x <= 5.5 for x in q))
-            self.assertLessEqual(sum(x >= 3.8 for x in q), O.hohe(s["n"]))
-            self.assertEqual(s["kol"], s["n"] * (s["n"] - 1) // 2)
+    def test_tuerkischer_tag(self):
+        self.assertEqual(O.tr_tag({"zeit": "2027-01-02T20:59Z", "datum": "x"}), "2027-01-02")
+        self.assertEqual(O.tr_tag({"zeit": "2027-01-02T21:00Z", "datum": "x"}), "2027-01-03")
+
+    def test_wertwetten(self):
+        ohne, mit = kommend(), [{**g, "m1": 2.2, "mX": 3.4, "m2": 3.5} for g in kommend()]
+        self.assertEqual(O.wertwetten(self.W, ohne), [])                                                    # ohne beste Quote keine Wette
+        gut = O.wertwetten(self.W, [{**g, "m1": 2.6} for g in mit])
+        self.assertEqual({x["t"] for x in gut}, {"1"})
+        self.assertTrue(all(x["p"] * x["q"] >= O.WERT_AB for x in gut) and len(gut) <= O.WERT_MAX)
+        self.assertNotIn(9.0, [x["q"] for x in O.wertwetten(self.W, [{**g, "m1": 9.0} for g in mit])])     # Ausreißer
+        tage = {"2027-01-02": {"s": [], "w": gut}}
+        O.abrechnen(tage, {("Türkei", x["heim"], x["gast"]): [Abrechnung.E] for x in gut[:1]}, datetime.date(2027, 1, 3))
+        b = O.wert_bilanz(tage)
+        self.assertEqual((b["scheine"], b["gew"], b["einsatz"], b["zurueck"], b["offen"]), (1, 1, 20, 52.0, len(gut) - 1))
 
     def test_ausgang(self):
         p = O.Werte().ausgang([0.6, 0.25, 0.15], "Türkei", "A", "B")
         self.assertAlmostEqual(sum(p), 1)
         self.assertGreater(p[0], 0.6)        # Favoriten gewinnen etwas öfter, als die Quote sagt
-
-    def test_groessen(self):
-        t = [O.groessen(f"2027-01-{d:02d}") for d in range(1, 7)]
-        self.assertTrue(all(len(x) == 5 for x in t))
-        self.assertEqual({6}, {len(set(O.GROESSEN))})
-        self.assertEqual(len({tuple(x) for x in t}), 6)
 
 
 class Abrechnung(unittest.TestCase):
@@ -78,8 +88,30 @@ class Abrechnung(unittest.TestCase):
         return {"2027-01-02": {"s": [{"n": len(legs), "e": 100, "sys": [len(legs)], "legs": [
             {"land": "Türkei", "heim": h, "gast": "B", "datum": "2027-01-02", "m": "1X2", "l": None, "t": t, "p": 0.5, "pm": 0.5, "q": 2.0, "echt": True, "r": True} for h, t in legs]}]}}
 
+    def test_grund(self):
+        e = {**self.E, "q1": 2.0, "o25": 1.9, "zu": {"2": 3.0, "1": 2.2}, "q2": 2.9, "st": [6, 2], "rot": [0, 0]}
+        def g(m, l, t, pm=0.4, **neu):
+            x = {"m": m, "l": l, "t": t, "pm": pm, "ok": O.treffer({"m": m, "l": l, "t": t}, {**e, **neu})}
+            O.nachher(x, {**e, **neu})
+            return x.get("g")
+        self.assertIsNone(g("1X2", None, "1"))                                       # richtig: kein Grund
+        self.assertEqual(g("1X2", None, "2"), "risiko")
+        self.assertEqual(g("1X2", None, "2", zu={"2": 3.4}), "markt")
+        self.assertEqual(g("1X2", None, "2", rot=[0, 1]), "rot")
+        self.assertEqual(g("1X2", None, "2", hh=0, ha=1), "spaet")
+        self.assertEqual(g("1X2", None, "2", st=[1, 5]), "pech")
+        self.assertEqual(g("1X2", None, "2", pm=0.6), "favorit")
+        self.assertEqual((g("OU", 3.5, "O"), g("EC", 10.5, "O"), g("H2", 2.5, "U")), ("knapp",) * 3)
+
+    def test_berichte(self):
+        t = self.tag(("A", "1"), ("A", "2"))
+        O.abrechnen(t, {("Türkei", "A", "B"): [self.E]}, datetime.date(2027, 1, 3))
+        b = O.berichte(t)
+        self.assertEqual((b["wochen"][0]["k"], b["monate"][0]["k"]), ("2026-12-28", "2027-01"))
+        self.assertEqual((b["gesamt"]["n"], b["gesamt"]["ok"], b["gesamt"]["gruende"]), (2, 1, {"1X2": {"favorit": 1}}))
+        self.assertEqual([(x["k"], x["zurueck"]) for x in O.schema(t)][:2], [(1, 100.0), (2, 0.0)])
+
     def test_system(self):
-        self.assertEqual((O.system(7), O.system(10)), ([2], [2]))
         self.assertEqual(O.auszahlung(100, [2], [2, 3, 0]), 200.0)             # 3 Kolonnen, nur 2*3 stimmt: 100/3*6
         self.assertEqual(O.auszahlung(100, [2, 3], [2, 3, 4]), 1250.0)         # (6+8+12+24)*25
         l = [("A", "1")] * 5 + [("A", "2")] * 5

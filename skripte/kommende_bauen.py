@@ -133,6 +133,7 @@ if laden(BASIS + "fixtures.csv", os.path.join(KOM, "fixtures.csv")):
              "q1": zahl(r, "AvgH", "B365H", "PSH", "MaxH"), "qX": zahl(r, "AvgD", "B365D", "PSD", "MaxD"),
              "q2": zahl(r, "AvgA", "B365A", "PSA", "MaxA"),
              "o25": zahl(r, "Avg>2.5", "B365>2.5", "P>2.5"), "u25": zahl(r, "Avg<2.5", "B365<2.5", "P<2.5"),
+             "m1": zahl(r, "MaxH"), "mX": zahl(r, "MaxD"), "m2": zahl(r, "MaxA"),     # beste Quote aller verglichenen Buchmacher (Oto-Kupon)
              "ah": None, "ahH": zahl(r, "AvgAHH", "B365AHH", "PAHH"), "ahA": zahl(r, "AvgAHA", "B365AHA", "PAHA"),
              "schiri": (r.get("Referee") or "").strip() or None}
         try:  # Handicap-Linie kann 0 oder negativ sein (zahl() nimmt nur positive Werte)
@@ -154,6 +155,7 @@ if laden(BASIS + "new_league_fixtures.csv", os.path.join(KOM, "new_league_fixtur
                        "q1": zahl(r, "AvgH", "AvgCH", "PSH", "PSCH", "B365H", "B365CH", "MaxH"),
                        "qX": zahl(r, "AvgD", "AvgCD", "PSD", "PSCD", "B365D", "B365CD", "MaxD"),
                        "q2": zahl(r, "AvgA", "AvgCA", "PSA", "PSCA", "B365A", "B365CA", "MaxA"),
+                       "m1": zahl(r, "MaxH", "MaxCH"), "mX": zahl(r, "MaxD", "MaxCD"), "m2": zahl(r, "MaxA", "MaxCA"),
                        "o25": None, "u25": None, "ah": None, "ahH": None, "ahA": None, "schiri": None})
 
 # ---------- 1b) Teil 2: Quoten von The Odds API (nur wenn vorhanden, siehe oddsapi_laden.py) ----------
@@ -277,6 +279,7 @@ if api_daten:
             if treffer:
                 g = treffer[0]
                 g.update(qu)
+                g["m1"] = g["mX"] = g["m2"] = None          # die besten Quoten gehören zu den alten Durchschnittsquoten
                 g["zeit"] = t.strftime("%Y-%m-%dT%H:%MZ")
                 g["quelle"] = "oddsapi"
                 upd += 1

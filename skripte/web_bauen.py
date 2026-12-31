@@ -113,6 +113,7 @@ for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join
                  ('<script src="auffaellig.js"></script>', inline_js(lies(os.path.join(SEITE, "auffaellig.js")))),
                  ('<script src="modell.js"></script>', inline_js(lies(os.path.join(SEITE, "modell.js")))),
                  ('<script src="national.js"></script>', inline_js(lies(os.path.join(SEITE, "national.js")))),
+                 ('<script src="betlib.js"></script>', inline_js(lies(os.path.join(SEITE, "betlib.js")))),
                  ('<script src="oto.js"></script>', inline_js(lies(os.path.join(SEITE, "oto.js")))),
                  ('<script src="start.js"></script>', inline_js(lies(os.path.join(SEITE, "start.js")))),
                  ('<script src="archiv.js"></script>', inline_js(f"window.ARCHIV_STAND='{STAND}';window.ARCHIV_RUNDEN={RUNDEN};\n"

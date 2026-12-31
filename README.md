@@ -39,8 +39,11 @@ football-data.co.uk (© Joseph Buchdahl, über Char2mant/futbol-veri-aynasi und 
 
 ## Oto-Kupon (automatische Übungs-Scheine)
 
-`skripte/oto_kupon.py` spielt an jedem Spieltag 5 Scheine zu 100 Lira **Spielgeld** (5 bis 10 Spiele, nur Europa, keine Quote unter 1,60, 1 bis 2 Spiele mit Quote rund 4 bis 5, System 2 aus n). Alle Regeln stehen oben im Skript.
+`skripte/oto_kupon.py` spielt jeden Abend 10 Kombi-Scheine zu 100 Lira **Spielgeld** für den nächsten türkischen Tag (je ein Schein mit 2 bis 11 Spielen, nur Europa, Quoten 2,50 bis 3,00). Beobachtung 01.01. bis 31.03.2027. Alle Regeln stehen oben im Skript, jede Änderung kommt mit Datum in `REGELN`.
 
+- **Nach dem Spiel:** `nachher` speichert zu jedem falschen Tipp den wahrscheinlichsten Grund, `berichte` und `schema` rechnen Wochen, Monate und andere Spielweisen aus. Die Summen stehen auch im Protokoll des Laufs (Zeile `BERICHT`).
+- **`tipps/spiele_von_hand.json`**: Spiele, die in der täglichen Quelle fehlten, mit Quellenangabe.
+- **`seite/betlib.js`**: Rechner für Einzel, System und Kombi von [1player/betlib](https://github.com/1player/betlib) (MIT), für die Simulation auf der Seite.
 - **`tipps/oto.bin`**: festgeschriebene Scheine, verschlüsselt mit dem Zugangscode (gleiche Regel wie `tipps.bin`, wenn der Code gewechselt wird).
 - **Quoten:** 1X2 und Über/Unter 2,5 sind echt, Halbzeiten, Ecken usw. sind vorsichtig geschätzt (Zeichen ≈ auf der Seite).
 - **Sieg/Unentschieden/Niederlage:** Quoten der Buchmacher, korrigiert um ihre Verzerrung und die Form (`Werte.ausgang`, Gewichte aus 2003-2018 gelernt).

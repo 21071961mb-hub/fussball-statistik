@@ -8,6 +8,7 @@ on:
     - cron: "47 5 * * *"   # 05:47 UTC (06:47 Uhr in Belgien im Winter)
     - cron: "23 10 * * *"  # mittags und nachmittags: neue Quoten, neue Tipps vor dem Anstoß
     - cron: "37 15 * * *"
+    - cron: "11 20 * * *"  # abends: Oto-Kupon für den nächsten Tag (23:11 Uhr in der Türkei)
   workflow_dispatch:         # von Hand starten: Reiter "Actions" -> "Run workflow"
   push:
     branches: [main]
