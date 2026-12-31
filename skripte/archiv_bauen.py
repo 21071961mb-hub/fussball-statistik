@@ -9,7 +9,7 @@ XG, FD, DATEN, ZIEL = sys.argv[1:5]
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ligen import DIV  # noqa: E402  (Liga-Codes, auch für auffaellig_bauen.py)
-FDCODE = {k: v for k, v in DIV.items() if k in ("B1", "D1", "E0", "E1", "F1", "G1", "I1", "N1", "P1", "SC0", "SP1", "T1")}
+FDCODE = {k: v for k, v in DIV.items() if k in ("B1", "D1", "D2", "E0", "E1", "F1", "G1", "I1", "N1", "P1", "SC0", "SP1", "T1")}
 
 
 def n(x, f=int):
