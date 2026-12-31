@@ -32,26 +32,38 @@ class Scheine(unittest.TestCase):
         self.W, self.M = welt()
 
     def test_scheine_fest(self):
-        """Abends für den nächsten Tag: je ein Schein mit 2, 3, 4 ... Spielen, so weit die Spiele reichen, danach nie wieder geändert"""
+        """Abends für den nächsten Tag: 10 Scheine nach dem Schema, danach nie wieder geändert"""
         tage = {}
-        spiele = [{**g, "q1": 2.6, "qX": 3.2, "q2": 2.7, "o25": 2.1, "u25": 1.7} for g in kommend()]
-        da = len({c["g"]["id"] for c in O.kandidaten(self.W, self.M, spiele)})
-        self.assertEqual(O.festschreiben(tage, self.W, self.M, spiele, ABEND), da - 1)
-        s = tage["2027-01-02"]["s"]
-        self.assertEqual([x["n"] for x in s], list(range(2, da + 1)))
-        for x in s:
-            self.assertEqual((x["e"], x["sys"], len({l["heim"] for l in x["legs"]})), (100, [x["n"]], x["n"]))     # Kombi, jedes Spiel nur einmal
-            self.assertTrue(all(2.5 <= l["q"] <= 3.0 for l in x["legs"]))
-        viele = [{**g, "id": f"{i}{g['id']}"} for i in range(3) for g in spiele]
-        self.assertEqual([x["n"] for x in O.scheine(self.W, self.M, viele, "2027-01-02")], list(range(2, 12)))
-        self.assertEqual(O.festschreiben(tage, self.W, self.M, spiele, FRUEH), 0)
+        self.assertEqual(O.festschreiben(tage, self.W, kommend(), ABEND), 10)
+        t = tage["2027-01-02"]
+        self.assertEqual(["".join(x["r"] for x in s["legs"]) for s in t["s"]], ["GG"] * 3 + ["GGG", "XGG", "GXG", "GGX", "UGG", "GUG", "GGU"])
+        self.assertEqual("".join(s["r"] for s in t["s"]), "SSSSMMMRRR")
+        self.assertEqual(len({(x["heim"], x["m"], x["t"]) for s in t["s"] for x in s["legs"]}), 9)
+        for s in t["s"]:
+            self.assertEqual((s["e"], s["sys"], len({x["heim"] for x in s["legs"]})), (100, [s["n"]], s["n"]))
+            self.assertTrue(all(x["echt"] == (x["m"] == "1X2") for x in s["legs"]))
+        self.assertTrue(0 < t["c"]["null"] < 1 and 0 < t["c"]["plus"] < 1 - t["c"]["null"] + 1e-9)
+        self.assertEqual(O.festschreiben(tage, self.W, kommend(), FRUEH), 0)
+
+    def test_kernspiele(self):
+        l = kommend()
+        l[3] = {**l[3], "q1": 1.5, "qX": 4.2, "q2": 6.5}
+        l[4] = {**l[4], "q1": 1.2, "qX": 7.0, "q2": 15.0}                        # zu kleine Quote
+        self.W.n.update({(a, "Türkei", x): 20 for a in ("tg", "t1", "ec") for x in ("Fenerbahçe", "Klein")})
+        l.append({**l[0], "id": "x", "heim": "Klein", "gast": "Fenerbahçe", "q1": 3.4, "q2": 2.1})
+        k = O.kernspiele(self.W, l)
+        self.assertEqual((k[0]["gast"], k[0]["fav"], k[1]["heim"], len(k)), ("Fenerbahçe", "2", "V6", 3))       # großer Verein zuerst, dann der klarste Favorit
+        for x in k:
+            self.assertAlmostEqual(sum(x["hf"]), 1, 2)
+            self.assertAlmostEqual(x["hf"][0] + x["hf"][3] + x["hf"][6], x["p"][0], 2)      # .../1 zusammen = Heimsieg
+        self.assertNotIn("V8", [x["heim"] for x in k])
 
     def test_kein_schein(self):
-        self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(2), FRUEH), 0)                      # nur 1 Spiel
-        self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(land="Brasilien"), FRUEH), 0)       # nicht Europa
-        self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(), FRUEH.replace(hour=16, minute=45)), 0)  # zu kurz vor dem Anstoß
-        self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(), ABEND.replace(hour=15)), 0)      # nachmittags noch nicht für morgen
-        self.assertEqual(O.festschreiben({}, self.W, self.M, kommend(zeit="2027-04-01T17:00Z"), datetime.datetime(2027, 4, 1, 4, tzinfo=UTC)), 0)  # Zeitraum vorbei
+        self.assertEqual(O.festschreiben({}, self.W, kommend(4), FRUEH), 0)                      # nur 2 Spiele
+        self.assertEqual(O.festschreiben({}, self.W, kommend(land="Brasilien"), FRUEH), 0)       # nicht Europa
+        self.assertEqual(O.festschreiben({}, self.W, kommend(), FRUEH.replace(hour=16, minute=45)), 0)  # zu kurz vor dem Anstoß
+        self.assertEqual(O.festschreiben({}, self.W, kommend(), ABEND.replace(hour=15)), 0)      # nachmittags noch nicht für morgen
+        self.assertEqual(O.festschreiben({}, self.W, kommend(zeit="2027-04-01T17:00Z"), datetime.datetime(2027, 4, 1, 4, tzinfo=UTC)), 0)  # Zeitraum vorbei
 
     def test_tuerkischer_tag(self):
         self.assertEqual(O.tr_tag({"zeit": "2027-01-02T20:59Z", "datum": "x"}), "2027-01-02")
@@ -80,7 +92,7 @@ class Abrechnung(unittest.TestCase):
 
     def test_treffer(self):
         for m, l, t, soll in (("1X2", None, "1", 1), ("OU", 2.5, "O", 1), ("OU", 3.5, "O", 0), ("BTTS", None, "J", 1), ("H1", 0.5, "U", 1), ("H2", 1.5, "O", 1),
-                              ("HR", None, "X", 1), ("EC", 9.5, "O", 1), ("EC", 10.5, "O", 0)):
+                              ("HR", None, "X", 1), ("HF", None, "X/1", 1), ("HF", None, "1/1", 0), ("EC", 9.5, "O", 1), ("EC", 10.5, "O", 0)):
             self.assertEqual(O.treffer({"m": m, "l": l, "t": t}, self.E), soll, (m, l, t))
         self.assertIsNone(O.treffer({"m": "EC", "l": 9.5, "t": "O"}, {**self.E, "eh": None}))
 

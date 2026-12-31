@@ -2,12 +2,17 @@
 Aufruf: python oto_kupon.py <roh-ordner> <daten-ordner> <oto.bin>
 Liest daten/kommende.json (kommende_bauen.py) und die CSV-Dateien in <roh>, schreibt daten/oto.json.
 
-Regeln (Boylu, 31.12.2026): jeden Abend 10 Scheine zu 100 Lira für den nächsten Tag (00:00 bis 24:00 türkischer Zeit), nur Europa.
-- Je ein Schein mit 2, 3, 4 ... bis 11 Spielen, alle als Kombi (alles muss stimmen). Gibt es weniger Spiele, entfallen die großen Scheine.
-- Jeder Tipp hat eine Quote von 2,50 bis 3,00. Die Anstoßzeiten eines Scheins liegen möglichst nah beieinander.
+Regeln (Boylu, 31.12.2026, ab 02.01.2027): jeden Abend 10 Scheine zu 100 Lira für den nächsten Tag (00:00 bis 24:00 türkischer Zeit), nur Europa.
+- Drei Kernspiele: Favoriten, geordnet nach Signal (sig 2 = großer Verein gegen kleineren, 1 = groß gegen groß, 0 = andere), dann nach der größten Chance auf den Sieg.
+  Weniger als drei: keine Scheine. Geprüfte Signale (8.964 Favoriten mit Quote 1,45-2,20, 7/2022-12/2026): Groß gegen klein gewann 4,7 Punkte öfter, als die Quoten
+  sagen (2.090 Spiele). Form, Halbzeit-Bilanz, Ecken, Ruhetage und Schiedsrichter halfen nicht. Quotenbewegung bis zum Anstoß hilft, ist am Vorabend aber noch nicht bekannt.
+- Je Kernspiel drei Tipps: G = Sieg des Favoriten, X = Unentschieden (beide echte Quoten), U = Überraschung bei Halbzeit/Ende, die wahrscheinlichste
+  aus Favorit führt zur Pause und Ende remis, Pause remis und Gegner gewinnt, Gegner führt zur Pause und Favorit gewinnt (geschätzte Quote).
+- Festes Schema, kein Zufall: 1-3 je zwei Spiele G+G, 4 alle drei G, 5-7 zweimal G und einmal X, 8-10 zweimal G und einmal U.
+- Drei Spiele haben 9 x 9 x 9 = 729 mögliche Halbzeit/Ende-Ausgänge. chancen() rechnet alle durch.
+- Die Scheine für den 01.01.2027 stammen aus der ersten Regel (2 bis 11 Spiele, Quoten 2,50 bis 3,00).
 - Hat der Abendlauf noch keine Spiele, holt es der nächste Lauf nach, nur mit Spielen, die noch nicht begonnen haben.
 - Zum Vergleich, nicht in der Kasse: schema() rechnet dieselben Tipps als Einzel, 2er-, 3er- und 4er-System.
-- Auswahl: Sieg/Unentschieden/Niederlage nach Werte.ausgang() und echter Quote. Tipps mit geschätzter Quote sorgen für Abwechslung.
 - Dazu Einzelwetten nach der Wert-Formel (WERT_*): nur Sieg/Unentschieden/Niederlage, wenn Wahrscheinlichkeit x beste Quote aller verglichenen
   Buchmacher mindestens 1,01 ergibt. Nur Vergleich mit eigener Kasse. Beste von 1.908 geprüften Regeln, die auch auf späteren Spielen im Plus blieb.
 - Tipps werden vor dem Anstoß einmal festgeschrieben und nie mehr geändert, nur abgerechnet (<oto.bin>, verschlüsselt, jede Änderung mit Zeitstempel in Git).
@@ -19,9 +24,10 @@ Zwei Wahrscheinlichkeiten je Tipp:
   pm = Vergleichswert ohne unsere Statistik: aus den Quoten der Buchmacher (Tore) oder dem Liga-Durchschnitt (Ecken).
 Quoten: Sieg/Unentschieden/Niederlage und Über/Unter 2,5 sind echt, wenn die Quelle sie liefert. Für Halbzeiten, Ecken usw. gibt es keine
 freien Quoten; sie werden geschätzt: 1 / max(p, pm), abzüglich 8 % Buchmacher-Anteil. Die höhere der beiden Wahrscheinlichkeiten zu nehmen
-verhindert, dass sich die Statistik über zu hoch geschätzte Quoten selbst reich rechnet.
+verhindert, dass sich die Statistik über zu hoch geschätzte Quoten selbst reich rechnet. Halbzeit/Ende: 1 / p abzüglich 15 %, denn dort behalten Buchmacher
+meist mehr (eigene vorsichtige Annahme, keine Messung).
 """
-import ast, datetime, glob, json, math, os, random, sys
+import ast, collections, datetime, glob, itertools, json, math, os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,13 +36,19 @@ from modell_welt import DIV_LAND, NEU_LAND, ganz, iso, lies_csv, tipps_lesen, ti
 TR = "Europe/Istanbul"     # ein Spieltag ist ein Kalendertag in der Türkei
 START, ENDE = "2027-01-01", "2027-03-31"      # Beobachtung über 3 Monate, Kasse beginnt bei null
 # Jede Regeländerung mit Datum eintragen, sonst ist die Auswertung nicht ehrlich. Alte Einträge nie ändern.
-REGELN = [{"d": "2027-01-01", "t": "Start: jeden Abend 10 Kombi-Scheine zu 100 Lira mit 2 bis 11 Spielen, Quoten 2,50 bis 3,00."}]
+REGELN = [{"d": "2027-01-01", "t": "Start: jeden Abend 10 Kombi-Scheine zu 100 Lira mit 2 bis 11 Spielen, Quoten 2,50 bis 3,00."},
+          {"d": "2027-01-02", "t": "Neu: 3 Kernspiele und ein festes Schema mit 10 Scheinen (4 sichere, 3 mittlere, 3 riskante)."}]
 EINSATZ = 100
-GROESSEN = tuple(range(2, 12))
-QUOTE = (2.50, 3.00)
+KERN_QUOTE = (1.45, 2.20)      # Siegquote des Favoriten in einem Kernspiel. Darunter wäre selbst ein Tag mit drei richtigen Favoriten meist im Minus
+GROSS = {"Bayern München", "Borussia Dortmund", "Bayer Leverkusen", "RB Leipzig", "Arsenal", "Chelsea", "Liverpool", "Manchester City", "Manchester United", "Tottenham",
+         "Paris Saint-Germain", "Marseille", "Lyon", "Monaco", "AC Milan", "Inter Mailand", "Juventus", "Napoli", "Roma", "Atlético Madrid", "Barcelona", "Real Madrid",
+         "Beşiktaş", "Fenerbahçe", "Galatasaray", "Trabzonspor", "Benfica", "Porto", "Sporting CP", "Ajax", "PSV Eindhoven", "Feyenoord", "Celtic", "Rangers",
+         "Club Brugge", "Anderlecht"}
+HF = tuple(a + "/" + b for a in "1X2" for b in "1X2")      # Halbzeit/Ende
+HF_FAKTOR = (1.011, 1.259, 1.328, 0.985, 1.006, 0.872, 1.380, 1.082, 0.851)      # Korrektur (1 = Favorit), gelernt aus 7/2021-12/2024, an 2025-26 geprüft
+HF_MARGE = 0.15
 LERN_AB = "2021-07-01"
 MARGE = 0.08
-GESCHAETZT = 0.08         # ein Vorsprung bei geschätzter Quote zählt nur wenig: Ob ein echter Buchmacher so viel zahlt, wissen wir nicht
 WERT_QUOTE, WERT_AB, WERT_EINSATZ, WERT_MAX = (1.60, 3.70), 1.01, 20, 10    # Einzelwetten nach der Wert-Formel: höchstens 10 je Tag zu 20 Lira
 VERFALL = 10              # Tage ohne Ergebnis -> Tipp zählt mit Quote 1,00 (wie beim Buchmacher)
 MIN_TEAM = 15
@@ -73,6 +85,19 @@ def ausgang(g):
     return float(np.tril(g, -1).sum()), float(np.trace(g)), float(np.triu(g, 1).sum())
 
 
+def halbzeit_ende(mh, ma, teil, w, p):
+    """Chancen der 9 Ausgänge Halbzeit/Ende (Reihenfolge HF): erwartete Tore (Heim, Gast), Anteil der 1. Halbzeit, w = Chancen nach den Quoten, p = unsere Chancen auf 1/X/2.
+    Beide Halbzeiten getrennt, mit HF_FAKTOR korrigiert und so angepasst, dass die Summen je Endergebnis genau p ergeben."""
+    n = 11
+    da, db = ([float(np.trace(g, -k)) for k in range(1 - n, n)] for g in (gitter(mh * teil, ma * teil), gitter(mh * (1 - teil), ma * (1 - teil), 0)))    # Heim minus Gast
+    r, platz = np.zeros((3, 3)), lambda d: 0 if d > 0 else 1 if d == 0 else 2
+    for i, x in enumerate(da):
+        for j, y in enumerate(db):
+            r[platz(i - n + 1), platz(i + j - 2 * n + 2)] += x * y
+    r *= np.array(HF_FAKTOR if w[0] >= w[2] else HF_FAKTOR[::-1]).reshape(3, 3)
+    return (r / r.sum(axis=0) * np.array(p)).ravel()
+
+
 def ecken_ueber(mu, linie):
     """Negative Binomialverteilung mit Varianz = STREU_EC * Mittel."""
     r = mu / (STREU_EC - 1)
@@ -107,6 +132,7 @@ class Werte:
     def __init__(self):
         self.a, self.d, self.n, self.liga = {}, {}, {}, {}
         self.kurz, self.lang = {}, {}
+        self.letzte = {}         # je Verein die letzten 20 Spiele: (Vorsprung zur Pause oder None, Vorsprung am Ende)
 
     def _mittel(self, art, liga):
         start = {"t1": (0.65, 0.52), "t2": (0.82, 0.68), "tg": (1.5, 1.22), "ec": (5.4, 4.5)}[art]
@@ -153,6 +179,8 @@ class Werte:
 
     def lernen(self, s):
         self._form(s)
+        for t, v in ((s["heim"], 1), (s["gast"], -1)):
+            self.letzte.setdefault((s["land"], t), collections.deque(maxlen=20)).append((None if s["hh"] is None else v * (s["hh"] - s["ha"]), v * (s["th"] - s["ta"])))
         b = (s["div"], s["land"], s["heim"], s["gast"])
         self._dazu("tg", *b, s["th"], s["ta"])
         if s["hh"] is not None:
@@ -251,53 +279,78 @@ def tr_tag(g):
     return datetime.datetime.fromisoformat(g["zeit"].replace("Z", "+00:00")).astimezone(ZoneInfo(TR)).date().isoformat()
 
 
-def kandidaten(W, M, spiele):
-    """Alle Tipps mit passender Quote, die unsere Statistik mindestens so wahrscheinlich findet wie der Vergleichswert."""
-    out = []
+def verein_kurz(W, land, t):
+    """Was wir über einen Verein zeigen: letzte 5 Ergebnisse und die Halbzeiten der letzten 20 Spiele"""
+    l = list(W.letzte.get((land, t), []))
+    hz = [(h, e) for h, e in l if h is not None]
+    return {"f": "".join("S" if e > 0 else "U" if e == 0 else "N" for _, e in l[-5:]), "n": len(hz), "x": sum(h == 0 for h, _ in hz), "z": sum(h < 0 for h, _ in hz),
+            "d": sum(h < 0 < e for h, e in hz)}      # x = remis zur Pause, z = zurück zur Pause, d = davon noch gewonnen
+
+
+def kernspiele(W, spiele):
+    """Die drei Kernspiele des Tages mit allen Zahlen, aus denen die Tipps entstehen. Leer, wenn es keine drei gibt."""
+    out, dabei = [], set()
     for g in spiele:
-        for m, l, t, p, pm, q in maerkte(W, g):
-            p = pm + M.vertrauen(m, pm) * (p - pm)
-            echt = bool(q)
-            if not echt:
-                q = round((1 - MARGE) / max(p, pm, 0.02), 2)
-            if p >= pm and QUOTE[0] <= q <= QUOTE[1]:
-                out.append({"g": g, "m": m, "l": l, "t": t, "p": round(float(p), 4), "pm": round(float(pm), 4), "q": round(float(q), 2), "echt": echt,
-                            "wert": p * q / (1 - MARGE) - 1 if echt else min(p / pm - 1, 0.20) * GESCHAETZT})
-    return out
+        q = [g.get("q" + t) for t in "1X2"]
+        if not all(q) or W.spiele("tg", g["land"], g["heim"], g["gast"]) < MIN_TEAM:
+            continue
+        f = 0 if q[0] <= q[2] else 2
+        if not KERN_QUOTE[0] <= q[f] <= KERN_QUOTE[1]:
+            continue
+        fav, geg = (g["heim"], g["gast"]) if f == 0 else (g["gast"], g["heim"])
+        mh, ma, w = tore_aus_quoten(*q, g.get("o25"), g.get("u25"))
+        p = W.ausgang(w, g["land"], g["heim"], g["gast"])
+        m1, m2 = sum(W._mittel("t1", g["div"])), sum(W._mittel("t2", g["div"]))
+        hf = halbzeit_ende(mh, ma, m1 / (m1 + m2), w, p)
+        out.append({"land": g["land"], "liga": g.get("ligaName") or g["div"], "datum": g["datum"], "zeit": g.get("zeit"), "heim": g["heim"], "gast": g["gast"],
+                    "fav": "1X2"[f], "sig": 0 if fav not in GROSS else 1 if geg in GROSS else 2, "q": [round(float(x), 2) for x in q], "p": [round(float(x), 4) for x in p],
+                    "pm": [round(float(x), 4) for x in w], "hf": [round(float(x), 4) for x in hf], "tore": [round(mh, 1), round(ma, 1)],
+                    "v": [verein_kurz(W, g["land"], g["heim"]), verein_kurz(W, g["land"], g["gast"])]})
+    out.sort(key=lambda k: (-k["sig"], -k["p"]["1X2".index(k["fav"])], k["heim"]))
+    kern = []
+    for k in out:                       # jeder Verein nur einmal am Tag
+        if not {(k["land"], k["heim"]), (k["land"], k["gast"])} & dabei:
+            kern.append(k)
+            dabei |= {(k["land"], k["heim"]), (k["land"], k["gast"])}
+    return kern[:3] if len(kern) >= 3 else []
 
 
-def stunde(g):
-    return datetime.datetime.fromisoformat(g["zeit"].replace("Z", "+00:00")).timestamp() / 3600 if g.get("zeit") else 0
+def scheine(kern):
+    """Das feste Schema: 10 Scheine aus drei Kernspielen. r = Rolle des Scheins (S sicher, M mittel, R riskant), r je Tipp: G, X oder U."""
+    if len(kern) < 3:
+        return []
 
-
-def scheine(W, M, spiele, tag):
-    alle = kandidaten(W, M, spiele)
-    da = {c["g"]["id"] for c in alle}
-    rnd, je_spiel, je_tipp, out = random.Random(tag), {}, {}, []
-    for n in GROESSEN:
-        if n > len(da):
-            break
-        legs, dabei, art, zeiten = [], set(), {}, []
-
-        def punkte(c):
-            k = (c["g"]["id"], c["m"], c["l"], c["t"])
-            fern = abs(stunde(c["g"]) - sum(zeiten) / len(zeiten)) if zeiten else 0
-            return (c["wert"] - 0.04 * je_tipp.get(k, 0) - 0.01 * je_spiel.get(c["g"]["id"], 0) - 0.02 * art.get(c["m"], 0) - 0.005 * min(fern, 12)
-                    + 0.01 * rnd.random())
-        for _ in range(n):
-            c = max((c for c in alle if c["g"]["id"] not in dabei), key=punkte)
-            g, k = c["g"], (c["g"]["id"], c["m"], c["l"], c["t"])
-            je_tipp[k] = je_tipp.get(k, 0) + 1
-            je_spiel[g["id"]] = je_spiel.get(g["id"], 0) + 1
-            art[c["m"]] = art.get(c["m"], 0) + 1
-            dabei.add(g["id"])
-            zeiten.append(stunde(g))
-            legs.append({"land": g["land"], "liga": g.get("ligaName") or g["div"], "datum": g["datum"], "zeit": g.get("zeit"), "heim": g["heim"], "gast": g["gast"],
-                         "m": c["m"], "l": c["l"], "t": c["t"], "p": c["p"], "pm": c["pm"], "q": c["q"], "echt": c["echt"]})
-        legs.sort(key=lambda x: (x["zeit"] or x["datum"], x["heim"]))
-        out.append({"n": n, "e": EINSATZ, "sys": [n], "kol": 1, "ch": float(f"{math.prod(x['p'] for x in legs):.3g}"),      # ch = Chance, dass alles stimmt
+    def tipp(k, r):
+        f, g = k["fav"], "2" if k["fav"] == "1" else "1"
+        if r == "U":
+            t = max((f + "/X", "X/" + g, g + "/" + f), key=lambda t: k["hf"][HF.index(t)])
+            p = pm = k["hf"][HF.index(t)]
+            m, q = "HF", round((1 - HF_MARGE) / p, 2)
+        else:
+            m, t = "1X2", f if r == "G" else "X"
+            i = "1X2".index(t)
+            p, pm, q = k["p"][i], k["pm"][i], k["q"][i]
+        return {**{x: k[x] for x in ("land", "liga", "datum", "zeit", "heim", "gast")}, "m": m, "l": None, "t": t, "p": p, "pm": pm, "q": q, "echt": m == "1X2", "r": r}
+    plan = [("S", x) for x in ("GG-", "G-G", "-GG", "GGG")] + [("M", x) for x in ("XGG", "GXG", "GGX")] + [("R", x) for x in ("UGG", "GUG", "GGU")]
+    out = []
+    for rolle, muster in plan:
+        legs = [tipp(k, r) for k, r in zip(kern, muster) if r != "-"]
+        n = len(legs)
+        out.append({"n": n, "e": EINSATZ, "sys": [n], "kol": 1, "r": rolle, "ch": float(f"{math.prod(x['p'] for x in legs):.3g}"),      # ch = Chance, dass alles stimmt
                     "max": auszahlung(EINSATZ, [n], [x["q"] for x in legs]), "legs": legs})
     return out
+
+
+def chancen(kern, liste):
+    """Alle 729 Ausgänge der drei Kernspiele: Chance, dass nichts zurückkommt (null), dass mehr als der Einsatz zurückkommt (plus), Schnitt je 100 Lira und bester Fall"""
+    null = plus = schnitt = 0.0
+    beste, einsatz = 0.0, sum(s["e"] for s in liste)
+    for aus in itertools.product(range(9), repeat=3):
+        p = math.prod(k["hf"][i] for k, i in zip(kern, aus))
+        real = {k["heim"]: HF[i] for k, i in zip(kern, aus)}
+        z = sum(s["e"] * math.prod(x["q"] * ((real[x["heim"]] if x["m"] == "HF" else real[x["heim"]][2]) == x["t"]) for x in s["legs"]) for s in liste)
+        null, plus, schnitt, beste = null + p * (z == 0), plus + p * (z > einsatz), schnitt + p * z, max(beste, z)
+    return {"null": round(null, 3), "plus": round(plus, 3), "je100": round(100 * schnitt / einsatz, 1), "beste": round(beste)}
 
 
 def wertwetten(W, spiele):
@@ -333,6 +386,8 @@ def treffer(x, e):
         z = None if e["eh"] is None else e["eh"] + e["ea"]
     elif e["hh"] is None:
         return None
+    elif m == "HF":
+        return int(aus(e["hh"], e["ha"]) + "/" + aus(e["th"], e["ta"]) == t)
     elif m == "HR":
         return int(aus(e["hh"], e["ha"]) == t)
     else:
@@ -364,6 +419,8 @@ def nachher(x, e):
     elif seite is not None and (rot[seite] or 0) > (rot[1 - seite] or 0):
         g = "rot"
     elif m == "1X2" and e["hh"] is not None and treffer({"m": "HR", "l": None, "t": t}, e) and t != "X":
+        g = "spaet"
+    elif m == "HF" and treffer({"m": "HR", "l": None, "t": t[0]}, e):
         g = "spaet"
     elif linie is not None and abs(linie - x["l"]) < 1:
         g = "knapp"
@@ -413,7 +470,7 @@ def abrechnen(tage, erg, heute):
 def bilanz(tage):
     """Kasse (Scheine) und Beweis (Einzeltipps; derselbe Tipp auf mehreren Scheinen zählt nur einmal)."""
     k = {"tage": sum(bool(t["s"]) for t in tage.values()), "scheine": 0, "offen": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0}
-    gr, mo, tipps = {}, {}, {}
+    gr, mo, ro, tipps = {}, {}, {}, {}
     for d in sorted(tage):
         for s in tage[d]["s"]:
             for x in s["legs"]:
@@ -423,7 +480,8 @@ def bilanz(tage):
                 continue
             g = gr.setdefault(s["n"], {"n": s["n"], "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0})
             b_mo = mo.setdefault(d[:7], {"m": d[:7], "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0})
-            for b in (k, g, b_mo):
+            b_ro = ro.setdefault(s.get("r", "alt"), {"r": s.get("r", "alt"), "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0})
+            for b in (k, g, b_mo, b_ro):
                 b["scheine"] += 1
                 b["einsatz"] += s["e"]
                 b["zurueck"] = round(b["zurueck"] + s["aus"], 2)
@@ -441,10 +499,10 @@ def bilanz(tage):
                 "zurueck": round(sum(x["q"] for x in l if x["ok"]), 1),
                 "z": round((ok - sum(x["pm"] for x in l)) / math.sqrt(var), 2) if var else 0}
     beweis = {"gesamt": zeile("gesamt", fertige), "tore": zeile("tore", [x for x in fertige if x["m"] != "EC"])}   # Ecken extra: Vergleich nur mit dem Liga-Durchschnitt
-    beweis["markt"] = [zeile(m, l) for m in ("1X2", "OU", "BTTS", "H1", "H2", "HR", "EC") if (l := [x for x in fertige if x["m"] == m])]
+    beweis["markt"] = [zeile(m, l) for m in ("1X2", "OU", "BTTS", "H1", "H2", "HR", "HF", "EC") if (l := [x for x in fertige if x["m"] == m])]
     echt = [x for x in fertige if x["echt"]]
     beweis["echt"] = {"n": len(echt), "zurueck": round(sum(x["q"] for x in echt if x["ok"]), 2)}
-    return {"kasse": k, "groessen": [gr[n] for n in sorted(gr)], "beweis": beweis, "monate": [mo[m] for m in sorted(mo, reverse=True)]}
+    return {"kasse": k, "groessen": [gr[n] for n in sorted(gr)], "rollen": [ro[x] for x in ("S", "M", "R", "alt") if x in ro], "beweis": beweis, "monate": [mo[m] for m in sorted(mo, reverse=True)]}
 
 
 def wert_bilanz(tage):
@@ -573,7 +631,7 @@ def rueckpruefung(spiele, von, bis):
         if d >= bis:
             break
         if d >= von:
-            s, w = scheine(W, M, l, d), wertwetten(W, l)
+            s, w = scheine(kernspiele(W, l)), wertwetten(W, l)
             if s or w:
                 tage[d] = {"s": s, "w": w}
         tag_lernen(W, M, l)
@@ -587,7 +645,7 @@ def nach_paarung(spiele):
     return e
 
 
-def festschreiben(tage, W, M, kommend, jetzt):
+def festschreiben(tage, W, kommend, jetzt):
     """Abends (ab 18 Uhr UTC = 21 Uhr in der Türkei) den nächsten türkischen Tag, sonst den laufenden Tag nachholen. Nur Spiele mit mindestens 30 Minuten Vorlauf.
     Was feststeht, wird nie geändert. Rückgabe: Anzahl neuer Scheine und Vergleichswetten."""
     from zoneinfo import ZoneInfo
@@ -599,8 +657,11 @@ def festschreiben(tage, W, M, kommend, jetzt):
             continue
         tag, frist = tage.get(d, {"s": []}), jetzt + datetime.timedelta(minutes=30)
         offen = [g for g in kommend if g.get("zeit") and tr_tag(g) == d and g["land"] not in NICHT_EUROPA and vor_anstoss(g, frist)]
-        for art, f in (("s", lambda: scheine(W, M, offen, d)), ("w", lambda: wertwetten(W, offen))):
+        kern = [] if tag.get("s") else kernspiele(W, offen)
+        for art, f in (("s", lambda: scheine(kern)), ("w", lambda: wertwetten(W, offen))):
             if not tag.get(art) and (l := f()):
+                if art == "s":
+                    tag["k"], tag["c"] = kern, chancen(kern, l)
                 tag[art], neu = l, neu + len(l)
                 tag.setdefault("fest", jetzt.strftime("%Y-%m-%dT%H:%MZ"))
                 tage[d] = tag
@@ -630,7 +691,7 @@ def main(roh, daten, datei):
         tage = tipps_lesen(datei, code)
         with open(os.path.join(daten, "kommende.json"), encoding="utf-8") as fh:
             kommend = von_hand(json.load(fh)["spiele"], os.path.join(os.path.dirname(os.path.abspath(datei)), "spiele_von_hand.json"))
-        fertig, neu = abrechnen(tage, erg, heute), festschreiben(tage, W, M, kommend, jetzt)
+        fertig, neu = abrechnen(tage, erg, heute), festschreiben(tage, W, kommend, jetzt)
         if neu or fertig:
             tipps_schreiben(datei, code, tage)
         aus["live"], aus["wLive"] = bilanz(tage), wert_bilanz(tage)
@@ -638,7 +699,7 @@ def main(roh, daten, datei):
         aus["tage"] = [{"d": d, **tage[d]} for d in sorted(tage, reverse=True)[:30]]
         print(f"Oto-Kupon: {neu} Scheine und Einzelwetten neu festgeschrieben, {fertig} Tipps abgerechnet, {len(tage)} Tage gesamt")
         print("BERICHT", json.dumps({"stand": aus["stand"], "woche": aus["berichte"]["wochen"][:2], "monat": aus["berichte"]["monate"][:2],
-                                     "gesamt": aus["berichte"]["gesamt"], "schema": aus["schema"]}, ensure_ascii=False))      # nur Summen: Das Protokoll ist öffentlich
+                                     "gesamt": aus["berichte"]["gesamt"], "schema": aus["schema"], "rollen": aus["live"]["rollen"]}, ensure_ascii=False))      # nur Summen: Das Protokoll ist öffentlich
     else:
         print("SEITEN_CODE fehlt: keine Oto-Kupons")
     with open(os.path.join(daten, "oto.json"), "w", encoding="utf-8") as fh:

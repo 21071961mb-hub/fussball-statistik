@@ -12,11 +12,12 @@
   const dd = d => d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4);
   const lang = () => document.documentElement.lang || "de";
   const uhr = z => z ? new Date(z).toLocaleTimeString(lang(), { hour: "2-digit", minute: "2-digit" }) : "";
-  const ART = { "1X2": "Heimsieg, Unentschieden, Gastsieg", OU: "Tore im Spiel", BTTS: "Beide Teams treffen", H1: "Tore 1. Halbzeit", H2: "Tore 2. Halbzeit", HR: "Ergebnis 1. Halbzeit", EC: "Ecken" };
+  const ART = { "1X2": "Heimsieg, Unentschieden, Gastsieg", OU: "Tore im Spiel", BTTS: "Beide Teams treffen", H1: "Tore 1. Halbzeit", H2: "Tore 2. Halbzeit", HR: "Ergebnis 1. Halbzeit", HF: "Halbzeit / Ende", EC: "Ecken" };
   const sp = s => `<span>${s}</span>`;
   const linie = v => String(v).replace(".", ",");
   function tipp(x) {
     if (x.m === "1X2" || x.m === "HR") return x.t === "1" ? "1 (<span>Heim</span>)" : x.t === "X" ? "X (<span>Unentschieden</span>)" : "2 (<span>Gast</span>)";
+    if (x.m === "HF") return x.t.replace("/", " / ");
     if (x.m === "BTTS") return sp(x.t === "J" ? "Ja" : "Nein");
     if (x.l === 0.5) return sp(x.t === "O" ? "Mindestens 1 Tor" : "Kein Tor");
     return `${sp(x.t === "O" ? "Über" : "Unter")} ${linie(x.l)}`;
@@ -33,6 +34,7 @@
     if (!k.scheine) return `<h3>Kasse</h3>` + h + `<p class="empty">Noch kein Schein abgerechnet.</p>`;
     h = `<h3>Kasse</h3>` + h;
     h += `<h3>Welche Schein-Größe läuft am besten?</h3>` + tab(["Spiele pro Schein"].concat(GELD), B.groessen.map(b => `<tr><td class="l">${b.n}</td>${geld(b)}</tr>`));
+    if (B.rollen && B.rollen.length) h += `<h3>Welche Rolle im Schema läuft am besten?</h3>` + tab(["Rolle"].concat(GELD), B.rollen.map(b => `<tr><td class="l">${sp(ROLLE[b.r])}</td>${geld(b)}</tr>`));
     return h;
   }
   function beweis(B) {
@@ -55,8 +57,39 @@
     return `<h3>Lern-Matrix</h3><p class="muted">Nach jedem Spiel prüft das Programm alle möglichen Tipps. Je Wettart lernt es, wie sehr es unserer Statistik glauben darf. Start war 50 %. Die nächsten Scheine benutzen diese Werte.</p>` +
       tab(["Wettart", `${sp("Vertrauen")}: ${sp("normale Quote")}`, `${sp("Vertrauen")}: ${sp("hohe Quote")}`], Object.keys(ART).map(m => `<tr><td class="l">${ART[m]}</td>${zelle(M[m + "s"])}${zelle(M[m + "r"])}</tr>`));
   }
+  // Warum dieser Tipp? Zahlen von vor dem Spiel (t.k = Kernspiele des Tages), danach auch, was passiert ist
+  const ROLLE = { S: "Sicher", M: "Mittel", R: "Riskant", alt: "Alte Regel (nur 01.01.2027)" };
+  const RTEXT = { S: "Nur Siege der Favoriten. Die drei Zweier-Scheine helfen, wenn ein Spiel schiefgeht.", M: "Zwei Favoriten gewinnen, ein Spiel endet unentschieden.", R: "Zwei Favoriten gewinnen, ein Spiel bringt eine Überraschung zwischen Halbzeit und Ende." };
+  const TTEXT = { G: "Grundtipp: Sieg des Favoriten.", X: "Absicherung: Der Favorit gewinnt nicht, es wird unentschieden.", U: "Überraschung: von drei möglichen Wendungen die wahrscheinlichste." };
+  const SIGNAL = { 2: "Großer Verein gegen kleineren", 1: "Großer Verein gegen großen", 0: "Klarer Favorit" };
+  const pz = p => z1(100 * p) + " %";
+  function warum(s, t) {
+    if (!s.r || !t.k) return "";
+    return `<details class="btW"><summary>${sp("Warum dieser Schein?")}</summary><p>${sp(RTEXT[s.r])}</p><ul>` + s.legs.map(x => {
+      const nachher = x.ok === 1 ? "✓ " + sp("Der Tipp war richtig.") : x.ok === 0 ? "✗ " + sp("Falsch, wahrscheinlicher Grund:") + " " + sp(GRUND[x.g] || GRUND.risiko) : "";
+      return `<li><b>${esc(x.heim)} – ${esc(x.gast)}: ${tipp(x)}</b><br>${sp(TTEXT[x.r])} ${sp("Unsere Chance:")} <b>${pz(x.p)}</b>. ` +
+        (x.echt ? `${sp("Nach den Quoten:")} ${pz(x.pm)}. ${sp("Quote echt:")} ${z2(x.q)}.` : `${sp("Quote geschätzt:")} ≈ ${z2(x.q)}.`) + (nachher ? `<br>${nachher}` : "") + `</li>`;
+    }).join("") + `</ul></details>`;
+  }
+  function kern(t) {
+    if (!t.k || !t.k.length) return "";
+    const form = f => esc(f.f.split("").map(c => ({ S: "✓", U: "–", N: "✗" }[c])).join(" "));
+    return `<h4>${sp("Die 3 Kernspiele")}</h4>` + tab(["Spiel", "Signal", "Chance 1 / X / 2", "Quoten 1 / X / 2", "Erwartete Tore", "Letzte 5 Spiele", "Zur Pause remis", "Zur Pause zurück", "Davon gedreht"], t.k.map(k =>
+      `<tr><td class="l"><b>${esc(k.heim)}</b><br>${esc(k.gast)}</td><td>${sp(SIGNAL[k.sig || 0])}</td><td>${k.p.map(x => Math.round(100 * x)).join(" / ")} %</td><td>${k.q.map(z2).join(" / ")}</td><td>${z1(k.tore[0])} : ${z1(k.tore[1])}</td>` +
+      `<td>${k.v.map(form).join("<br>")}</td><td>${k.v.map(v => `${v.x} / ${v.n}`).join("<br>")}</td><td>${k.v.map(v => `${v.z} / ${v.n}`).join("<br>")}</td><td>${k.v.map(v => v.d).join("<br>")}</td></tr>`)) +
+      `<p class="muted" style="font-size:12px">✓ = ${sp("Sieg")}, – = ${sp("Unentschieden")}, ✗ = ${sp("Niederlage")}. ${sp("Pausen: letzte 20 Ligaspiele. Nicht dabei: Verletzte, Sperren, Aufstellung und Wetter.")}</p>` +
+      `<p class="muted" style="font-size:12px">${sp("Signal: Große Vereine gewannen gegen kleinere in 2.090 alten Spielen etwas öfter, als die Quoten sagen. Form, Halbzeit-Muster, Ecken, Ruhetage und Schiedsrichter brachten im Test keinen Vorteil.")}</p>` +
+      (t.c ? `<p>${sp("3 Spiele haben 9 × 9 × 9 = 729 mögliche Ausgänge für Halbzeit und Ende. So stehen die Chancen für unsere 10 Scheine:")}</p><div class="tiles">${kachel(Math.round(100 * (1 - t.c.null)) + " %", "Etwas kommt zurück")}` +
+        `${kachel(Math.round(100 * t.c.plus) + " %", "Tag im Plus")}${kachel(z0(t.c.je100), "Im Schnitt zurück je 100 Lira")}${kachel(z0(t.c.beste) + " ₺", "Bester Fall")}</div>` : "") +
+      `<h4>${sp("Das Schema der 10 Scheine")}</h4>` + tab(["Schein", "Rolle"].concat(t.k.map(k => `${esc(k.heim)}<br>${esc(k.gast)}`), ["Gesamtquote", "Chance"]), t.s.map((s, i) =>
+        `<tr><td class="l">${i + 1}</td><td>${sp(ROLLE[s.r])}</td>${t.k.map(k => { const x = s.legs.find(x => x.heim === k.heim && x.land === k.land); return `<td${x && x.ok != null ? ` class="${x.ok === 1 ? "otPlus" : x.ok === 0 ? "otMinus" : ""}"` : ""}>${x ? `<b>${x.t.replace("/", " / ")}</b>` : "–"}</td>`; }).join("")}` +
+        `<td>${s.legs.every(x => x.echt) ? "" : "≈ "}${z2(s.max / s.e)}</td><td>${pz(s.ch)}</td></tr>`)) +
+      `<p class="muted" style="font-size:12px">1 = ${sp("Heim")}, X = ${sp("Unentschieden")}, 2 = ${sp("Gast")}. ${sp("X / 2 heißt: zur Pause unentschieden, am Ende gewinnt der Gast.")}</p>`;
+  }
+
   // Ein Schein wie ein gespielter Wettschein: jedes Spiel mit Wettart, Tipp, Quote und Ergebnis, unten Einsatz und Gewinn
-  function schein(s, i, tag) {
+  function schein(s, i, t) {
+    const tag = t.d;
     const istSys = s.sys.length > 1 || s.sys[0] < s.n, quote = s.legs.reduce((a, x) => a * (x.ok === -1 ? 1 : x.q), 1), richtig = s.legs.filter(x => x.ok === 1).length, fertig = s.legs.filter(x => x.ok != null).length;
     const [kl, st] = !s.st ? ["o", "Läuft noch"] : s.st === "g" ? ["g", "Schein gewonnen"] : s.st === "t" ? ["t", "Teilweise zurück"] : ["v", "Verloren"];
     const erg = x => {
@@ -65,19 +98,19 @@
       return `<b class="btErg">${e[0]}:${e[1]}</b>` + (e[2] != null ? ` <small>(${sp("HZ")} ${e[2]}:${e[3]})</small>` : "") + (e[4] != null ? ` <small>· ${e[4]} ${sp("Ecken")}</small>` : "");
     };
     const zeile = (n, v, k) => `<div class="btZ${k || ""}">${sp(n)}<b>${v}</b></div>`;
-    return `<article class="bt bt-${kl}"><header><div><b>${sp("Schein")} ${tag.slice(8, 10)}${tag.slice(5, 7)}${tag.slice(2, 4)}-${i + 1}</b><small>${s.n} ${sp("Spiele")} · ${istSys ? `${sp("System")} ${s.sys.length > 1 ? s.sys[0] + "–" : s.sys[0] + "/"}${s.n}` : sp("Kombi")}</small></div><span class="btSt">${st}</span></header>` +
+    return `<article class="bt bt-${kl}"><header><div><b>${sp("Schein")} ${tag.slice(8, 10)}${tag.slice(5, 7)}${tag.slice(2, 4)}-${i + 1}</b><small>${s.n} ${sp("Spiele")} · ${istSys ? `${sp("System")} ${s.sys.length > 1 ? s.sys[0] + "–" : s.sys[0] + "/"}${s.n}` : sp("Kombi")}${s.r ? " · " + sp(ROLLE[s.r]) : ""}</small></div><span class="btSt">${st}</span></header>` +
       `<ol>` + s.legs.map(x => `<li class="${x.ok === 1 ? "ja" : x.ok === 0 ? "nein" : ""}"><span class="btH">${x.ok === 1 ? "✓" : x.ok === 0 ? "✗" : x.ok === -1 ? "↩" : "•"}</span><div>` +
         `<small class="muted">${x.datum.slice(8, 10)}.${x.datum.slice(5, 7)}. ${esc(uhr(x.zeit))} · ${sp(esc(x.land))} · ${esc(x.liga)}</small><div class="btM"><b>${esc(x.heim)} – ${esc(x.gast)}</b></div>` +
         `<div class="btT">${sp(ART[x.m])}: <b>${tipp(x)}</b></div><div class="btR">${erg(x)}</div></div><span class="btQ">${x.echt ? "" : "≈ "}${z2(x.q)}</span></li>`).join("") + `</ol><footer>` +
       (istSys ? "" : zeile("Gesamtquote", z2(quote))) + zeile("Richtige Tipps", `${richtig} / ${s.n}${fertig < s.n ? ` <small>(${s.n - fertig} ${sp("offen")})</small>` : ""}`) +
       (istSys ? zeile("Kombinationen", z0(s.kol)) + zeile("Einsatz pro Kombination", z2(s.e / s.kol)) : "") +
       zeile("Einsatz", z2(s.e) + " ₺") +
-      (s.st ? zeile("Auszahlung", z2(s.aus) + " ₺") + zeile("Plus / Minus", farbe(s.aus - s.e, z2) + " ₺", " btG") : (s.ch ? zeile("Chance, dass alles stimmt", `1 : ${z0(1 / s.ch)}`) : "") + zeile("Höchstgewinn (alle richtig)", z2(s.max) + " ₺", " btG")) + `</footer></article>`;
+      (s.st ? zeile("Auszahlung", z2(s.aus) + " ₺") + zeile("Plus / Minus", farbe(s.aus - s.e, z2) + " ₺", " btG") : (s.ch ? zeile("Chance, dass alles stimmt", `1 : ${z0(1 / s.ch)}`) : "") + zeile("Höchstgewinn (alle richtig)", z2(s.max) + " ₺", " btG")) + `</footer>${warum(s, t)}</article>`;
   }
   function spieltag(t, auf) {
     const fertig = t.s.filter(s => s.st), plus = fertig.reduce((a, s) => a + s.aus - s.e, 0);
     return `<details class="otTag"${auf ? " open" : ""}><summary><b>${dd(t.d)}</b> <span>${t.s.length} ${sp("Scheine")}</span> <span>${fertig.length ? farbe(plus, z0) + " ₺" : sp("Läuft noch")}</span></summary>` +
-      `<p class="muted" style="margin:6px 0">${sp("Festgeschrieben")}: ${esc(new Date(t.fest).toLocaleString(lang(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</p><div class="btGitter">${t.s.map((s, i) => schein(s, i, t.d)).join("")}</div></details>`;
+      `<p class="muted" style="margin:6px 0">${sp("Festgeschrieben")}: ${esc(new Date(t.fest).toLocaleString(lang(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</p>${kern(t)}<div class="btGitter">${t.s.map((s, i) => schein(s, i, t)).join("")}</div></details>`;
   }
   // Berichte je Woche und Monat (skripte/oto_kupon.py: berichte)
   const GRUND = { markt: "Quote stieg vor dem Spiel", rot: "Rote Karte", spaet: "Zur Pause richtig, dann gedreht", knapp: "Ein Tor oder eine Ecke fehlte", pech: "Mehr Torschüsse, trotzdem verloren",
@@ -146,7 +179,7 @@
     let h = T.length ? `<h3>Gespielte Scheine</h3>` + T.map((t, i) => spieltag(t, !i)).join("") : `<p class="warn"><span>Noch keine Scheine. Die ersten kommen für den 01.01.2027.</span></p>`;
     if (L) h += kasse(L) + (T.length ? berichte(O.berichte) + beweis(L) + gruende(O.berichte.gesamt) : "") + schema();
     out.innerHTML = h + simBox() + matrix() + `<h3>Regeln und Änderungen</h3><ul>${(O.regeln || []).map(x => `<li><b>${dd(x.d)}</b> ${sp(esc(x.t))}</li>`).join("")}</ul>` +
-      `<p class="muted" style="font-size:12px">≈ = geschätzte Quote. Für Halbzeiten, Ecken und einige Tor-Wetten gibt es keine kostenlosen echten Quoten. Wir schätzen sie vorsichtig, mit 8 % Abzug für den Buchmacher.</p>`;
+      `<p class="muted" style="font-size:12px">≈ = geschätzte Quote. Für Halbzeiten, Ecken und einige Tor-Wetten gibt es keine kostenlosen echten Quoten. Wir schätzen sie vorsichtig, mit 8 % Abzug für den Buchmacher, bei Halbzeit / Ende mit 15 %.</p>`;
     [["otSn", "n"], ["otSq", "q"], ["otSv", "v"]].forEach(([id, k]) => $(id).onchange = e => { SIM[k] = +e.target.value; $("otSim").innerHTML = simulation(); });
   }
   zeigen();
