@@ -1,0 +1,377 @@
+{
+ "hinweis": "Jede Strategie mit Zeitraum, Regeln, allen Einstellungen und dem vollständigen Programm. Gespeicherte Strategien nie ändern: Eine neue Strategie bekommt eine neue Nummer, eine Fehlerbehebung eine neue Version (Programm unter neuem Namen). Alle Scheine mit Begründung, Quoten und Ergebnis liegen verschlüsselt in tipps/oto.bin, jeder Stand davon in Git.",
+ "strategien": [
+  {
+   "id": "S1",
+   "name": "2 bis 11 Spiele",
+   "version": "1.0",
+   "von": "2027-01-01",
+   "bis": "2027-01-01",
+   "regeln": "Zehn Kombi-Scheine zu 100 Lira mit 2, 3, 4 ... bis 11 Spielen. Jeder Tipp hat eine Quote von 2,50 bis 3,00. Echte Quoten bei Sieg/Unentschieden/Niederlage, sonst geschätzt.",
+   "programm": "S1_oto_kupon.py",
+   "sha256": "b04b8a25ff0114838a7d109749c25402dd396e4d0aafe6af42304b214ed60f70",
+   "einstellungen": {
+    "EINSATZ": 100,
+    "MARGE": 0.08,
+    "MIN_TEAM": 15,
+    "LERN_AB": "2021-07-01",
+    "VERFALL": 10,
+    "RATE": {
+     "t1": 0.035,
+     "t2": 0.035,
+     "tg": 0.035,
+     "ec": 0.02
+    },
+    "AUSGANG": [
+     [
+      -0.081,
+      [
+       1.2269,
+       0.1189,
+       -0.0088,
+       -0.1541
+      ]
+     ],
+     [
+      -0.0687,
+      [
+       0.1216,
+       1.2244,
+       0.0573,
+       0.0886
+      ]
+     ]
+    ],
+    "STREU_EC": 1.15,
+    "WERT_QUOTE": [
+     1.6,
+     3.7
+    ],
+    "WERT_AB": 1.01,
+    "WERT_EINSATZ": 20,
+    "WERT_MAX": 10,
+    "NICHT_EUROPA": [
+     "Argentinien",
+     "Brasilien",
+     "China",
+     "Europa",
+     "Japan",
+     "Mexiko",
+     "USA"
+    ],
+    "GROESSEN": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "QUOTE": [
+     2.5,
+     3.0
+    ],
+    "GESCHAETZT": 0.08
+   },
+   "rueckwaertstest": {
+    "hinweis": "504 Spieltage 7/2022 bis 12/2026: 79,8 Lira zurück je 100, davon das meiste an 3 Glückstagen; an 84 % der Tage kam nichts zurück."
+   }
+  },
+  {
+   "id": "S2",
+   "name": "Kernspiele",
+   "version": "1.0",
+   "von": "2027-01-02",
+   "bis": "2027-02-01",
+   "regeln": "Jeder Favorit bekommt eine Bewertung in Prozent. Die drei besten sind Kernspiele, das vierte und fünfte erst ab 58 %. Fehlen passende Spiele, füllen die nächstbesten auf drei auf. Festes Schema mit 10 Kombi-Scheinen zu 100 Lira: sichere (nur Favoriten), mittlere (ein Unentschieden), riskante (eine Wendung zwischen Halbzeit und Ende) und ein Joker (Gegner führt zur Pause, am Ende remis, Quote um 17).",
+   "programm": "S2_oto_kupon.py",
+   "sha256": "dab469ef255db48b2e3a20271418723b52fb4bafe6f69f8c0116d95e1a73e05f",
+   "einstellungen": {
+    "EINSATZ": 100,
+    "MARGE": 0.08,
+    "MIN_TEAM": 15,
+    "LERN_AB": "2021-07-01",
+    "VERFALL": 10,
+    "RATE": {
+     "t1": 0.035,
+     "t2": 0.035,
+     "tg": 0.035,
+     "ec": 0.02
+    },
+    "AUSGANG": [
+     [
+      -0.081,
+      [
+       1.2269,
+       0.1189,
+       -0.0088,
+       -0.1541
+      ]
+     ],
+     [
+      -0.0687,
+      [
+       0.1216,
+       1.2244,
+       0.0573,
+       0.0886
+      ]
+     ]
+    ],
+    "STREU_EC": 1.15,
+    "WERT_QUOTE": [
+     1.6,
+     3.7
+    ],
+    "WERT_AB": 1.01,
+    "WERT_EINSATZ": 20,
+    "WERT_MAX": 10,
+    "NICHT_EUROPA": [
+     "Argentinien",
+     "Brasilien",
+     "China",
+     "Europa",
+     "Japan",
+     "Mexiko",
+     "USA"
+    ],
+    "KERN_QUOTE": [
+     1.45,
+     2.2
+    ],
+    "SIG_PLUS": 0.025,
+    "KERN_AB": 0.58,
+    "GROSS": [
+     "AC Milan",
+     "Ajax",
+     "Anderlecht",
+     "Arsenal",
+     "Atlético Madrid",
+     "Barcelona",
+     "Bayer Leverkusen",
+     "Bayern München",
+     "Benfica",
+     "Beşiktaş",
+     "Borussia Dortmund",
+     "Celtic",
+     "Chelsea",
+     "Club Brugge",
+     "Fenerbahçe",
+     "Feyenoord",
+     "Galatasaray",
+     "Inter Mailand",
+     "Juventus",
+     "Liverpool",
+     "Lyon",
+     "Manchester City",
+     "Manchester United",
+     "Marseille",
+     "Monaco",
+     "Napoli",
+     "PSV Eindhoven",
+     "Paris Saint-Germain",
+     "Porto",
+     "RB Leipzig",
+     "Rangers",
+     "Real Madrid",
+     "Roma",
+     "Sporting CP",
+     "Tottenham",
+     "Trabzonspor"
+    ],
+    "HF_FAKTOR": [
+     1.011,
+     1.259,
+     1.328,
+     0.985,
+     1.006,
+     0.872,
+     1.38,
+     1.082,
+     0.851
+    ],
+    "HF_GROSS": [
+     1.05,
+     1.06,
+     1.22,
+     1.06,
+     0.9,
+     0.87,
+     0.98,
+     0.86,
+     0.95
+    ],
+    "HF_MARGE": 0.15,
+    "SCHEMA": {
+     "3": [
+      [
+       "S",
+       "GG- G-G -GG GGG"
+      ],
+      [
+       "M",
+       "XGG GXG GGX"
+      ],
+      [
+       "R",
+       "UGG GUG"
+      ],
+      [
+       "J",
+       "GGJ"
+      ]
+     ],
+     "4": [
+      [
+       "S",
+       "GG-- G-G- G--G -GG- -G-G --GG"
+      ],
+      [
+       "M",
+       "GGX- GG-X"
+      ],
+      [
+       "R",
+       "GGU-"
+      ],
+      [
+       "J",
+       "GG-J"
+      ]
+     ],
+     "5": [
+      [
+       "S",
+       "GG--- -GG-- --GG- ---GG G---G"
+      ],
+      [
+       "M",
+       "GGX-- GG-X- GG--X"
+      ],
+      [
+       "R",
+       "GG-U-"
+      ],
+      [
+       "J",
+       "GG--J"
+      ]
+     ]
+    }
+   },
+   "rueckwaertstest": {
+    "2022-07 bis 2025": {
+     "tage": 499,
+     "je100": 98.4,
+     "pm": 11.3,
+     "plus": 0.441,
+     "null": 0.319,
+     "ende": -7766,
+     "max": 8057
+    },
+    "2025 bis 2027": {
+     "tage": 384,
+     "je100": 89.9,
+     "pm": 12.0,
+     "plus": 0.411,
+     "null": 0.302,
+     "ende": -38658,
+     "max": 8782
+    },
+    "2022-07 bis 2027": {
+     "tage": 883,
+     "je100": 94.7,
+     "pm": 8.3,
+     "plus": 0.428,
+     "null": 0.311,
+     "ende": -46424,
+     "max": 8782
+    },
+    "rollen": {
+     "S": {
+      "scheine": 3908,
+      "gewonnen": 1305,
+      "je100": 99.3
+     },
+     "M": {
+      "scheine": 2589,
+      "gewonnen": 242,
+      "je100": 104.1
+     },
+     "R": {
+      "scheine": 1450,
+      "gewonnen": 23,
+      "je100": 55.9
+     },
+     "J": {
+      "scheine": 883,
+      "gewonnen": 20,
+      "je100": 110.9
+     }
+    },
+    "kerne": {
+     "3": 567,
+     "4": 60,
+     "5": 256
+    },
+    "schwache_tage": 172,
+    "monate": {
+     "2022-07": -466,
+     "2022-08": 6053,
+     "2022-09": -2971,
+     "2022-10": -1319,
+     "2022-11": -4182,
+     "2022-12": -3561,
+     "2023-01": -282,
+     "2023-02": -3519,
+     "2023-03": -3094,
+     "2023-04": -5127,
+     "2023-05": 4340,
+     "2023-06": 935,
+     "2023-07": -1000,
+     "2023-08": 4830,
+     "2023-09": -955,
+     "2023-10": 1861,
+     "2023-11": 3749,
+     "2023-12": -6085,
+     "2024-01": -554,
+     "2024-02": -7568,
+     "2024-03": 8919,
+     "2024-04": 8831,
+     "2024-05": 1268,
+     "2024-07": 939,
+     "2024-08": 1486,
+     "2024-09": 124,
+     "2024-10": 141,
+     "2024-11": -592,
+     "2024-12": -9966,
+     "2025-01": -10251,
+     "2025-02": -2823,
+     "2025-03": -6048,
+     "2025-04": -7520,
+     "2025-05": 829,
+     "2025-07": 594,
+     "2025-08": -282,
+     "2025-09": -5203,
+     "2025-10": -3441,
+     "2025-11": 5128,
+     "2025-12": 5332,
+     "2026-01": 12,
+     "2026-02": -2825,
+     "2026-03": 2822,
+     "2026-04": -3999,
+     "2026-05": -1281,
+     "2026-08": 52,
+     "2026-09": -4065,
+     "2026-10": 2161,
+     "2026-11": -1233,
+     "2026-12": -6615
+    }
+   }
+  }
+ ]
+}

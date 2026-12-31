@@ -36,8 +36,8 @@ class Scheine(unittest.TestCase):
         tage = {}
         self.assertEqual(O.festschreiben(tage, self.W, kommend(6), ABEND), 10)
         t = tage["2027-01-02"]
-        self.assertEqual(["".join(x["r"] for x in s["legs"]) for s in t["s"]], ["GG"] * 3 + ["GGG", "XGG", "GXG", "GGX", "UGG", "GUG", "GGU"])
-        self.assertEqual("".join(s["r"] for s in t["s"]), "SSSSMMMRRR")
+        self.assertEqual(["".join(x["r"] for x in s["legs"]) for s in t["s"]], ["GG"] * 3 + ["GGG", "XGG", "GXG", "GGX", "UGG", "GUG", "GGJ"])
+        self.assertEqual("".join(s["r"] for s in t["s"]), "SSSSMMMRRJ")
         self.assertEqual(len({(x["heim"], x["m"], x["t"]) for s in t["s"] for x in s["legs"]}), 9)
         for s in t["s"]:
             self.assertEqual((s["e"], s["sys"], len({x["heim"] for x in s["legs"]})), (100, [s["n"]], s["n"]))
@@ -45,22 +45,26 @@ class Scheine(unittest.TestCase):
         self.assertTrue(0 < t["c"]["null"] < 1 and 0 < t["c"]["plus"] < 1 - t["c"]["null"] + 1e-9)
         self.assertEqual(O.festschreiben(tage, self.W, kommend(6), FRUEH), 0)
         for n in (4, 5):                                   # mit 4 und 5 Kernspielen: wieder 10 Scheine, jedes Spiel kommt vor
-            k = O.kernspiele(self.W, kommend(2 * n))
+            k = O.kernspiele(self.W, kommend(2 * n), 0)
             s = O.scheine(k)
             self.assertEqual((len(k), len(s), len({x["heim"] for y in s for x in y["legs"]}), O.chancen(k, s)["n"]), (n, 10, n, 9 ** n))
 
     def test_kernspiele(self):
         l = kommend()
         l[3] = {**l[3], "q1": 1.5, "qX": 4.2, "q2": 6.5}
-        l[4] = {**l[4], "q1": 1.2, "qX": 7.0, "q2": 15.0}                        # zu kleine Quote
+        l[4] = {**l[4], "q1": 1.2, "qX": 7.0, "q2": 15.0}                        # zu kleine Quote, nur zum Auffüllen
         self.W.n.update({(a, "Türkei", x): 20 for a in ("tg", "t1", "ec") for x in ("Fenerbahçe", "Klein")})
         l.append({**l[0], "id": "x", "heim": "Klein", "gast": "Fenerbahçe", "q1": 3.4, "q2": 2.1})
-        k = O.kernspiele(self.W, l)
-        self.assertEqual((k[0]["gast"], k[0]["fav"], k[1]["heim"], len(k)), ("Fenerbahçe", "2", "V6", 5))       # großer Verein zuerst, dann der klarste Favorit
+        k = O.kernspiele(self.W, l, 0)
+        self.assertEqual((k[0]["heim"], k[0]["fav"], k[1]["heim"], len(k)), ("V6", "1", "Klein", 5))       # nach Bewertung, großer Verein mit Zuschlag
         for x in k:
             self.assertAlmostEqual(sum(x["hf"]), 1, 2)
             self.assertAlmostEqual(x["hf"][0] + x["hf"][3] + x["hf"][6], x["p"][0], 2)      # .../1 zusammen = Heimsieg
         self.assertNotIn("V8", [x["heim"] for x in k])
+        self.assertEqual(len(O.kernspiele(self.W, l)), 3)                        # Spiel 4 und 5 nur ab KERN_AB
+        k = O.kernspiele(self.W, [l[4], l[0], l[1]])                             # nur zwei passende: mit dem nächstbesten auffüllen
+        self.assertEqual([x.get("schwach") for x in k], [None, None, 1])
+        self.assertEqual(len(O.scheine(k)), 10)
 
     def test_kein_schein(self):
         self.assertEqual(O.festschreiben({}, self.W, kommend(4), FRUEH), 0)                      # nur 2 Spiele
@@ -89,6 +93,32 @@ class Scheine(unittest.TestCase):
         p = O.Werte().ausgang([0.6, 0.25, 0.15], "Türkei", "A", "B")
         self.assertAlmostEqual(sum(p), 1)
         self.assertGreater(p[0], 0.6)        # Favoriten gewinnen etwas öfter, als die Quote sagt
+
+
+class Archiv(unittest.TestCase):
+    def test_strategien(self):
+        """Gespeicherte Strategien sind unverändert, lassen sich laden und geben Scheine. Die laufende ist genau das aktuelle Programm."""
+        import hashlib, importlib.util, json
+        ordner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "strategien")
+        with open(os.path.join(ordner, "strategien.json"), encoding="utf-8") as fh:
+            liste = json.load(fh)["strategien"]
+        W, M = welt()
+        for s in liste:
+            pfad = os.path.join(ordner, s["programm"])
+            with open(pfad, "rb") as fh:
+                self.assertEqual(hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest(), s["sha256"])
+            spec = importlib.util.spec_from_file_location("alt_" + s["id"], pfad)
+            alt = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(alt)
+            tage = {}
+            args = (W,) if s["id"] != "S1" else (W, M)
+            self.assertGreater(alt.festschreiben(tage, *args, kommend(14), ABEND), 0)
+            for k, v in s["einstellungen"].items():
+                self.assertEqual(json.loads(json.dumps(getattr(alt, k), default=sorted)), v)
+            if s["id"] == O.STRATEGIE:
+                neu = {}
+                O.festschreiben(neu, W, kommend(14), ABEND)
+                self.assertEqual(neu, tage)
 
 
 class Abrechnung(unittest.TestCase):

@@ -27,6 +27,7 @@
   const geld = b => `<td>${farbe(b.zurueck - b.einsatz, z0)}</td><td>${z0(b.einsatz)}</td><td>${z0(b.zurueck)}</td><td>${b.scheine}</td><td>${b.gew}</td>`;
   const GELD = ["Plus / Minus", "Eingesetzt", "Zurückbekommen", "Scheine", "Gewonnen"];
 
+  const STRAT = { S1: "Strategie 1: 2 bis 11 Spiele", S2: "Strategie 2: Kernspiele" };
   function kasse(B) {
     const k = B.kasse;
     let h = `<div class="tiles">${kachel(z0(k.einsatz), "Eingesetzt")}${kachel(z0(k.zurueck), "Zurückbekommen")}${kachel(farbe(k.zurueck - k.einsatz, z0), "Plus / Minus")}` +
@@ -34,6 +35,7 @@
     if (!k.scheine) return `<h3>Kasse</h3>` + h + `<p class="empty">Noch kein Schein abgerechnet.</p>`;
     h = `<h3>Kasse</h3>` + h;
     h += `<h3>Welche Schein-Größe läuft am besten?</h3>` + tab(["Spiele pro Schein"].concat(GELD), B.groessen.map(b => `<tr><td class="l">${b.n}</td>${geld(b)}</tr>`));
+    if (B.strategien && B.strategien.length) h += `<h3>Welche Strategie läuft am besten?</h3>` + tab(["Strategie"].concat(GELD), B.strategien.map(b => `<tr><td class="l">${sp(STRAT[b.k] || b.k)}</td>${geld(b)}</tr>`));
     if (B.rollen && B.rollen.length) h += `<h3>Welche Rolle im Schema läuft am besten?</h3>` + tab(["Rolle"].concat(GELD), B.rollen.map(b => `<tr><td class="l">${sp(ROLLE[b.r])}</td>${geld(b)}</tr>`));
     return h;
   }
@@ -58,9 +60,9 @@
       tab(["Wettart", `${sp("Vertrauen")}: ${sp("normale Quote")}`, `${sp("Vertrauen")}: ${sp("hohe Quote")}`], Object.keys(ART).map(m => `<tr><td class="l">${ART[m]}</td>${zelle(M[m + "s"])}${zelle(M[m + "r"])}</tr>`));
   }
   // Warum dieser Tipp? Zahlen von vor dem Spiel (t.k = Kernspiele des Tages), danach auch, was passiert ist
-  const ROLLE = { S: "Sicher", M: "Mittel", R: "Riskant", alt: "Alte Regel (nur 01.01.2027)" };
-  const RTEXT = { S: "Nur Siege der Favoriten, immer anders gepaart. So kommt auch etwas zurück, wenn ein Spiel schiefgeht.", M: "Zwei Favoriten gewinnen, ein Spiel endet unentschieden.", R: "Zwei Favoriten gewinnen, ein Spiel bringt eine Überraschung zwischen Halbzeit und Ende." };
-  const TTEXT = { G: "Grundtipp: Sieg des Favoriten.", X: "Absicherung: Der Favorit gewinnt nicht, es wird unentschieden.", U: "Überraschung: von drei möglichen Wendungen die wahrscheinlichste." };
+  const ROLLE = { S: "Sicher", M: "Mittel", R: "Riskant", J: "Joker", alt: "Alte Regel (nur 01.01.2027)" };
+  const RTEXT = { S: "Nur Siege der Favoriten, immer anders gepaart. So kommt auch etwas zurück, wenn ein Spiel schiefgeht.", M: "Zwei Favoriten gewinnen, ein Spiel endet unentschieden.", R: "Zwei Favoriten gewinnen, ein Spiel bringt eine Überraschung zwischen Halbzeit und Ende.", J: "Der Joker: zwei Favoriten und eine sehr hohe Quote. Er klappt selten, zahlt dann aber viel." };
+  const TTEXT = { G: "Grundtipp: Sieg des Favoriten.", X: "Absicherung: Der Favorit gewinnt nicht, es wird unentschieden.", U: "Überraschung: von drei möglichen Wendungen die wahrscheinlichste.", J: "Joker: Der Gegner führt zur Pause, am Ende steht es unentschieden." };
   const SIGNAL = { 2: "Großer Verein gegen kleineren", 1: "Großer Verein gegen großen", 0: "Klarer Favorit" };
   const pz = p => z1(100 * p) + " %";
   function warum(s, t) {
@@ -74,9 +76,11 @@
   function kern(t) {
     if (!t.k || !t.k.length) return "";
     const form = f => esc(f.f.split("").map(c => ({ S: "✓", U: "–", N: "✗" }[c])).join(" "));
-    return `<h4>${sp("Die Kernspiele")}</h4>` + tab(["Spiel", "Signal", "Chance 1 / X / 2", "Quoten 1 / X / 2", "Erwartete Tore", "Letzte 5 Spiele", "Zur Pause remis", "Zur Pause zurück", "Davon gedreht"], t.k.map(k =>
-      `<tr><td class="l"><b>${esc(k.heim)}</b><br>${esc(k.gast)}</td><td>${sp(SIGNAL[k.sig || 0])}</td><td>${k.p.map(x => Math.round(100 * x)).join(" / ")} %</td><td>${k.q.map(z2).join(" / ")}</td><td>${z1(k.tore[0])} : ${z1(k.tore[1])}</td>` +
+    return `<h4>${sp("Die Kernspiele")}</h4>` + tab(["Spiel", "Bewertung", "Signal", "Chance 1 / X / 2", "Quoten 1 / X / 2", "Erwartete Tore", "Letzte 5 Spiele", "Zur Pause remis", "Zur Pause zurück", "Davon gedreht"], t.k.map(k =>
+      `<tr><td class="l"><b>${esc(k.heim)}</b><br>${esc(k.gast)}</td><td><b>${k.b ? Math.round(100 * k.b) + " %" : "–"}</b></td><td>${sp(k.schwach ? "Schwächer, nur aufgefüllt" : SIGNAL[k.sig || 0])}</td><td>${k.p.map(x => Math.round(100 * x)).join(" / ")} %</td><td>${k.q.map(z2).join(" / ")}</td><td>${z1(k.tore[0])} : ${z1(k.tore[1])}</td>` +
       `<td>${k.v.map(form).join("<br>")}</td><td>${k.v.map(v => `${v.x} / ${v.n}`).join("<br>")}</td><td>${k.v.map(v => `${v.z} / ${v.n}`).join("<br>")}</td><td>${k.v.map(v => v.d).join("<br>")}</td></tr>`)) +
+      (t.k.some(k => k.schwach) ? `<p class="warn"><span>${sp("Schwächerer Kern: An diesem Tag gab es keine drei Spiele mit passender Quote.")}</span></p>` : "") +
+      `<p class="muted" style="font-size:12px">${sp("Bewertung = Chance, dass der Favorit gewinnt. Die besten drei Spiele sind immer dabei, Spiel 4 und 5 erst ab 58 %.")}</p>` +
       `<p class="muted" style="font-size:12px">✓ = ${sp("Sieg")}, – = ${sp("Unentschieden")}, ✗ = ${sp("Niederlage")}. ${sp("Pausen: letzte 20 Ligaspiele. Nicht dabei: Verletzte, Sperren, Aufstellung und Wetter.")}</p>` +
       `<p class="muted" style="font-size:12px">${sp("Signal: Große Vereine gewannen gegen kleinere in 2.090 alten Spielen etwas öfter, als die Quoten sagen. Form, Halbzeit-Muster, Ecken, Ruhetage und Schiedsrichter brachten im Test keinen Vorteil.")}</p>` +
       (t.c ? `<p>${sp("Mögliche Ausgänge für Halbzeit und Ende:")} ${t.k.map(() => 9).join(" × ")} = <b>${z0(t.c.n || 729)}</b>. ${sp("So stehen die Chancen für unsere 10 Scheine:")}</p><div class="tiles">${kachel(Math.round(100 * (1 - t.c.null)) + " %", "Etwas kommt zurück")}` +
@@ -98,10 +102,10 @@
       return `<b class="btErg">${e[0]}:${e[1]}</b>` + (e[2] != null ? ` <small>(${sp("HZ")} ${e[2]}:${e[3]})</small>` : "") + (e[4] != null ? ` <small>· ${e[4]} ${sp("Ecken")}</small>` : "");
     };
     const zeile = (n, v, k) => `<div class="btZ${k || ""}">${sp(n)}<b>${v}</b></div>`;
-    return `<article class="bt bt-${kl}"><header><div><b>${sp("Schein")} ${tag.slice(8, 10)}${tag.slice(5, 7)}${tag.slice(2, 4)}-${i + 1}</b><small>${s.n} ${sp("Spiele")} · ${istSys ? `${sp("System")} ${s.sys.length > 1 ? s.sys[0] + "–" : s.sys[0] + "/"}${s.n}` : sp("Kombi")}${s.r ? " · " + sp(ROLLE[s.r]) : ""}</small></div><span class="btSt">${st}</span></header>` +
+    return `<article class="bt bt-${kl}"><header><div><b>${sp("Schein")} ${tag.slice(8, 10)}${tag.slice(5, 7)}${tag.slice(2, 4)}-${i + 1}</b><small>${s.n} ${sp("Spiele")} · ${istSys ? `${sp("System")} ${s.sys.length > 1 ? s.sys[0] + "–" : s.sys[0] + "/"}${s.n}` : sp("Kombi")}${s.r ? " · " + sp(ROLLE[s.r]) : ""}${(t.k || []).some(k => k.schwach) ? " · " + sp("Schwächerer Kern") : ""}<br>${sp(STRAT[s.str || "S1"])}</small></div><span class="btSt">${st}</span></header>` +
       `<ol>` + s.legs.map(x => `<li class="${x.ok === 1 ? "ja" : x.ok === 0 ? "nein" : ""}"><span class="btH">${x.ok === 1 ? "✓" : x.ok === 0 ? "✗" : x.ok === -1 ? "↩" : "•"}</span><div>` +
         `<small class="muted">${x.datum.slice(8, 10)}.${x.datum.slice(5, 7)}. ${esc(uhr(x.zeit))} · ${sp(esc(x.land))} · ${esc(x.liga)}</small><div class="btM"><b>${esc(x.heim)} – ${esc(x.gast)}</b></div>` +
-        `<div class="btT">${sp(ART[x.m])}: <b>${tipp(x)}</b></div><div class="btR">${erg(x)}</div></div><span class="btQ">${x.echt ? "" : "≈ "}${z2(x.q)}</span></li>`).join("") + `</ol><footer>` +
+        `<div class="btT">${sp(ART[x.m])}: <b>${tipp(x)}</b>${x.r ? ` <small class="muted">· ${sp("Chance")} ${pz(x.p)}</small>` : ""}</div><div class="btR">${erg(x)}</div></div><span class="btQ">${x.echt ? "" : "≈ "}${z2(x.q)}</span></li>`).join("") + `</ol><footer>` +
       (istSys ? "" : zeile("Gesamtquote", z2(quote))) + zeile("Richtige Tipps", `${richtig} / ${s.n}${fertig < s.n ? ` <small>(${s.n - fertig} ${sp("offen")})</small>` : ""}`) +
       (istSys ? zeile("Kombinationen", z0(s.kol)) + zeile("Einsatz pro Kombination", z2(s.e / s.kol)) : "") +
       zeile("Einsatz", z2(s.e) + " ₺") +
@@ -141,6 +145,13 @@
         .concat(w.scheine ? [zl(sp("Wert-Formel: Einzelwetten mit bester Quote"), w.einsatz, w.zurueck, w.gew, "–", w.scheine)] : []));
   }
 
+  function varianten() {
+    const V = O.var || [], N = { regel: "Unsere Regel (3 bis 5 Spiele, mit Joker)", ohne: "Ohne Joker", drei: "Immer 3 Kernspiele", fuenf: "Möglichst 5 Kernspiele" };
+    if (!V.length || !V[0].tage) return "";
+    return `<h3>Im Hintergrund mitgerechnet: andere Strategien</h3><p class="muted">Gleiche Spieltage, andere Einstellungen. Nur zum Vergleich, nicht in der Kasse. Die Quoten stammen aus einer anderen Quelle und weichen leicht ab.</p>` +
+      tab(["Strategie", "Zurück je 100 Lira", "Plus / Minus", "Tage im Plus", "Bester Tag"], V.map(v => `<tr><td class="l">${sp(N[v.k])}</td><td>${z1(100 * v.zurueck / v.einsatz)}</td><td>${farbe(v.zurueck - v.einsatz, z0)}</td><td>${v.plus} / ${v.tage}</td><td>${z0(v.max)}</td></tr>`));
+  }
+
   // Simulation: rechnet alle möglichen Ausgänge durch. Auszahlung je Ausgang mit betlib (MIT), danach zufällig gespielte Monate
   const SIM = { n: 5, q: 2.75, v: -8 };
   function simulation() {
@@ -177,7 +188,7 @@
   function zeigen() {
     const L = O.live, T = (O.tage || []).filter(t => t.s.length);
     let h = T.length ? `<h3>Gespielte Scheine</h3>` + T.map((t, i) => spieltag(t, !i)).join("") : `<p class="warn"><span>Noch keine Scheine. Die ersten kommen für den 01.01.2027.</span></p>`;
-    if (L) h += kasse(L) + (T.length ? berichte(O.berichte) + beweis(L) + gruende(O.berichte.gesamt) : "") + schema();
+    if (L) h += kasse(L) + (T.length ? berichte(O.berichte) + beweis(L) + gruende(O.berichte.gesamt) : "") + varianten() + schema();
     out.innerHTML = h + simBox() + matrix() + `<h3>Regeln und Änderungen</h3><ul>${(O.regeln || []).map(x => `<li><b>${dd(x.d)}</b> ${sp(esc(x.t))}</li>`).join("")}</ul>` +
       `<p class="muted" style="font-size:12px">≈ = geschätzte Quote. Für Halbzeiten, Ecken und einige Tor-Wetten gibt es keine kostenlosen echten Quoten. Wir schätzen sie vorsichtig, mit 8 % Abzug für den Buchmacher, bei Halbzeit / Ende mit 15 %.</p>`;
     [["otSn", "n"], ["otSq", "q"], ["otSv", "v"]].forEach(([id, k]) => $(id).onchange = e => { SIM[k] = +e.target.value; $("otSim").innerHTML = simulation(); });
