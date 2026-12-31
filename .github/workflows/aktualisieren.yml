@@ -127,12 +127,18 @@ jobs:
           SEITEN_CODE: ${{ secrets.SEITEN_CODE }}
         run: python -X utf8 -W ignore skripte/modell_welt.py roh daten tipps/tipps.bin || true
 
+      # Oto-Kupon: jeden Spieltag 5 automatische Übungs-Scheine (Spielgeld), vor dem Anstoß festgeschrieben, danach abgerechnet
+      - name: Oto-Kupon
+        env:
+          SEITEN_CODE: ${{ secrets.SEITEN_CODE }}
+        run: python -X utf8 -W ignore skripte/oto_kupon.py roh daten tipps/oto.bin || true
+
       - name: Tipps sichern
         run: |
           if [ -n "$(git status --porcelain tipps)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add tipps/tipps.bin
+            git add tipps
             git commit -m "Tipps vor dem Anstoß festgeschrieben (automatisch)"
             git pull --rebase origin main && git push origin HEAD:main || echo "::warning::Tipps konnten nicht gesichert werden"
           fi

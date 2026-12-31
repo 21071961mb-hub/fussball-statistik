@@ -35,6 +35,14 @@ football-data.co.uk (© Joseph Buchdahl, über Char2mant/futbol-veri-aynasi und 
 - Der Spielschein ist **nur zum Üben** (Spielpunkte, kein Geld). Die Scheine liegen nur im Browser des jeweiligen Geräts und werden mit unseren eigenen Ergebnissen ausgewertet.
 - Teil 2 (optional): `skripte/oddsapi_laden.py` holt für Süper Lig, Bundesliga, LaLiga und Champions League aktuelle Quoten von The Odds API (kostenloser Plan, 500 Abfragen im Monat, Verbrauch ca. 12–14 pro Tag). Dafür das Secret `ODDS_API_KEY` eintragen. Ohne Secret wird der Schritt übersprungen.
 
+## Oto-Kupon (automatische Übungs-Scheine)
+
+`skripte/oto_kupon.py` spielt an jedem Spieltag 5 Scheine zu 100 Lira **Spielgeld** (5 bis 10 Spiele, nur Europa, die Hälfte der Tipps sicher, die Hälfte riskant). Alle Regeln stehen oben im Skript.
+
+- **`tipps/oto.bin`**: festgeschriebene Scheine, verschlüsselt mit dem Zugangscode (gleiche Regel wie `tipps.bin`, wenn der Code gewechselt wird).
+- **Quoten:** 1X2 und Über/Unter 2,5 sind echt, Halbzeiten, Ecken usw. sind vorsichtig geschätzt (Zeichen ≈ auf der Seite).
+- **Lern-Matrix:** Je Wettart und Sorte lernt das Skript aus allen vergangenen Spielen, wie weit es der eigenen Statistik trauen darf.
+
 ## Prognosen für alle Länder (Reiter „Modell“)
 
 `skripte/modell_welt.py` rechnet je Land ein eigenes Dixon-Coles-Modell (penaltyblog) aus den Ergebnissen seit Sommer der Vorsaison. Quoten fließen nicht in die Prognose ein. Ein Land braucht mindestens 100 Ergebnisse, jeder Verein mindestens 6.

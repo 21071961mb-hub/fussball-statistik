@@ -76,7 +76,7 @@ ENTPACKEN = """(function () {
     return q + ":" + (T[k] ? `W[${q}][i]==null?null:T[${q}][W[${q}][i]]` : `W[${q}][i]`); }).join(",") + "}");
   const A = window.SPIELE = new Array(S.n), R = W.schiri;
   for (let i = 0; i < S.n; i++) { const g = F(W, T, i); if (R && R[i] != null) g.schiri = T.schiri[R[i]]; A[i] = g; }
-  window.KOMMENDE = D.kommende; window.AUFFAELLIG = D.auffaellig; window.MODELL = D.modell; window.TURNIERE = D.turniere; window.FB_DATEN = null;
+  window.KOMMENDE = D.kommende; window.AUFFAELLIG = D.auffaellig; window.MODELL = D.modell; window.TURNIERE = D.turniere; window.OTO = D.oto; window.FB_DATEN = null;
 })();"""
 TRENNER = "\n<!--FB-DATEN-->\n"
 
@@ -91,6 +91,8 @@ auffaellig = lies(ap) if os.path.exists(ap) else "null"
 mp = os.path.join(DATEN, "modell.json")
 tp = os.path.join(DATEN, "turniere.json")  # Turniere für die Hauptseite (optional: fehlt die Datei, zeigt die Hauptseite nur die Länder)
 turniere = lies(tp) if os.path.exists(tp) else '{"turniere":[],"teams":{}}'
+op = os.path.join(DATEN, "oto.json")  # Oto-Kupon (optional: fehlt die Datei, zeigt die Seite einen Hinweis)
+oto = lies(op) if os.path.exists(op) else "null"
 modell = lies(mp) if os.path.exists(mp) else '{"spiele":[]}'
 
 for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join(SEITE, "i18n.js")))),
@@ -99,6 +101,7 @@ for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join
                  ('<script src="kommende.js"></script>', inline_js(lies(os.path.join(SEITE, "kommende.js")))),
                  ('<script src="auffaellig.js"></script>', inline_js(lies(os.path.join(SEITE, "auffaellig.js")))),
                  ('<script src="modell.js"></script>', inline_js(lies(os.path.join(SEITE, "modell.js")))),
+                 ('<script src="oto.js"></script>', inline_js(lies(os.path.join(SEITE, "oto.js")))),
                  ('<script src="start.js"></script>', inline_js(lies(os.path.join(SEITE, "start.js")))),
                  ('<script src="archiv.js"></script>', inline_js(f"window.ARCHIV_STAND='{STAND}';window.ARCHIV_RUNDEN={RUNDEN};\n"
                                                                   + lies(os.path.join(SEITE, "archiv.js"))))]:
@@ -113,7 +116,7 @@ html = html.replace("</head>", HANDY_CSS)
 
 assert TRENNER not in html
 html += TRENNER + json.dumps({"spiele": spalten(spiele), "kommende": json.loads(kommende), "auffaellig": json.loads(auffaellig),
-                              "modell": json.loads(modell), "turniere": json.loads(turniere)}, ensure_ascii=False, separators=(",", ":"))
+                              "modell": json.loads(modell), "turniere": json.loads(turniere), "oto": json.loads(oto)}, ensure_ascii=False, separators=(",", ":"))
 
 anleitung = lies(os.path.join(SEITE, "Anleitung.html"))
 
