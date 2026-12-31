@@ -1,4 +1,4 @@
-# Fußball-Vereinsvergleich (online)
+# Fußball-Statistik (online)
 
 Private Statistik-Seite für Freunde. Die Seite ist mit einem Zugangscode verschlüsselt; in diesem Projekt liegen nur Programme und eine öffentliche Ergebnisliste der türkischen 1. Lig (`importe/`, Quelle: tff.org).
 

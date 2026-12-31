@@ -801,9 +801,9 @@ for land, rows in overview.items():
         if land == "Belgien":
             fh.write("Dies ist die Startseite der ganzen Fußball-Statistik. Belgien steht hier, die anderen Länder im Ordner `Länder`.\n\n"
                      "## So benutzt du es\n\n"
-                     "1. **Vereinsvergleich:** Im Explorer den Ordner `02 Projeler/Fußball Belgien` öffnen und **Vergleich.html** doppelklicken. "
+                     "1. **Team-Analyse:** Im Explorer den Ordner `02 Projeler/Fußball Belgien` öffnen und **Vergleich.html** doppelklicken. "
                      "Oben das Land wählen, dann zwei Vereine eintippen (Tippfehler sind okay) und auf „Vergleichen“ klicken. "
-                     "Darunter gibt es die **Spieltag-Übersicht** (alle Spiele eines Spieltags plus Wettmärkte) und **Wettmärkte – Trend** (ein Markt pro Spieltag, Monat, Saison oder Jahr). Mit der **Suche** zählst du beliebige Kombinationen, z. B. „Türkei 2024: Halbzeit unentschieden, am Ende Auswärtssieg“ (Anzahl, Prozent, Liste, als CSV speicherbar). Mit **Zeitraum** stellst du ein: letzte 1–5 Jahre, Kalenderjahr, Monat oder Datum von/bis. Im Vereinsvergleich zeigt Abschnitt 5 die **Wettmärkte** (1X2, Über/Unter, Halbzeit, HZ/Endstand, Ergebnisse, Ecken, Karten, Quoten) für direkte Duelle und beide Vereine.\n"
+                     "Oben steht dann die **Rechentabelle** (Heimteam zu Hause, Gastteam auswärts, Ligaschnitt). Dazu gibt es die **Spieltag-Übersicht** (alle Spiele eines Spieltags plus Wettmärkte). Mit der **Suche** zählst du beliebige Kombinationen, z. B. „Türkei 2024: Halbzeit unentschieden, am Ende Auswärtssieg“ (Anzahl, Prozent, Liste, als CSV speicherbar). Mit **Zeitraum** stellst du ein: letzte 1–5 Jahre, Kalenderjahr, Monat oder Datum von/bis. In der Team-Analyse zeigt Abschnitt 5 die **Wettmärkte** (1X2, Über/Unter, Halbzeit, HZ/Endstand, Ergebnisse, Ecken, Karten, Quoten) für direkte Duelle und beide Vereine.\n"
                      "   Die Dateien `daten.js` und `daten_<land>.js` müssen im selben Ordner bleiben.\n"
                      "2. **Alle Spiele als Tabelle:** `STATİSTİKEN.csv` öffnet sich in Excel (alle Länder, Spalte „Land“).\n"
                      "3. **Daten aktualisieren:** Claude bitten, „die Fußball-Statistik zu aktualisieren“ (Skript `daten_aktualisieren.py`).\n"

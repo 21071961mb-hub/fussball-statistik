@@ -38,11 +38,10 @@
     "Letzte Ergebnisse": ["Latest results", "Derniers résultats", "Últimos resultados", "Son sonuçlar", "Ultimi risultati"],
     "Nächste Spiele": ["Next matches", "Prochains matchs", "Próximos partidos", "Sıradaki maçlar", "Prossime partite"],
     "Bei diesen Turnieren dabei": ["Taking part in these tournaments", "Présent dans ces tournois", "Presente en estos torneos", "Katıldığı turnuvalar", "Presente in questi tornei"],
-    "Vereinsvergleich": ["Club comparison", "Comparaison des clubs", "Comparación de clubes", "Kulüp karşılaştırma", "Confronto club"],
+    "Team-Analyse": ["Team analysis", "Analyse d’équipes", "Análisis de equipos", "Takım analizi", "Analisi squadre"],
     "Kommende Spiele": ["Upcoming matches", "Matchs à venir", "Próximos partidos", "Gelecek maçlar", "Prossime partite"],
     "Meine Spielscheine": ["My slips", "Mes tickets", "Mis boletos", "Kuponlarım", "Le mie schedine"],
     "Spieltag-Übersicht": ["Matchday overview", "Aperçu des journées", "Resumen por jornada", "Hafta görünümü", "Panoramica giornate"],
-    "Wettmärkte – Trend": ["Betting markets – trend", "Marchés de paris – tendance", "Mercados – tendencia", "Bahis türleri – trend", "Mercati – tendenza"],
     "Suche": ["Search", "Recherche", "Búsqueda", "Arama", "Ricerca"],
     "Spielarchiv": ["Match archive", "Archives des matchs", "Archivo de partidos", "Maç arşivi", "Archivio partite"],
     "Schiedsrichter": ["Referees", "Arbitres", "Árbitros", "Hakemler", "Arbitri"],
@@ -53,7 +52,6 @@
     "Die nächsten Spiele mit Quoten und Übungs-Schein": ["The next matches with odds and practice slip", "Les prochains matchs avec cotes et ticket d'entraînement", "Los próximos partidos con cuotas y boleto de práctica", "Oranlarla sıradaki maçlar ve deneme kuponu", "Le prossime partite con quote e schedina di prova"],
     "Deine gespeicherten Übungs-Scheine": ["Your saved practice slips", "Tes tickets d'entraînement enregistrés", "Tus boletos de práctica guardados", "Kaydettiğin deneme kuponları", "Le tue schedine di prova salvate"],
     "Alle Ergebnisse, Spieltag für Spieltag": ["All results, matchday by matchday", "Tous les résultats, journée par journée", "Todos los resultados, jornada a jornada", "Hafta hafta tüm sonuçlar", "Tutti i risultati, giornata per giornata"],
-    "Wie oft kommt was vor? Pro Saison, Monat oder Spieltag": ["How often does what happen? By season, month or matchday", "À quelle fréquence ? Par saison, mois ou journée", "¿Con qué frecuencia? Por temporada, mes o jornada", "Ne kadar sık oluyor? Sezon, ay veya haftaya göre", "Quanto spesso succede? Per stagione, mese o giornata"],
     "Spiele nach eigenen Bedingungen finden": ["Find matches by your own conditions", "Trouver des matchs selon tes critères", "Buscar partidos con tus condiciones", "Kendi şartlarına göre maç bul", "Trova partite con le tue condizioni"],
     "Alte Spiele seit 2000 mit Quoten": ["Old matches since 2000 with odds", "Anciens matchs depuis 2000 avec cotes", "Partidos antiguos desde 2000 con cuotas", "2000'den beri oranlı eski maçlar", "Vecchie partite dal 2000 con quote"],
     "Wer pfeift, und wie viele Karten gibt es dabei?": ["Who referees, and how many cards do they show?", "Qui arbitre, et combien de cartons ?", "¿Quién arbitra y cuántas tarjetas saca?", "Kim yönetiyor, kaç kart çıkıyor?", "Chi arbitra e quanti cartellini mostra?"],
@@ -139,10 +137,9 @@
 
   // ---------- Bereiche ----------
   const BEREICHE = [
-    ["vergleich", "⚔️", "Vereinsvergleich", "Zwei Vereine gegeneinander: Duelle, Form, Tore, Ecken, Karten"],
+    ["vergleich", "⚔️", "Team-Analyse", "Zwei Vereine gegeneinander: Duelle, Form, Tore, Ecken, Karten"],
     ["kommende", "🗓️", "Kommende Spiele", "Die nächsten Spiele mit Quoten und Übungs-Schein"],
     ["spieltage", "📅", "Spieltag-Übersicht", "Alle Ergebnisse, Spieltag für Spieltag"],
-    ["maerkte", "📈", "Wettmärkte – Trend", "Wie oft kommt was vor? Pro Saison, Monat oder Spieltag"],
     ["suche", "🔍", "Suche", "Spiele nach eigenen Bedingungen finden"],
     ["archiv", "🗂️", "Spielarchiv", "Alte Spiele seit 2000 mit Quoten"],
     ["schiri", "🟨", "Schiedsrichter", "Wer pfeift, und wie viele Karten gibt es dabei?"],
@@ -150,7 +147,7 @@
     ["auffaellig", "🔎", "Auffällige Spiele", "Ergebnisse, mit denen kaum jemand gerechnet hat"],
     ["scheine", "🎟️", "Meine Spielscheine", "Deine gespeicherten Übungs-Scheine"],
     ["stand", "📊", "Datenstand", "Bis wann reichen die Daten?"]];
-  const NUR_LAND = ["uebersicht", "vergleich", "spieltage", "maerkte"];         // brauchen ein Land, gibt es nicht für „alle Länder“
+  const NUR_LAND = ["uebersicht", "vergleich", "spieltage"];         // brauchen ein Land, gibt es nicht für „alle Länder“
   const kacheln = (basis, liste) => `<div class="bkGitter">` + liste.map(([k, ic, n, text]) =>
     `<a class="bk" href="${basis}${k}"><span class="bkIc">${ic}</span><span><b>${t(n)}</b><small>${t(text)}</small></span></a>`).join("") + `</div>`;
 
