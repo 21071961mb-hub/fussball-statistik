@@ -69,9 +69,10 @@ jobs:
         run: |
           python -X utf8 skripte/openfootball_einlesen.py roh/of roh/of.json
           python -X utf8 skripte/openfootball_einlesen.py roh/ofmap roh/ofmap.json
+          python -X utf8 skripte/openfootball_einlesen.py roh/ofde roh/ofde.json || true
           python -X utf8 skripte/open_matchday_umwandeln.py roh/om roh/imp/Claude-Import
           mkdir -p daten
-          SCHIRI_DIR=roh/schiri OLG_JSON=roh/olg.json python -X utf8 -W ignore skripte/daten_aktualisieren.py roh/fd roh/Matches.csv roh/of.json daten roh/ofmap.json roh/imp | grep -E "Gesamt|Fehler|Error|Schiedsrichter|OpenLigaDB" || true
+          SCHIRI_DIR=roh/schiri OLG_JSON=roh/olg.json OFDE_JSON=roh/ofde.json python -X utf8 -W ignore skripte/daten_aktualisieren.py roh/fd roh/Matches.csv roh/of.json daten roh/ofmap.json roh/imp | grep -E "Gesamt|Fehler|Error|Schiedsrichter|OpenLigaDB|3. Liga|Deutschland" || true
           python -X utf8 skripte/archiv_bauen.py roh/Matches.csv roh/fd daten daten/archiv.json
           python -X utf8 skripte/modell_bauen.py roh/olg.json daten/modell.json || true
           cat daten/Datenstand.md | tail -40
