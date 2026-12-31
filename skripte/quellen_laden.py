@@ -80,6 +80,10 @@ for j in JAHRE:
         n += laden(f"{OF}europe/master/norway/{j}_{kurz}.txt", f"{ZIEL}/of/norway_{j}_{kurz}.txt")
 n += laden(f"{OF}deutschland/master/openliga/2025-26_de.2.txt", f"{ZIEL}/ofmap/de2_2025-26_de2.txt")
 
+# 3b) 3. Liga Deutschland (openfootball): ergänzt und korrigiert OpenLigaDB (dort fehlen 2022/23 rund 240 Spiele)
+for s in SAISONS:
+    n += laden(f"{OF}deutschland/master/{s}/3-liga3.txt", f"{ZIEL}/ofde/de3_{s}_3.txt")
+
 # 4) open-matchday (Saisons ab 2026/27 der Ligen, die sonst fehlen)
 OM = f"{RAW}oladeeayo/open-matchday/master/data/"
 for f in ["BEL_1_pro-league", "BEL_2_challenger-pro-league", "ESP_2_segunda-division", "FRA_2_ligue-2",
