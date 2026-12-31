@@ -217,6 +217,10 @@ for land, ligen in LAENDER.items():
         else:
             rows = [(d, nm.get(h, h), nm.get(a, a), v) for d, h, a, v in XGROWS.get(code, [])]
         rows_all += [(liga, r) for r in rows]
+    if land == "Deutschland":
+        # 2. Bundesliga ab 2026/27 direkt von football-data.co.uk (mit Quoten); xgabora endet im September 2026
+        da = {(d, h, a) for _, (d, h, a, _v) in rows_all}
+        rows_all += [(2, r) for r in load_fd("D2") if r[:3] not in da]
     of_rows = [g for g in OFGAMES if g["land"] == land]
     helper = [g for g in OFMAPGAMES if g["land"] == land]
     if helper and of_rows:
@@ -436,6 +440,12 @@ for g in games:
     g["heim"], g["gast"] = rn.get(g["heim"], g["heim"]), rn.get(g["gast"], g["gast"])
     for f in FIELDS:
         g.setdefault(f, None)
+
+# 3. Liga 2021/22: Türkgücü München schied im März 2022 aus, alle Spiele wurden annulliert und zählen nicht
+_vorher = len(games)
+games = [g for g in games if not (g["land"] == "Deutschland" and g["liga"] == 3 and g["saison"] == "2021/22"
+                                  and "Türkgücü München" in (g["heim"], g["gast"]))]
+print("3. Liga annullierte Spiele entfernt (Türkgücü München):", _vorher - len(games))
 
 games.sort(key=lambda g: (list(LAENDER).index(g["land"]), g["datum"], g["heim"]))
 seen, uniq = set(), []
@@ -750,7 +760,7 @@ for _l in ["Belgien", "Spanien", "Deutschland", "Italien", "Frankreich", "Nieder
 if IMPORT: LAND_QUELLEN["Türkei"] = LAND_QUELLEN["Türkei"] + ["tff"]
 FEHLT = {
     "Spanien": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
-    "Deutschland": "2. Liga 2026/27: ab September aus OpenLigaDB (über open-matchday) mit Halbzeit, Ecken, Karten und Schüssen, aber ohne Quoten. 3. Liga: Ergebnisse und Halbzeit (OpenLigaDB, ergänzt und korrigiert mit openfootball), keine Ecken, Karten und Quoten. 3. Liga 2021/22 enthält auch die später annullierten Spiele von Türkgücü München.",
+    "Deutschland": "3. Liga: Ergebnisse und Halbzeit (OpenLigaDB, ergänzt und korrigiert mit openfootball), keine Quoten; Ecken und Karten erst für einzelne Spiele ab Dezember 2026 (open-matchday). 3. Liga 2021/22 ohne die annullierten Spiele von Türkgücü München.",
     "Italien": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
     "Frankreich": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
     "Niederlande": "2. Liga (Eerste Divisie): 2021/22 bis 2024/25 Ergebnisse und Halbzeit (openfootball), 2024/25 ohne die letzten Spiele; 2025/26 fehlt; 2026/27 nur Ergebnisse (open-matchday).",
