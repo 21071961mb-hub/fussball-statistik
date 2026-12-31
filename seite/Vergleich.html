@@ -201,6 +201,17 @@
     .group select{max-width:100%}
   }
 
+  /* Oto-Kupon */
+  .otPlus{color:#14713d;font-weight:800}.otMinus{color:#b3261e;font-weight:800}
+  #otOut h3{margin:20px 0 6px}
+  .otS{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}
+  .otS summary{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:10px 12px;cursor:pointer}
+  .otS summary b.otN{min-width:80px}
+  .otL{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:7px 12px;font-size:14px}
+  .otL>div{flex:1;min-width:0}
+  .otL .otZ{flex:0 0 22px;text-align:center;font-weight:800}
+  .otRi{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;background:#fff0c2;color:#5c4300}
+  .otRi.si{background:#dff3e4;color:#14532d}
   /* Kommende Spiele + Spielschein */
   .uebenHinweis{background:#fff8d6;border-left:4px solid #e0b800;border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px}
   h3.koTag{margin:18px 0 6px;font-size:16px;color:var(--green);text-transform:capitalize}
@@ -442,6 +453,7 @@
   <button data-go="national"><span class="ic">👕</span><span>Nationalmannschaft</span></button>
   <button data-go="vergleich"><span class="ic">⚔️</span><span>Team-Analyse</span></button>
   <button data-go="kommende"><span class="ic">🗓️</span><span>Kommende Spiele</span></button>
+  <button data-go="oto"><span class="ic">🤖</span><span>Oto-Kupon</span></button>
   <button data-go="scheine"><span class="ic">🎟️</span><span>Meine Spielscheine</span></button>
   <button data-go="spieltage"><span class="ic">📅</span><span>Spieltag-Übersicht</span></button>
   <button data-go="suche"><span class="ic">🔍</span><span>Suche</span></button>
@@ -557,6 +569,15 @@
     <div id="koOut" style="margin-top:10px"></div>
   </section>
   <aside id="koSchein" class="leer" data-tab="kommende"></aside>
+
+  <section class="card" id="otBox" data-tab="oto">
+    <h2>Oto-Kupon</h2>
+    <p class="muted" style="margin-top:0">Das Programm spielt an jedem Spieltag selbst 5 Scheine zu 100 Lira mit 5 bis 10 Spielen aus Europa. So sehen wir, wie gut unsere Statistik Spiele vorhersagt.</p>
+    <p class="muted">Ab 8 Spielen ist es ein Systemschein: Schon ab 5 richtigen Tipps kommt etwas zurück. Die 100 Lira verteilen sich auf alle Kombinationen.</p>
+    <p class="uebenHinweis">🎓 <span>Nur Spielgeld, kein echtes Geld. Die Tipps stehen vor dem Anstoß fest und werden danach nicht mehr geändert.</span></p>
+    <div class="group" id="otWahl" style="margin:8px 0 12px"></div>
+    <div id="otOut"></div>
+  </section>
 
   <section class="card" id="ssBox" data-tab="scheine">
     <h2>Meine Spielscheine</h2>
@@ -1320,6 +1341,7 @@ init();
 <script src="auffaellig.js"></script>
 <script src="modell.js"></script>
 <script src="national.js"></script>
+<script src="oto.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

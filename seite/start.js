@@ -57,6 +57,7 @@
     "Alte Spiele seit 2000 mit Quoten": ["Old matches since 2000 with odds", "Anciens matchs depuis 2000 avec cotes", "Partidos antiguos desde 2000 con cuotas", "2000'den beri oranlı eski maçlar", "Vecchie partite dal 2000 con quote"],
     "Wer pfeift, und wie viele Karten gibt es dabei?": ["Who referees, and how many cards do they show?", "Qui arbitre, et combien de cartons ?", "¿Quién arbitra y cuántas tarjetas saca?", "Kim yönetiyor, kaç kart çıkıyor?", "Chi arbitra e quanti cartellini mostra?"],
     "Bis wann reichen die Daten?": ["How far does the data go?", "Jusqu'où vont les données ?", "¿Hasta cuándo llegan los datos?", "Veriler hangi tarihe kadar?", "Fino a quando arrivano i dati?"],
+    "Jeden Spieltag 5 automatische Scheine mit Kasse": ["5 automatic slips every matchday, with balance", "5 tickets automatiques par jour de match, avec la caisse", "5 boletos automáticos cada día de partidos, con caja", "Her maç günü 5 otomatik kupon ve kasa", "5 schedine automatiche ogni giorno di gara, con cassa"],
     "Berechnete Chancen für kommende Spiele": ["Calculated chances for upcoming matches", "Chances calculées pour les matchs à venir", "Probabilidades calculadas de próximos partidos", "Gelecek maçlar için hesaplanan olasılıklar", "Probabilità calcolate per le prossime partite"],
     "Ergebnisse, mit denen kaum jemand gerechnet hat": ["Results hardly anyone expected", "Des résultats que presque personne n'attendait", "Resultados que casi nadie esperaba", "Neredeyse kimsenin beklemediği sonuçlar", "Risultati che quasi nessuno si aspettava"],
     "Ausgabe": ["Edition", "Édition", "Edición", "Yıl", "Edizione"],
@@ -146,6 +147,7 @@
     ["schiri", "🟨", "Schiedsrichter", "Wer pfeift, und wie viele Karten gibt es dabei?"],
     ["modell", "🧮", "Modell", "Berechnete Chancen für kommende Spiele"],
     ["auffaellig", "🔎", "Auffällige Spiele", "Ergebnisse, mit denen kaum jemand gerechnet hat"],
+    ["oto", "🤖", "Oto-Kupon", "Jeden Spieltag 5 automatische Scheine mit Kasse"],
     ["scheine", "🎟️", "Meine Spielscheine", "Deine gespeicherten Übungs-Scheine"],
     ["stand", "📊", "Datenstand", "Bis wann reichen die Daten?"]];
   const NUR_LAND = ["uebersicht", "vergleich", "spieltage", "national"];         // brauchen ein Land, gibt es nicht für „alle Länder“
