@@ -19,7 +19,7 @@ def meta(fn):
         return "Österreich", (1 if "1-bundesliga" in b else 2)
     land = {"azerbaijan": "Aserbaidschan", "czech-republic": "Tschechien", "norway": "Norwegen",
             "slovakia": "Slowakei", "ukraine": "Ukraine",
-            "netherlands": "Niederlande", "portugal": "Portugal", "de2": "Deutschland"}[b.split("_")[0]]
+            "netherlands": "Niederlande", "portugal": "Portugal", "de2": "Deutschland", "de3": "Deutschland"}[b.split("_")[0]]
     liga = int(re.search(r"(\d)\.txt$", b).group(1))
     return land, liga
 

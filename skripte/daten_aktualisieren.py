@@ -278,6 +278,46 @@ if OLG and os.path.exists(OLG):
             keys.add((s["datum"], h, a)); neu[nr] += 1
     print("OpenLigaDB neu:", dict(neu))
 
+# ---------- openfootball: 3. Liga ergänzen und korrigieren ----------
+# OpenLigaDB hat in der 3. Liga Lücken (2022/23 fehlen rund 240 Spiele) und einzelne falsche Endstände, Halbzeiten und Termine
+# (z. B. Osnabrück – Magdeburg 14.05.2022: 0:0 statt 1:5). Bei Abweichungen gilt openfootball.
+OFDE = os.environ.get("OFDE_JSON")
+if OFDE and os.path.exists(OFDE):
+    of3 = [g for g in json.load(open(OFDE, encoding="utf-8")) if g["liga"] == 3 and g["datum"] <= stamp_today]
+    da3 = [g for g in games if g["land"] == "Deutschland" and g["liga"] == 3]
+    zeile = lambda g: (g["datum"], g["heim"], g["gast"], {"toreH": g["toreH"], "toreA": g["toreA"], "htH": None})
+    omap3 = learn_map([zeile(g) for g in of3], [zeile(g) for g in da3], use_ht=False)
+    ziel = collections.Counter(omap3.values())
+    omap3 = {k: v for k, v in omap3.items() if ziel[v] == 1}          # zwei Quellnamen mit gleichem Ziel sind unsicher
+    paar = {(g["saison"], g["heim"], g["gast"]): g for g in da3}      # jede Paarung gibt es je Saison genau einmal
+    zahl, unbekannt = collections.Counter(), set()
+    for s in of3:
+        h, a = omap3.get(s["heim"]), omap3.get(s["gast"])
+        if not h or not a:
+            unbekannt |= {n for n in (s["heim"], s["gast"]) if n not in omap3}
+            continue
+        hh, ha = s["htH"], s["htA"]
+        if hh is None and s["toreH"] == 0 and s["toreA"] == 0:
+            hh = ha = 0
+        g = paar.get((s["saison"], h, a))
+        if g is None:
+            g = {"land": "Deutschland", "liga": 3, "saison": s["saison"], "datum": s["datum"], "heim": h, "gast": a,
+                 "toreH": s["toreH"], "toreA": s["toreA"], "htH": hh, "htA": ha}
+            games.append(g); paar[(s["saison"], h, a)] = g; zahl["neu"] += 1
+            continue
+        if (g["toreH"], g["toreA"]) != (s["toreH"], s["toreA"]):
+            print("  3. Liga Endstand korrigiert:", s["datum"], h, "–", a, f"{g['toreH']}:{g['toreA']} -> {s['toreH']}:{s['toreA']}")
+            g["toreH"], g["toreA"] = s["toreH"], s["toreA"]
+            g["htH"], g["htA"] = hh, ha
+            zahl["Endstand"] += 1
+        elif hh is not None and (g["htH"], g["htA"]) != (hh, ha):
+            g["htH"], g["htA"] = hh, ha
+            zahl["Halbzeit"] += 1
+        if g["datum"] != s["datum"]:
+            g["datum"] = s["datum"]
+            zahl["Datum"] += 1
+    print("openfootball 3. Liga:", dict(zahl), "| Vereine ohne Zuordnung:", sorted(unbekannt) or "keine")
+
 # ---------- Zusatz-Importe (Gemini-Import/…, Format aus AUFGABE_GEMINI.md) ----------
 import glob, unicodedata, re as _re
 PRUEF = []
@@ -351,7 +391,8 @@ for (land, liga), rows in sorted(by_ll.items()):
     # zwei Quellnamen mit gleichem Ziel sind unsicher – außer sie stehen in der von Hand geprüften Liste
     targets = collections.Counter(v[0] for v in how.values() if not v[1].startswith("Liste"))
     probleme, neu, alt, ausgelassen = [], 0, 0, 0
-    exkeys = {(g["datum"], g["heim"], g["gast"]) for g in ex}
+    exkeys = {(g["datum"], g["heim"], g["gast"]): g for g in ex}
+    ergaenzt = 0
     per_team = collections.Counter()
     for r in rows:
         d = r["Datum"]
@@ -367,7 +408,16 @@ for (land, liga), rows in sorted(by_ll.items()):
         if err:
             probleme.append(f"{d} {r['Heimteam']} – {r['Gastteam']}: {err}"); continue
         if d <= last or (d, h, a) in exkeys:
-            alt += 1; continue
+            alt += 1
+            # 2. Bundesliga: das Ergebnis kommt zuerst aus OpenLigaDB (nur Tore) -> Ecken, Karten und Schüsse hier nachtragen
+            g = exkeys.get((d, h, a))
+            if land == "Deutschland" and g and g["liga"] == liga and (g["toreH"], g["toreA"]) == (th, ta) and g.get("eckenH") is None:
+                for f, sp in [("ecken", "Ecken"), ("gelb", "Gelb"), ("rot", "Rot"), ("schuesse", "Schuesse"), ("aufsTor", "AufsTor")]:
+                    wh, wa = _i(r.get(sp + "_Heim")), _i(r.get(sp + "_Gast"))
+                    if wh is not None and wa is not None and g.get(f + "H") is None:
+                        g[f + "H"], g[f + "A"] = wh, wa
+                ergaenzt += g.get("eckenH") is not None
+            continue
         if targets[h] > 1 or targets[a] > 1:
             ausgelassen += 1; continue
         g = {"land": land, "liga": liga, "saison": r["Saison"], "datum": d, "heim": h, "gast": a, "toreH": th, "toreA": ta, "htH": hh, "htA": ha,
@@ -375,11 +425,11 @@ for (land, liga), rows in sorted(by_ll.items()):
              "rotH": _i(r["Rot_Heim"]), "rotA": _i(r["Rot_Gast"]), "quote1": _f(r["Quote_1"]), "quoteX": _f(r["Quote_X"]), "quote2": _f(r["Quote_2"])}
         if g["htH"] is None and th == 0 and ta == 0:
             g["htH"], g["htA"] = 0, 0
-        games.append(g); exkeys.add((d, h, a)); neu += 1
+        games.append(g); exkeys[(d, h, a)] = g; neu += 1
         per_team[h] += 1; per_team[a] += 1
     PRUEF.append({"land": land, "liga": liga, "dateien": sorted({r["_datei"] for r in rows}), "zeilen": len(rows), "neu": neu, "schon_da": alt,
                   "fehler": probleme, "unklar": ausgelassen, "namen": how, "spiele_je_team": (min(per_team.values()), max(per_team.values())) if per_team else None})
-    print("Import", land, liga, "neu", neu, "schon da", alt, "Fehler", len(probleme), "unklar", ausgelassen)
+    print("Import", land, liga, "neu", neu, "schon da", alt, "Fehler", len(probleme), "unklar", ausgelassen, "ergänzt", ergaenzt)
 
 for g in games:
     rn = RENAME.get(g["land"], {})
@@ -693,12 +743,12 @@ for land in ["Österreich", "Tschechien", "Slowakei", "Ukraine", "Aserbaidschan"
 LAND_QUELLEN["Norwegen"] = ["xg", "of"]
 LAND_QUELLEN["Niederlande"] = ["fd", "of"]
 LAND_QUELLEN["Portugal"] = ["fd", "of"]
-LAND_QUELLEN["Deutschland"] = LAND_QUELLEN["Deutschland"] + ["olg"]
+LAND_QUELLEN["Deutschland"] = LAND_QUELLEN["Deutschland"] + ["olg", "of"]
 for _l in ["Belgien", "Spanien", "Deutschland", "Italien", "Frankreich", "Niederlande", "Portugal", "Türkei", "Griechenland", "Österreich", "Norwegen", "Tschechien", "Slowakei", "Ukraine", "Schottland", "Russland"]:
     if IMPORT: LAND_QUELLEN[_l] = LAND_QUELLEN[_l] + ["om"]
 FEHLT = {
     "Spanien": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
-    "Deutschland": "2. Liga 2026/27: ab September aus OpenLigaDB (über open-matchday) mit Halbzeit, Ecken und Karten, aber ohne Quoten.",
+    "Deutschland": "2. Liga 2026/27: ab September aus OpenLigaDB (über open-matchday) mit Halbzeit, Ecken, Karten und Schüssen, aber ohne Quoten. 3. Liga: Ergebnisse und Halbzeit (OpenLigaDB, ergänzt und korrigiert mit openfootball), keine Ecken, Karten und Quoten. 3. Liga 2021/22 enthält auch die später annullierten Spiele von Türkgücü München.",
     "Italien": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
     "Frankreich": "2. Liga 2026/27: ab September nur Ergebnisse (open-matchday), ohne Halbzeit, Ecken, Karten und Quoten.",
     "Niederlande": "2. Liga (Eerste Divisie): 2021/22 bis 2024/25 Ergebnisse und Halbzeit (openfootball), 2024/25 ohne die letzten Spiele; 2025/26 fehlt; 2026/27 nur Ergebnisse (open-matchday).",
