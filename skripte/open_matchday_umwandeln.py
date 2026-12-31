@@ -5,7 +5,7 @@ import csv, os, sys, glob
 SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
 MAP = {"BEL_1": ("Belgien", "Belgien"), "BEL_2": ("Belgien", "Belgien"), "ESP_2": ("Spanien", "Spanien"), "FRA_2": ("Frankreich", "Frankreich"),
-       "GER_2": ("Deutschland", "Deutschland"), "ITA_2": ("Italien", "Italien"), "NED_2": ("Niederlande", "Niederlande"),
+       "GER_2": ("Deutschland", "Deutschland"), "GER_3": ("Deutschland", "Deutschland"), "ITA_2": ("Italien", "Italien"), "NED_2": ("Niederlande", "Niederlande"),
        "POR_2": ("Portugal", "Portugal"), "TUR_2": ("Türkei", "Tuerkei"), "GRE_2": ("Griechenland", "Griechenland"),
        "AUT_1": ("Österreich", "Oesterreich"), "CZE_1": ("Tschechien", "Tschechien"), "NOR_1": ("Norwegen", "Norwegen"),
        "SVK_1": ("Slowakei", "Slowakei"), "UKR_1": ("Ukraine", "Ukraine"),
