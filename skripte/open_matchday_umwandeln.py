@@ -10,7 +10,7 @@ MAP = {"BEL_1": ("Belgien", "Belgien"), "BEL_2": ("Belgien", "Belgien"), "ESP_2"
        "AUT_1": ("Österreich", "Oesterreich"), "CZE_1": ("Tschechien", "Tschechien"), "NOR_1": ("Norwegen", "Norwegen"),
        "SVK_1": ("Slowakei", "Slowakei"), "UKR_1": ("Ukraine", "Ukraine"),
        "SCO_2": ("Schottland", "Schottland"), "RUS_1": ("Russland", "Russland")}
-COLS = "Land;Liga;Saison;Datum;Heimteam;Gastteam;Tore_Heim;Tore_Gast;HZ_Heim;HZ_Gast;Ecken_Heim;Ecken_Gast;Gelb_Heim;Gelb_Gast;Rot_Heim;Rot_Gast;Quote_1;Quote_X;Quote_2;Quelle_URL".split(";")
+COLS = "Land;Liga;Saison;Datum;Heimteam;Gastteam;Tore_Heim;Tore_Gast;HZ_Heim;HZ_Gast;Ecken_Heim;Ecken_Gast;Gelb_Heim;Gelb_Gast;Rot_Heim;Rot_Gast;Quote_1;Quote_X;Quote_2;Quelle_URL;Schuesse_Heim;Schuesse_Gast;AufsTor_Heim;AufsTor_Gast".split(";")
 for fn in sorted(glob.glob(os.path.join(SRC, "*.csv"))):
     b = os.path.basename(fn)
     code = b[:5]
@@ -29,5 +29,6 @@ for fn in sorted(glob.glob(os.path.join(SRC, "*.csv"))):
         for r in rows:
             w.writerow([land, liga, saison, r["date"], r["home"], r["away"], r["ft_home"], r["ft_away"], r["ht_home"], r["ht_away"],
                         r["home_corners"], r["away_corners"], r["home_yellow"], r["away_yellow"], r["home_red"], r["away_red"],
-                        "", "", "", url + f" (Quelle: {r['source']})"])
+                        "", "", "", url + f" (Quelle: {r['source']})",
+                        r.get("home_shots", ""), r.get("away_shots", ""), r.get("home_target", ""), r.get("away_target", "")])
     print(os.path.basename(out), len(rows))
