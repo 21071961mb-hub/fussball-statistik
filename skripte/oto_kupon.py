@@ -2,16 +2,18 @@
 Aufruf: python oto_kupon.py <roh-ordner> <daten-ordner> <oto.bin>
 Liest daten/kommende.json (kommende_bauen.py) und die CSV-Dateien in <roh>, schreibt daten/oto.json.
 
-Regeln (Boylu, 31.12.2026): an jedem Spieltag 5 Scheine zu 100 Lira mit 5 bis 10 Spielen, nur Europa, viele Unterwetten, 50 % Risiko.
-- 50 % Risiko = auf jedem Schein ist die Hälfte der Tipps sicher (Quote 1,30-1,60), die andere Hälfte riskant (1,70-2,60).
-  Bei ungerader Zahl ist ein Tipp mehr sicher. Dazu wie beim Otoganyan: Die Wahrscheinlichkeit startet als 50 % Statistik + 50 % Markt.
+Regeln (Boylu, 31.12.2026): an jedem Spieltag 5 Scheine zu 100 Lira mit 5 bis 10 Spielen, nur Europa, viele Unterwetten.
+- Keine Quote unter 1,60. Auf jedem Schein hat ein Spiel (ab 8 Spielen zwei) eine hohe Quote von 3,80 bis 5,50, wenn der Tag das hergibt.
 - Es gibt 6 Größen (5-10), aber 5 Scheine: jeden Tag setzt reihum eine Größe aus. Weniger als 5 Spiele am Tag: kein Schein.
-- Scheine mit 5 bis 7 Spielen sind Kombis (alles muss stimmen). Ab 8 Spielen ist es ein Systemschein: alle Kombinationen aus 5, 6, ... bis
-  n Spielen (10 Spiele = 638 Kolonnen). Die 100 Lira werden gleich auf die Kolonnen verteilt. Mit 5 richtigen Tipps kommt also schon etwas zurück.
+- Jeder Schein ist ein System "2 aus n": alle Zweier-Kombinationen (10 Spiele = 45 Kolonnen), die 100 Lira gleich verteilt.
+  Grund: Der Buchmacher behält bei jedem Tipp rund 5-8 %. In einer Kombination multipliziert sich das. Die ersten Scheine (Kombis und
+  Systeme ab 5 Richtigen) bekamen in der Rückprüfung nur 59-85 von 100 Lira zurück, die neuen Scheine 83-93.
+- Auswahl: Sieg/Unentschieden/Niederlage nach Werte.ausgang() und echter Quote. Tipps mit geschätzter Quote sorgen für Abwechslung.
 - Tipps werden vor dem Anstoß einmal festgeschrieben und nie mehr geändert, nur abgerechnet (<oto.bin>, verschlüsselt, jede Änderung mit Zeitstempel in Git).
 
 Zwei Wahrscheinlichkeiten je Tipp:
   p  = unsere Statistik: Angriffs- und Abwehrwerte jedes Vereins für Tore je Halbzeit und Ecken, nur aus Spielen VOR dem Tag, ohne Quoten,
+       (Ausnahme Sieg/Unentschieden/Niederlage: korrigierte Quoten + Form, Werte.ausgang),
        danach mit der Lern-Matrix (Klasse Matrix) in Richtung Vergleichswert korrigiert.
   pm = Vergleichswert ohne unsere Statistik: aus den Quoten der Buchmacher (Tore) oder dem Liga-Durchschnitt (Ecken).
 Quoten: Sieg/Unentschieden/Niederlage und Über/Unter 2,5 sind echt, wenn die Quelle sie liefert. Für Halbzeiten, Ecken usw. gibt es keine
@@ -27,13 +29,17 @@ from modell_welt import DIV_LAND, NEU_LAND, ganz, iso, lies_csv, tipps_lesen, ti
 START = "2026-12-31"      # davor: Rückprüfung, ab hier echte Vorhersagen
 EINSATZ = 100
 GROESSEN = (5, 6, 7, 8, 9, 10)
-SICHER, RISIKO = (1.30, 1.60), (1.70, 2.60)   # nie Mini-Quoten um 1,10
-SYSTEM_AB, SYSTEM_VON = 8, 5                  # ab 8 Spielen Systemschein: alle Kombinationen ab 5 Spielen
+TOEPFE = ((1.60, 3.70), (3.80, 5.50))   # Quoten: normal und hoch. Nie unter 1,60
+SYSTEM = 2                # jeder Schein ist ein System: alle 2er-Kombinationen. Je länger die Kombination, desto öfter verdient der Buchmacher mit
+LERN_AB = "2021-07-01"
 MARGE = 0.08
+GESCHAETZT = 0.08         # ein Vorsprung bei geschätzter Quote zählt nur wenig: Ob ein echter Buchmacher so viel zahlt, wissen wir nicht
 VERFALL = 10              # Tage ohne Ergebnis -> Tipp zählt mit Quote 1,00 (wie beim Buchmacher)
-MIN_TEAM = 6
+MIN_TEAM = 15
 NICHT_EUROPA = {"Argentinien", "Brasilien", "China", "Japan", "Mexiko", "USA", "Europa"}
 RATE = {"t1": 0.035, "t2": 0.035, "tg": 0.035, "ec": 0.02}   # Lerngeschwindigkeit der Vereinswerte
+AUSGANG = ((-0.0810, (1.2269, 0.1189, -0.0088, -0.1541)),    # Heimsieg gegen Unentschieden
+           (-0.0687, (0.1216, 1.2244, 0.0573, 0.0886)))       # Gastsieg gegen Unentschieden
 STREU_EC = 1.15           # Ecken streuen etwas stärker als Poisson
 
 
@@ -95,7 +101,8 @@ class Werte:
     """Läuft Spiel für Spiel mit. Je Verein ein Angriffs- und ein Abwehrwert für Tore 1./2. Halbzeit, Tore gesamt und Ecken."""
 
     def __init__(self):
-        self.a, self.d, self.n, self.liga, self.nl = {}, {}, {}, {}, {}
+        self.a, self.d, self.n, self.liga = {}, {}, {}, {}
+        self.kurz, self.lang = {}, {}
 
     def _mittel(self, art, liga):
         start = {"t1": (0.65, 0.52), "t2": (0.82, 0.68), "tg": (1.5, 1.22), "ec": (5.4, 4.5)}[art]
@@ -121,7 +128,27 @@ class Werte:
         l = self.liga.get((art, liga), (0.0, 0.0, 0))
         self.liga[(art, liga)] = (l[0] + x, l[1] + y, l[2] + 1)
 
+    def ausgang(self, w, land, h, g):
+        """Chancen auf Sieg/Unentschieden/Niederlage: Quoten der Buchmacher (w, ohne Marge), korrigiert um ihre bekannte Verzerrung
+        (Favoriten gewinnen etwas öfter, als die Quote sagt) und die Form der Vereine gegenüber den Quoten. Die festen Gewichte sind aus europäischen Spielen 2003-2018 gelernt und an 2018-2026 geprüft."""
+        h, g = (land, h), (land, g)
+        d = lambda t: t.get(h, 0.0) - t.get(g, 0.0)
+        x = (math.log(w[0] / w[1]), math.log(w[2] / w[1]), d(self.kurz), d(self.lang))
+        e = [math.exp(c0 + sum(c * v for c, v in zip(cs, x))) for c0, cs in AUSGANG]
+        n = 1 + sum(e)
+        return e[0] / n, 1 / n, e[1] / n
+
+    def _form(self, s):
+        """Form = besser oder schlechter als nach den Quoten erwartet"""
+        if s.get("q1") and s.get("qX") and s.get("q2"):
+            w = [1 / s["q1"], 1 / s["qX"], 1 / s["q2"]]
+            y = (s["th"] > s["ta"]) - (s["th"] < s["ta"]) - (w[0] - w[2]) / sum(w)
+            for t, v in (((s["land"], s["heim"]), y), ((s["land"], s["gast"]), -y)):
+                self.kurz[t] = 0.85 * self.kurz.get(t, 0.0) + 0.15 * v
+                self.lang[t] = 0.97 * self.lang.get(t, 0.0) + 0.03 * v
+
     def lernen(self, s):
+        self._form(s)
         b = (s["div"], s["land"], s["heim"], s["gast"])
         self._dazu("tg", *b, s["th"], s["ta"])
         if s["hh"] is not None:
@@ -132,7 +159,12 @@ class Werte:
 
 
 def sorte_von(pm):
-    return "s" if pm >= 0.58 else "r"
+    return "s" if pm >= 0.36 else "r"        # s = normale Quote, r = mittlere und hohe Quote
+
+
+def hohe(n):
+    """So viele Tipps mit hoher Quote (rund 4 bis 5) kommen auf einen Schein."""
+    return 1 if n < 8 else 2
 
 
 class Matrix:
@@ -146,7 +178,7 @@ class Matrix:
 
     def lernen(self, moegliche, spiel):
         for m, l, t, p, pm, _ in moegliche:
-            if p <= pm or not 0.3 <= pm <= 0.85:
+            if p <= pm or not 0.12 <= pm <= 0.65:
                 continue
             ok = treffer({"m": m, "l": l, "t": t}, spiel)
             if ok is None:
@@ -180,7 +212,7 @@ def maerkte(W, g):
         out.append((markt, linie, ja, p, pm, qj))
         out.append((markt, linie, nein, 1 - p, 1 - pm, qn))
 
-    for t, p, pm in zip("1X2", ausgang(S), w):
+    for t, p, pm in zip("1X2", W.ausgang(w, *b[1:]), w):
         out.append(("1X2", None, t, p, float(pm), g["q" + t]))
     for l in (1.5, 2.5, 3.5):
         beide("OU", l, "O", "U", float(S[SUMME > l].sum()), float(M[SUMME > l].sum()), *((g.get("o25"), g.get("u25")) if l == 2.5 else ()))
@@ -210,7 +242,7 @@ def groessen(tag):
 
 
 def system(n):
-    return list(range(SYSTEM_VON, n + 1)) if n >= SYSTEM_AB else [n]
+    return [SYSTEM]
 
 
 def auszahlung(e, sys_, werte):
@@ -223,54 +255,52 @@ def auszahlung(e, sys_, werte):
 
 
 def kandidaten(W, M, spiele):
-    sicher, risiko = [], []
+    """Je Topf (normal, hoch) alle Tipps, die unsere Statistik wahrscheinlicher findet als der Vergleichswert."""
+    out = [[] for _ in TOEPFE]
     for g in spiele:
         for m, l, t, p, pm, q in maerkte(W, g):
             p = pm + M.vertrauen(m, pm) * (p - pm)
             echt = bool(q)
             if not echt:
                 q = round((1 - MARGE) / max(p, pm, 0.02), 2)
-            if p < pm or p <= 0:        # nur Tipps, die unsere Statistik wahrscheinlicher findet als der Vergleichswert
+            if p < pm:
                 continue
-            topf = sicher if SICHER[0] <= q <= SICHER[1] else risiko if RISIKO[0] <= q <= RISIKO[1] else None
-            if topf is not None:
-                topf.append({"g": g, "m": m, "l": l, "t": t, "p": round(float(p), 4), "pm": round(float(pm), 4), "q": round(float(q), 2), "echt": echt})
-    return sicher, risiko
+            for topf, (von, bis) in zip(out, TOEPFE):
+                if von <= q <= bis:
+                    topf.append({"g": g, "m": m, "l": l, "t": t, "p": round(float(p), 4), "pm": round(float(pm), 4), "q": round(float(q), 2), "echt": echt,
+                                 "wert": p * q / (1 - MARGE) - 1 if echt else min(p / pm - 1, 0.20) * GESCHAETZT})
+    return out
 
 
 def scheine(W, M, spiele, tag):
-    sicher, risiko = kandidaten(W, M, spiele)
-    da = {c["g"]["id"] for c in sicher + risiko}
+    toepfe = kandidaten(W, M, spiele)
+    da = {c["g"]["id"] for topf in toepfe for c in topf}
     if len(da) < min(GROESSEN):
         return []
     rnd, je_spiel, je_tipp, out = random.Random(tag), {}, {}, []
     for n in groessen(tag):
         n = min(n, len(da))
         legs, dabei, art = [], set(), {}
-        ziel = {"r": n // 2, "s": n - n // 2}
-        for i in range(n):
-            sorte = "r" if (i % 2 and ziel["r"]) or not ziel["s"] else "s"
-            for versuch in (sorte, "s" if sorte == "r" else "r"):     # zu wenig Auswahl: andere Sorte nehmen
-                pool = [c for c in (risiko if versuch == "r" else sicher) if c["g"]["id"] not in dabei]
+
+        def punkte(c):
+            k = (c["g"]["id"], c["m"], c["l"], c["t"])
+            return (c["wert"] - 0.5 * je_tipp.get(k, 0) - 0.06 * je_spiel.get(c["g"]["id"], 0) - 0.05 * art.get(c["m"], 0)
+                    + 0.02 * rnd.random())
+        for wunsch in [1] * hohe(n) + [0] * (n - hohe(n)):       # seltene hohe Quoten zuerst
+            for i in (wunsch, 1 - wunsch):                              # zu wenig Auswahl: anderen Topf nehmen
+                pool = [c for c in toepfe[i] if c["g"]["id"] not in dabei]
                 if pool:
                     break
             if not pool:
                 break
-            def punkte(c):
-                k = (c["g"]["id"], c["m"], c["l"], c["t"])
-                return (min(c["p"] - c["pm"], 0.10) - 0.5 * je_tipp.get(k, 0) - 0.06 * je_spiel.get(c["g"]["id"], 0) - 0.05 * art.get(c["m"], 0)
-                        + 0.02 * rnd.random())
             c = max(pool, key=punkte)
-            k = (c["g"]["id"], c["m"], c["l"], c["t"])
+            g, k = c["g"], (c["g"]["id"], c["m"], c["l"], c["t"])
             je_tipp[k] = je_tipp.get(k, 0) + 1
-            je_spiel[k[0]] = je_spiel.get(k[0], 0) + 1
+            je_spiel[g["id"]] = je_spiel.get(g["id"], 0) + 1
             art[c["m"]] = art.get(c["m"], 0) + 1
-            dabei.add(k[0])
-            if ziel[versuch]:
-                ziel[versuch] -= 1
-            g = c["g"]
+            dabei.add(g["id"])
             legs.append({"land": g["land"], "liga": g.get("ligaName") or g["div"], "datum": g["datum"], "zeit": g.get("zeit"), "heim": g["heim"], "gast": g["gast"],
-                         "m": c["m"], "l": c["l"], "t": c["t"], "p": c["p"], "pm": c["pm"], "q": c["q"], "echt": c["echt"], "r": versuch == "r"})
+                         "m": c["m"], "l": c["l"], "t": c["t"], "p": c["p"], "pm": c["pm"], "q": c["q"], "echt": c["echt"], "r": i})
         if len(legs) < min(GROESSEN):
             continue
         legs.sort(key=lambda x: (x["zeit"] or x["datum"], x["heim"]))
@@ -363,7 +393,7 @@ def bilanz(tage):
                 "z": round((ok - sum(x["pm"] for x in l)) / math.sqrt(var), 2) if var else 0}
     beweis = {"gesamt": zeile("gesamt", fertige), "tore": zeile("tore", [x for x in fertige if x["m"] != "EC"])}   # Ecken extra: Vergleich nur mit dem Liga-Durchschnitt
     beweis["markt"] = [zeile(m, l) for m in ("1X2", "OU", "BTTS", "H1", "H2", "HR", "EC") if (l := [x for x in fertige if x["m"] == m])]
-    beweis["sorte"] = [zeile(n, l) for n, r in (("s", False), ("r", True)) if (l := [x for x in fertige if x["r"] == r])]
+    beweis["sorte"] = [zeile(n, l) for n, r in (("normal", 0), ("hoch", 1)) if (l := [x for x in fertige if x["r"] == r])]
     echt = [x for x in fertige if x["echt"]]
     beweis["echt"] = {"n": len(echt), "zurueck": round(sum(x["q"] for x in echt if x["ok"]), 2)}
     return {"kasse": k, "groessen": [gr[n] for n in sorted(gr)], "beweis": beweis, "monate": [mo[m] for m in sorted(mo, reverse=True)]}
@@ -468,8 +498,7 @@ def festschreiben(tage, W, M, kommend, jetzt):
 def main(roh, daten, datei):
     jetzt = datetime.datetime.now(datetime.timezone.utc)
     heute = jetzt.date()
-    saison = heute.year if heute.month >= 7 else heute.year - 1
-    spiele = alle_spiele(roh, f"{min(saison - 1, 2025)}-07-01", rename_tabelle())
+    spiele = alle_spiele(roh, LERN_AB, rename_tabelle())
     erg = nach_paarung(spiele)
     alt = rueckpruefung(spiele, "2025-10-01", START)
     abrechnen(alt, erg, datetime.date.max)
