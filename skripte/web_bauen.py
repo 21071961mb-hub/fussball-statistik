@@ -92,7 +92,16 @@ mp = os.path.join(DATEN, "modell.json")
 tp = os.path.join(DATEN, "turniere.json")  # Turniere für die Hauptseite (optional: fehlt die Datei, zeigt die Hauptseite nur die Länder)
 turniere = lies(tp) if os.path.exists(tp) else '{"turniere":[],"teams":{}}'
 np = os.path.join(DATEN, "national.json")  # Nationalmannschaften (optional: fehlt die Datei, gibt es den Bereich nicht)
-national = lies(np) if os.path.exists(np) else '{"teams":{},"iso":{}}'
+national = json.loads(lies(np)) if os.path.exists(np) else {"teams": {}, "iso": {}}
+# Alte Aufstellungen: fest im Ordner historie/, neue Turniere kommen aus national.json dazu. Sie liegen in einer eigenen Datei; die Seite weiß nur, welche Spiele eine haben.
+hp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "historie", "aufstellungen.json")
+historie = {**(json.loads(lies(hp))["spiele"] if os.path.exists(hp) else {}), **national.pop("neu", {})}
+national.pop("lagen", None)
+turniere = json.loads(turniere)
+for T in turniere["turniere"]:
+    for s in (s for a in T["ausgaben"] for s in a["spiele"] if T["art"] == "land" and "|".join(s[:3]) in historie):
+        s.append(1)
+print("Aufstellungen:", len(historie))
 op = os.path.join(DATEN, "oto.json")  # Oto-Kupon (optional: fehlt die Datei, zeigt die Seite einen Hinweis)
 oto = lies(op) if os.path.exists(op) else "null"
 modell = lies(mp) if os.path.exists(mp) else '{"spiele":[]}'
@@ -119,7 +128,7 @@ html = html.replace("</head>", HANDY_CSS)
 
 assert TRENNER not in html
 html += TRENNER + json.dumps({"spiele": spalten(spiele), "kommende": json.loads(kommende), "auffaellig": json.loads(auffaellig),
-                              "modell": json.loads(modell), "turniere": json.loads(turniere), "national": json.loads(national), "oto": json.loads(oto)}, ensure_ascii=False, separators=(",", ":"))
+                              "modell": json.loads(modell), "turniere": turniere, "national": national, "oto": json.loads(oto)}, ensure_ascii=False, separators=(",", ":"))
 
 anleitung = lies(os.path.join(SEITE, "Anleitung.html"))
 
@@ -141,6 +150,8 @@ for name, inhalt, titel in [("Vergleich", html, "Fußball-Statistik"),
     with open(os.path.join(ZIEL, name + ".html"), "w", encoding="utf-8") as fh:
         fh.write(seite)
 
+with open(os.path.join(ZIEL, "inhalt", "historie.bin"), "wb") as fh:  # alte Aufstellungen, werden erst beim Öffnen eines Spiels geladen
+    fh.write(verschluesseln(json.dumps({"spiele": historie}, ensure_ascii=False, separators=(",", ":"))))
 archiv = os.path.join(DATEN, "archiv.json")
 if os.path.exists(archiv):  # Spielarchiv (optional): gleich verschlüsselt, wird erst beim Suchen geladen
     with open(os.path.join(ZIEL, "inhalt", "archiv.bin"), "wb") as fh:

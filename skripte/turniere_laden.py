@@ -38,7 +38,8 @@ def holen(pfad):
 
 # ---------- 1) Nationalmannschaften ----------
 LAND_TURNIERE = [("wm", "FIFA World Cup"), ("em", "UEFA Euro"), ("nations", "UEFA Nations League"), ("copa", "Copa América"),
-                 ("afrika", "African Cup of Nations"), ("asien", "AFC Asian Cup"), ("gold", "Gold Cup"), ("ozeanien", "Oceania Nations Cup")]
+                 ("afrika", "African Cup of Nations"), ("asien", "AFC Asian Cup"), ("gold", "Gold Cup"), ("ozeanien", "Oceania Nations Cup"),
+                 ("konfed", "Confederations Cup"), ("concacaf", "CONCACAF Championship")]
 # Turniere, die später gespielt wurden, als sie heißen: (Turnier, Jahr des ersten Spiels) -> Name der Ausgabe
 UMBENANNT = {("em", "2021"): "2020 (2021)", ("afrika", "2022"): "2021 (2022)", ("afrika", "2024"): "2023 (2024)", ("asien", "2024"): "2023 (2024)"}
 # Länder wie in der Quelle -> ISO-Code (für Flagge und übersetzten Namen); ohne Eintrag bleibt der Name der Quelle ohne Flagge

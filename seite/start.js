@@ -21,6 +21,7 @@
     "Afrika-Cup": ["Africa Cup of Nations", "Coupe d'Afrique", "Copa África", "Afrika Uluslar Kupası", "Coppa d'Africa"],
     "Asien-Cup": ["Asian Cup", "Coupe d'Asie", "Copa Asiática", "Asya Kupası", "Coppa d'Asia"],
     "Ozeanien-Cup": ["Oceania Nations Cup", "Coupe d'Océanie", "Copa de Oceanía", "Okyanusya Kupası", "Coppa d'Oceania"],
+    "Konföderationen-Pokal": ["Confederations Cup", "Coupe des confédérations", "Copa Confederaciones", "Konfederasyonlar Kupası", "Confederations Cup"], "CONCACAF-Meisterschaft": ["CONCACAF Championship", "Championnat de la CONCACAF", "Campeonato de la CONCACAF", "CONCACAF Şampiyonası", "Campionato CONCACAF"],
     "Südamerika": ["South America", "Amérique du Sud", "Sudamérica", "Güney Amerika", "Sudamerica"],
     "Nord- und Mittelamerika": ["North and Central America", "Amérique du Nord et centrale", "Norte y Centroamérica", "Kuzey ve Orta Amerika", "Nord e Centro America"],
     "Meine Länder": ["My countries", "Mes pays", "Mis países", "Ülkelerim", "I miei paesi"],
@@ -131,7 +132,7 @@
   // ---------- Turniere ----------
   const TURNIERE = [
     ["wm", "🏆", "WM", "Weltmeisterschaft"], ["em", "🏰", "EM", "Europameisterschaft"], ["afrika", "🌍", "Afrika-Cup"], ["copa", "🌎", "Copa América", "Südamerika"], ["asien", "🌏", "Asien-Cup"],
-    ["gold", "🥇", "Gold Cup", "Nord- und Mittelamerika"], ["nations", "🛡️", "Nations League"], ["ozeanien", "🌊", "Ozeanien-Cup"],
+    ["gold", "🥇", "Gold Cup", "Nord- und Mittelamerika"], ["nations", "🛡️", "Nations League"], ["ozeanien", "🌊", "Ozeanien-Cup"], ["konfed", "🤝", "Konföderationen-Pokal"], ["concacaf", "🏅", "CONCACAF-Meisterschaft"],
     ["cl", "⭐", "Champions League"], ["el", "🟠", "Europa League"], ["conf", "🟢", "Conference League"]];
   const TID = Object.fromEntries(TU.turniere.map(T => [T.id, T]));
   const tuName = id => t((TURNIERE.find(x => x[0] === id) || [])[2] || id);
@@ -158,7 +159,7 @@
   function lesen() {
     const p = location.hash.replace(/^#\/?/, "").split("/");
     if (p[0] === "land" && landVon(p[1])) return { ort: "land", land: landVon(p[1]), tab: p[2] === "national" || BEREICHE.some(b => b[0] === p[2]) ? p[2] : "uebersicht" };
-    if (p[0] === "turnier" && TID[p[1]]) { let j = ""; try { j = decodeURIComponent(p[2] || ""); } catch (e) {} return { ort: "turnier", id: p[1], jahr: j }; }
+    if (p[0] === "turnier" && TID[p[1]]) { let j = ""; try { j = decodeURIComponent(p[2] || ""); } catch (e) {} return { ort: "turnier", id: p[1], jahr: j, spiel: p[3] ? decodeURIComponent(p[3]) : "" }; }
     if (p[0] === "alle" && BEREICHE.some(b => b[0] === p[1]) && !NUR_LAND.includes(p[1])) return { ort: "alle", tab: p[1] };
     return { ort: "start" };
   }
@@ -214,7 +215,8 @@
 
   const NA = window.NATIONALTEAM;
   let ligaWunsch = 0;   // Klick auf eine Liga: Spieltag-Übersicht gleich mit dieser Liga öffnen
-  const nationalteam = l => NA.zeichnen($("naBox"), LAND_ISO[l], { esc, flagge, isoName, landname: landName(l) });
+  const naHilfe = { esc, flagge, name: n => teamName({}, n), iso: n => TU.teams[n], tuName };
+  const nationalteam = l => NA.zeichnen($("naBox"), LAND_ISO[l], { esc, flagge, isoName, landname: landName(l), ...naHilfe });
 
   // ---------- Übersicht eines Landes ----------
   function uebersicht(l) {
@@ -255,9 +257,9 @@
     const W = tuWahl, name = n => teamName(T, n), teams = teamsVon(A).sort(nachName(name));
     const mitFl = n => `<span class="tm">${flagge(TU.teams[n], "klein")}<span>${esc(name(n))}</span></span>`;
     const hatRunde = A.spiele.some(s => s[6]);
-    const tabelle = (spiele, mitJahr) => `<div class="tablewrap"><table><tr><th>${t("Datum")}</th>${mitJahr ? `<th>${t("Ausgabe")}</th>` : hatRunde ? `<th>${t("Runde")}</th>` : ""}<th class="l">${t("Heim")}</th><th>${t("Ergebnis")}</th><th class="l">${t("Gast")}</th></tr>` +
+    const tabelle = (spiele, mitJahr) => `<div class="tablewrap"><table><tr><th>${t("Datum")}</th>${mitJahr ? `<th>${t("Ausgabe")}</th>` : hatRunde ? `<th>${t("Runde")}</th>` : ""}<th class="l">${t("Heim")}</th><th>${t("Ergebnis")}</th><th class="l">${t("Gast")}</th>${T.art === "land" ? "<th></th>" : ""}</tr>` +
       spiele.map(s => `<tr><td>${s[0].slice(8, 10)}.${s[0].slice(5, 7)}.${s[0].slice(0, 4)}</td>${mitJahr ? `<td>${esc(s.jahr)}</td>` : hatRunde ? `<td>${runde(s[6])}</td>` : ""}<td class="l">${mitFl(s[1])}</td>` +
-        `<td style="white-space:nowrap"><b>${gespielt(s) ? s[3] + ":" + s[4] : "–"}</b>${s[5] ? ` <small class="muted">${esc(name(s[5] === 1 ? s[1] : s[2]))} ${t("i. E.")}</small>` : ""}</td><td class="l">${mitFl(s[2])}</td></tr>`).join("") + `</table></div>`;
+        `<td style="white-space:nowrap"><b>${gespielt(s) ? s[3] + ":" + s[4] : "–"}</b>${s[5] ? ` <small class="muted">${esc(name(s[5] === 1 ? s[1] : s[2]))} ${t("i. E.")}</small>` : ""}</td><td class="l">${mitFl(s[2])}</td>${T.art === "land" ? `<td>${NA.knopf(id, s.jahr || A.jahr, s)}</td>` : ""}</tr>`).join("") + `</table></div>`;
     const auswahl = A.spiele.filter(s => !W.team || s[1] === W.team || s[2] === W.team);
     const fertig = auswahl.filter(gespielt).slice().reverse(), offen = auswahl.filter(s => !gespielt(s));
     const kachel = (v, l) => `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`;
@@ -267,6 +269,7 @@
       `<h3>${t("Teilnehmer")} (${teams.length})</h3><p class="muted" style="margin-top:0">${t("Tippe auf eine Mannschaft, um nur ihre Spiele zu sehen.")}</p>` +
       `<div class="tmGitter">${teams.map(n => `<button class="tmK${n === W.team ? " on" : ""}" data-team="${esc(n)}" aria-pressed="${n === W.team}">${flagge(TU.teams[n])}<span>${esc(name(n))}</span></button>`).join("")}</div></section>`;
 
+    h += `<section class="card" id="tuElf" hidden></section>`;
     // Spiele (alle oder nur die gewählte Mannschaft)
     const max = 40, zeige = W.alle ? fertig : fertig.slice(0, max);
     h += `<section class="card" id="tuSpiele"><h2>${W.team ? mitFl(W.team) : t("Spiele")}</h2>`;
@@ -277,6 +280,10 @@
         `${kachel((tore / fertig.length).toLocaleString(lang(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }), t("Ø Tore pro Spiel"))}${kachel(pz(fertig.filter(s => s[3] + s[4] > 2).length, fertig.length), t("Über 2,5 Tore"))}${kachel(pz(fertig.filter(s => s[3] && s[4]).length, fertig.length), t("Beide treffen"))}</div>`;
     }
     if (offen.length) h += `<h3>${t("Nächste Spiele")}</h3>${tabelle(offen)}`;
+    if (T.art === "land") {
+      const g = A.spiele.filter(gespielt), n = g.filter(s => s[7]).length;
+      h += `<p class="muted">${NA.t("Mit Aufstellung:")} <b>${n}</b> ${NA.t("von")} <b>${g.length}</b>. ${n ? NA.t("Tippe auf 👕, um beide Mannschaften auf dem Spielfeld zu sehen.") : ""}</p>${NA.abdeckung(T)}`;
+    }
     if (fertig.length) h += `<h3>${t("Letzte Ergebnisse")}</h3>${tabelle(zeige)}` + (zeige.length < fertig.length ? `<p><button class="sec" id="tuAlle">${t("Alle Spiele zeigen")} (${fertig.length})</button></p>` : "");
     if (fertig.some(s => s[5])) h += `<p class="muted">${t("i. E. = Sieger im Elfmeterschießen. Ergebnisse nach Verlängerung, ohne Elfmeterschießen.")}</p>`;
     h += `</section>`;
@@ -299,9 +306,17 @@
       `<div class="tablewrap"><table><tr><th>#</th><th class="l">${t("Mannschaft")}</th><th>${t("Spiele")}</th><th>${t("Siege")}</th><th>${t("Unentschieden")}</th><th>${t("Niederlagen")}</th><th>${t("Tore")}</th><th>${t("Punkte")}</th></tr>` +
       B.map((b, i) => `<tr><td>${i + 1}</td><td class="l">${mitFl(b.team)}</td><td>${b.n}</td><td>${b.s}</td><td>${b.u}</td><td>${b.v}</td><td>${b.t}:${b.g}</td><td><b>${b.p}</b></td></tr>`).join("") + `</table></div></section>`;
     $("tuBox").innerHTML = h + `<p class="muted" style="font-size:12px">${t("Turnierdaten: martj42/international_results und openfootball (beide CC0), open-matchday. Ohne Ecken, Karten und Quoten.")}</p>`;
+    elfZeigen(T, A);
+  }
+  // Aufstellung des Spiels aus der Adresse (#/turnier/em/2000/<Datum|Heim|Gast>)
+  function elfZeigen(T, A) {
+    const o = lesen(), box = $("tuElf"), s = o.spiel && A.spiele.find(x => x.slice(0, 3).join("|") === o.spiel);
+    if (box.hidden = !s) return;
+    NA.spiel(box, s, naHilfe);
   }
   $("tuBox").addEventListener("click", e => {
     const b = e.target.closest("[data-team]"), o = lesen();
+    if (e.target.closest("[data-zu]")) { location.hash = `#/turnier/${o.id}/${encodeURIComponent(o.jahr)}`; return; }
     if (b) {
       tuWahl.team = tuWahl.team === b.dataset.team ? "" : b.dataset.team; tuWahl.alle = false;
       turnier(o.id, o.jahr);
@@ -344,6 +359,7 @@
     else $("info").innerHTML = `${zahl(ALL.length)} ${t("Spiele")} · ${LAENDER.length} ${t("Länder")} · ${$("dsSum").innerHTML}`;
     if (ort !== letzterOrt) {
       tabZeigen(o.tab || o.ort);                    // springt nach oben …
+      if (o.spiel && !$("tuElf").hidden) $("tuElf").scrollIntoView({ block: "start" });  // … bei einer Aufstellung zu ihr …
       if (o.ort === "start") window.scrollTo(0, yStart);  // … außer beim Zurückgehen zur Hauptseite
       letzterOrt = ort;
     }

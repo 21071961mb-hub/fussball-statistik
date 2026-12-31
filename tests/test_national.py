@@ -35,6 +35,25 @@ class Lesen(unittest.TestCase):
         self.assertEqual((stand, trainer), ("2026-11-19", "Sergen Yalçın"))
         self.assertEqual(n.kader("| Coach = Vacant")[2], "")
 
+    def test_position(self):
+        self.assertEqual(n.positionen("| position = [[Defender (association football)#Left-back|Left-back]], [[Winger (association football)|winger]]\n}}"), ["LB", "RW", "LW"])
+
+    def test_schaetzung(self):
+        kader = [[i, p, f"A{i} Name{i}", "", "", 10, 0] for i, p in enumerate(["GK"] * 3 + ["DF"] * 8 + ["MF"] * 6 + ["FW"] * 5)]
+        e = n.schaetzung(kader, [], {"A5 Name5": ["LB"], "A9 Name9": ["RB"]})
+        start = {p[0]: p[2] for p in e["start"]}
+        self.assertEqual((len({p[2] for p in e["start"]}), start["LB"], start["RB"], len(e["bank"])), (11, "A5 Name5", "A9 Name9", 11))
+
+    def test_historie_nur_geprueft(self):
+        import historie_bauen as h
+        t = (KOPF.replace("}}\n", "}}\n", 1).replace("|team2=", "|score=3–2\n|team2=") + seite(0) + "\n" + seite(5))
+        turnier = lambda *tore: {"turniere": [{"id": "wm", "art": "land", "ausgaben": [{"jahr": "2026", "spiele": [["2026-06-25", "Turkey", "United States", *tore, 0, ""]]}]}]}
+        k = "2026-06-25|Turkey|United States"
+        tor = lambda name: [{"date": "2026-06-25", "home_team": "Turkey", "away_team": "United States", "team": "Turkey", "scorer": name, "own_goal": "FALSE"}]
+        self.assertIn(k, h.bauen([("x", t)], turnier(3, 2), tor("Ersatz Tor"))[1])
+        self.assertEqual(h.bauen([("x", t)], turnier(1, 2), [])[1], {})                     # Ergebnis passt nicht
+        self.assertEqual(h.bauen([("x", t)], turnier(3, 2), tor("Unbekannt Fremd"))[1], {})  # Torschütze fehlt in der Aufstellung
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -28,6 +28,7 @@
     if (d.vereine) d.vn = d.vereine.map(norm);
     return d;
   }
+  window.geheimHolen = hole;   // auch für die alten Aufstellungen (national.js)
   function f(i, c) { return A.s[c][i]; }
   // auch für „Kommende Spiele“: dasselbe Archiv nur einmal laden und entschlüsseln
   window.archivHolen = () => (laden = laden || hole()).catch(e => { laden = null; throw e; });
