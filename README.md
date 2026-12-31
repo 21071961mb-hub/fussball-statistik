@@ -23,6 +23,12 @@ Secret `SEITEN_CODE` ändern, dann unter „Actions“ → „Daten aktualisiere
 
 football-data.co.uk (© Joseph Buchdahl, über Char2mant/futbol-veri-aynasi und xgabora/Club-Football-Match-Data), open-matchday (oladeeayo/open-matchday), openfootball, OpenLigaDB, Türkischer Fußballverband TFF (tff.org, türkische 1. Lig).
 
+## Hauptseite, Länder und Turniere
+
+- `seite/start.js`: Hauptseite (Turniere, Lieblingsländer, alle Länder), Übersicht je Land und Turnierseite. Auf einer Länderseite steht das Land in `window.AKT_LAND`; alle Bereiche zeigen dann nur dieses Land. Lieblingsländer liegen nur im Browser (`fb-favoriten`).
+- `skripte/turniere_laden.py` holt die Turniere: Länderspiele von martj42/international_results (CC0), Europapokale von openfootball (CC0), laufende Europapokal-Saison von open-matchday. Es gibt nur Ergebnisse, keine Ecken, Karten und Quoten. Die Europa League und die Conference League 2025/26 fehlen in den Quellen.
+- `seite/flaggen/`: Flaggen aus flag-icons (MIT), auf 120×90 verkleinert. Neues Land: Code in `LAND_ISO` (start.js) eintragen und `<code>.webp` ablegen.
+
 ## Kommende Spiele und Übungs-Spielschein
 
 - `skripte/kommende_bauen.py` lädt jeden Morgen die kommenden Spiele mit Quoten von football-data.co.uk (`fixtures.csv`, `new_league_fixtures.csv`) und die Ergebnisse der letzten Wochen. Daraus entsteht die Seite „Kommende Spiele“.

@@ -6,7 +6,14 @@
   const $ = id => document.getElementById(id);
   const box = $("afBox");
   if (!box) return;
-  const D = window.AUFFAELLIG;
+  const ALLES = window.AUFFAELLIG;
+  let D = ALLES;
+  // Länderseite: überall nur Einträge dieses Landes (Listen, deren Einträge ein Land haben; Vergleichswerte bleiben)
+  function nurLand(x, land) {
+    if (Array.isArray(x)) return x.length && x[0] && x[0].land ? x.filter(e => e.land === land) : x;
+    if (!x || typeof x !== "object") return x;
+    return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, nurLand(v, land)]));
+  }
   const out = $("afOut");
   const LANGS = ["de", "en", "fr", "es", "tr", "it"];
   const li = () => Math.max(0, LANGS.indexOf(document.documentElement.lang || "de"));
@@ -287,7 +294,7 @@
   function bewegung() {
     const B = D.bewegung;
     if (!B || !B.spiele) return `<p class="empty">${t("keineDaten")}</p>`;
-    const vonD = B.spiele.reduce((a, g) => (g.d < a ? g.d : a), "9999");
+    const vonD = ALLES.bewegung.spiele.reduce((a, g) => (g.d < a ? g.d : a), "9999");
     let s = `<p class="muted">${st("bwIntro", dd(vonD), zahl(B.n))}</p><div class="warn">${t("bwNormal")}</div><p class="muted">${t("bwWie")}</p>`;
     s += `<h3>${t("bwTab1")}</h3><div class="tablewrap"><table><tr><th class="l">${t("bwMarkt")}</th><th>${t("bwGefallen")}</th><th>${t("bwTipps")}</th><th>${t("bwEingetr")}</th><th>${t("bwErwFr")}</th><th>${t("bwErwSp")}</th><th>${t("bwRoiFr")}</th><th>${t("bwRoiSp")}</th></tr>`;
     const pm = v => `<td class="${v >= 0 ? "res-S" : "res-N"}">${v > 0 ? "+" : ""}${k1(v.toFixed(1))}</td>`;
@@ -547,6 +554,12 @@
     return s + `</table></div>`;
   }
 
+  window.auffaelligLand = () => {
+    const l = window.AKT_LAND;
+    D = ALLES && l ? nurLand(ALLES, l) : ALLES;
+    filter.land = bwF.land = msF.land = "";
+    zeigen();
+  };
   zeigen();
   // Sprachwechsel: die Seite übersetzt nur feste Texte, darum hier neu zeichnen
   const neu = () => setTimeout(zeigen, 0);

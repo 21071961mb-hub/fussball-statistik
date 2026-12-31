@@ -76,7 +76,7 @@ ENTPACKEN = """(function () {
     return q + ":" + (T[k] ? `W[${q}][i]==null?null:T[${q}][W[${q}][i]]` : `W[${q}][i]`); }).join(",") + "}");
   const A = window.SPIELE = new Array(S.n), R = W.schiri;
   for (let i = 0; i < S.n; i++) { const g = F(W, T, i); if (R && R[i] != null) g.schiri = T.schiri[R[i]]; A[i] = g; }
-  window.KOMMENDE = D.kommende; window.AUFFAELLIG = D.auffaellig; window.MODELL = D.modell; window.FB_DATEN = null;
+  window.KOMMENDE = D.kommende; window.AUFFAELLIG = D.auffaellig; window.MODELL = D.modell; window.TURNIERE = D.turniere; window.FB_DATEN = null;
 })();"""
 TRENNER = "\n<!--FB-DATEN-->\n"
 
@@ -89,6 +89,8 @@ print("Kommende Spiele:", json.loads(kommende).get("spiele", []).__len__())
 ap = os.path.join(DATEN, "auffaellig.json")
 auffaellig = lies(ap) if os.path.exists(ap) else "null"
 mp = os.path.join(DATEN, "modell.json")
+tp = os.path.join(DATEN, "turniere.json")  # Turniere für die Hauptseite (optional: fehlt die Datei, zeigt die Hauptseite nur die Länder)
+turniere = lies(tp) if os.path.exists(tp) else '{"turniere":[],"teams":{}}'
 modell = lies(mp) if os.path.exists(mp) else '{"spiele":[]}'
 
 for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join(SEITE, "i18n.js")))),
@@ -97,6 +99,7 @@ for alt, neu in [('<script src="i18n.js"></script>', inline_js(lies(os.path.join
                  ('<script src="kommende.js"></script>', inline_js(lies(os.path.join(SEITE, "kommende.js")))),
                  ('<script src="auffaellig.js"></script>', inline_js(lies(os.path.join(SEITE, "auffaellig.js")))),
                  ('<script src="modell.js"></script>', inline_js(lies(os.path.join(SEITE, "modell.js")))),
+                 ('<script src="start.js"></script>', inline_js(lies(os.path.join(SEITE, "start.js")))),
                  ('<script src="archiv.js"></script>', inline_js(f"window.ARCHIV_STAND='{STAND}';window.ARCHIV_RUNDEN={RUNDEN};\n"
                                                                   + lies(os.path.join(SEITE, "archiv.js"))))]:
     assert html.count(alt) == 1, alt
@@ -110,7 +113,7 @@ html = html.replace("</head>", HANDY_CSS)
 
 assert TRENNER not in html
 html += TRENNER + json.dumps({"spiele": spalten(spiele), "kommende": json.loads(kommende), "auffaellig": json.loads(auffaellig),
-                              "modell": json.loads(modell)}, ensure_ascii=False, separators=(",", ":"))
+                              "modell": json.loads(modell), "turniere": json.loads(turniere)}, ensure_ascii=False, separators=(",", ":"))
 
 anleitung = lies(os.path.join(SEITE, "Anleitung.html"))
 
@@ -138,6 +141,7 @@ if os.path.exists(archiv):  # Spielarchiv (optional): gleich verschlüsselt, wir
         fh.write(verschluesseln(lies(archiv)))
 if os.path.exists(os.path.join(SEITE, "schiris.bin")):  # Schiedsrichterliste (schon verschlüsselt, siehe schiri_liste_umwandeln.py)
     shutil.copy(os.path.join(SEITE, "schiris.bin"), os.path.join(ZIEL, "inhalt", "schiris.bin"))
+shutil.copytree(os.path.join(SEITE, "flaggen"), os.path.join(ZIEL, "flaggen"))
 shutil.copytree(os.path.join(SEITE, "anleitung-bilder"), os.path.join(ZIEL, "anleitung-bilder"))
 # App-Icon, Manifest (Startbildschirm) und Vorschaubild für WhatsApp/Mail
 if os.path.isdir(os.path.join(SEITE, "app-icon")):

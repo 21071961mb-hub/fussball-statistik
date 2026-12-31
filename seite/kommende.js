@@ -218,12 +218,12 @@
   const offeneSpiele = () => SP.filter(g => !gesperrt(g));
   let LAENDER = [], TAGE = [];
   function filterAufbauen() {
-    const os = offeneSpiele();
-    LAENDER = [...new Set(os.map(g => g.land))].sort((a, b) => a.localeCompare(b, "de"));
+    const fest = window.AKT_LAND, os = offeneSpiele().filter(g => !fest || g.land === fest);  // Länderseite: nur dieses Land
+    LAENDER = fest ? [fest] : [...new Set(os.map(g => g.land))].sort((a, b) => a.localeCompare(b, "de"));
     TAGE = [...new Set(os.map(g => g.datum))].sort();
-    $("koLand").innerHTML = `<option value="">Alle Länder</option>` + LAENDER.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+    $("koLand").innerHTML = (fest ? "" : `<option value="">Alle Länder</option>`) + LAENDER.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
     $("koTag").innerHTML = `<option value="">Alle Tage</option>` + TAGE.map(d => `<option value="${d}">${esc(tagName(d))}, ${dd(d)}</option>`).join("");
-    try { const l = localStorage.getItem("fb-ko-land"); if (l && LAENDER.includes(l)) $("koLand").value = l; } catch (e) {}
+    if (!fest) try { const l = localStorage.getItem("fb-ko-land"); if (l && LAENDER.includes(l)) $("koLand").value = l; } catch (e) {}
     $("koLand").onchange = () => { try { localStorage.setItem("fb-ko-land", $("koLand").value); } catch (e) {} liste(); };
     $("koTag").onchange = liste;
   }
@@ -463,6 +463,7 @@
     };
   }
 
+  window.kommendeLand = () => { filterAufbauen(); liste(); };
   filterAufbauen();
   liste();
   zeichneSchein();

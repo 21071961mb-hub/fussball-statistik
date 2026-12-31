@@ -327,18 +327,82 @@
   @keyframes fxDreh{to{transform:rotate(360deg)}}
   @media(max-width:800px){.fxGol{font-size:18px;padding:9px 14px;bottom:14px}.fxGol.l{left:12px}.fxGol.r{right:12px}.fxBall{font-size:44px}}
   @media (prefers-reduced-motion:reduce){.fxBall,.fxGol{display:none}}
+
+  /* ===== Hauptseite, Länder-Übersicht, Turnierseite (start.js) ===== */
+  #side [hidden]{display:none!important}
+  body[data-ort=start] #side,body[data-ort=turnier] #side,body[data-ort=start] #ortLeiste{display:none}
+  /* Auf einer Länderseite steht das Land fest: alle Länder-Auswahlen ausblenden. #vbWrap wird nur noch dort gezeigt, wo ein Land feststeht. */
+  body.nurLand :is(#vbWrap,#suLaenderZeile,#suPop,.group:has(>:is(#land,#koLand,#arLand,#srLand,#moLand,#afLand,#afBwLand,#afMsLand))){display:none}
+  #ortLeiste{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;font-weight:700;font-size:15px}
+  #ortLeiste a{color:var(--green);text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 0}
+  #ortLeiste a:hover{text-decoration:underline}
+  .ortPf{color:var(--muted);font-weight:400}
+  .fl{display:block;width:44px;height:33px;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px rgba(11,31,23,.16);flex:0 0 auto}
+  .fl.klein{width:24px;height:18px;border-radius:2px;display:inline-block;vertical-align:-4px}
+  .fl0{background:#dfe5df}
+  .lkGitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+  .lk{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+  .lk a{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:10px 0 10px 12px;color:var(--txt);text-decoration:none;font-weight:700;font-size:15px}
+  .lk a span:last-child,.tk b,button.tmK span:last-child{min-width:0;overflow-wrap:break-word;hyphens:auto}
+  .lk:hover{border-color:var(--green2);background:#f3faf5}
+  .lk.gross{background:#fbfdf0;border-color:#d5e58a}
+  .lk.gross .fl{width:80px;height:60px;border-radius:6px}
+  .lk.gross a{font-size:18px;font-weight:800}
+  .favKarte .lkGitter{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  button.stern{background:transparent;color:#8a968f;font-size:24px;line-height:1;width:46px;height:46px;padding:0;flex:0 0 auto}
+  button.stern.an{color:#d99a00}
+  button.stern:hover{background:#eef3ee;color:#d99a00;box-shadow:none!important;transform:none!important}
+  #ortLeiste .stern{width:36px;height:36px;margin-left:-6px}
+  .tkGitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px}
+  .tk{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:12px;border-radius:10px;background:var(--night);color:#fff;text-decoration:none}
+  .tk:hover{background:#12402c}
+  .tk .tkIc{grid-row:1/3;font-size:26px}
+  .tk b{font-size:16px;line-height:1.2;align-self:end}
+  .tk small{color:#b9d8c6;font-size:12px;align-self:start}
+  .bkGitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+  .bk{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--txt);text-decoration:none;background:#fff}
+  .bk:hover{border-color:var(--green2);background:#f3faf5}
+  .bk .bkIc{font-size:24px;width:32px;text-align:center;flex:0 0 auto}
+  .bk b{display:block;font-size:15px}
+  .bk small{color:var(--muted);font-size:13px}
+  .tmGitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+  button.tmK{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;color:var(--txt);border:1px solid var(--line);padding:8px 10px;font-size:14px;min-width:0}
+  button.tmK .fl{width:36px;height:27px}
+  button.tmK:hover{background:#f3faf5;border-color:var(--green2)}
+  button.tmK.on{background:var(--lime);border-color:#9fca10;color:var(--night)}
+  .tm{display:inline-flex;align-items:center;gap:8px}
+  .knopf{display:inline-flex;align-items:center;gap:8px;background:#e3ebe5;border-radius:8px;padding:8px 14px;font-weight:700;color:var(--txt);text-decoration:none}
+  #tuBox select{font-size:15px;padding:7px 8px;border:1px solid #bfc6d1;border-radius:8px;max-width:100%}
+  .tuDuell td{font-size:15px}
+  #tuSpiele,#tuVergleich{scroll-margin-top:12px}
+  #layout a:focus-visible,#layout button:focus-visible{outline:3px solid #1565d8;outline-offset:2px}
+  @media(max-width:800px){
+    .lkGitter,.tkGitter,.tmGitter{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .favKarte .lkGitter,.bkGitter{grid-template-columns:minmax(0,1fr)}
+    .lk:not(.gross) a{padding:9px 0 9px 8px;gap:7px;font-size:13px}
+    .lk:not(.gross) .fl{width:30px;height:23px}
+    .lk:not(.gross) button.stern{width:34px;height:44px;font-size:22px}
+    #startBox .tkGitter{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #startBox .tk{display:flex;flex-direction:column;justify-content:flex-start;text-align:center;gap:2px;padding:9px 5px}
+    #startBox .tk :is(b,small){align-self:center}
+    #startBox .tkZ{display:none}
+    .tk .tkIc{font-size:22px}
+    .tk b{font-size:14px}
+  }
 </style>
 <script src="i18n.js"></script>
 </head>
-<body>
+<body data-ort="start">
 <header>
   <div id="topRight"><a id="helpBtn" href="Anleitung.html" onclick="this.href='Anleitung.html?lang='+(document.documentElement.lang||'de')">📖 <span>Anleitung</span></a><div id="langBox"></div></div>
-  <h1>Fußball – Vereinsvergleich</h1>
+  <h1>Fußball-Statistik</h1>
   <p id="info">Daten werden geladen …</p>
 </header>
 <div id="layout">
 <nav id="side">
   <div class="navt"><span>Menü</span></div>
+  <button data-go="start"><span class="ic">🏠</span><span>Hauptseite</span></button>
+  <button data-go="uebersicht"><span class="ic">🧭</span><span>Übersicht</span></button>
   <button data-go="vergleich"><span class="ic">⚔️</span><span>Vereinsvergleich</span></button>
   <button data-go="kommende"><span class="ic">🗓️</span><span>Kommende Spiele</span></button>
   <button data-go="scheine"><span class="ic">🎟️</span><span>Meine Spielscheine</span></button>
@@ -352,6 +416,10 @@
   <button data-go="auffaellig"><span class="ic">🔎</span><span>Auffällige Spiele</span></button>
 </nav>
 <main>
+  <nav id="ortLeiste"></nav>
+  <div id="startBox" data-tab="start"></div>
+  <div id="ueBox" class="tab-weg" data-tab="uebersicht"></div>
+  <div id="tuBox" class="tab-weg" data-tab="turnier"></div>
   <details class="card" id="dsBox" data-tab="stand" open hidden><summary><b>Datenstand (bis wann reichen die Daten?)</b> <span id="dsSum" class="muted"></span></summary><div id="dsOut" style="overflow-x:auto;margin-top:10px"></div></details>
   <section class="card" data-tab="vergleich spieltage maerkte">
     <div id="vbWrap"><div class="group" style="margin-bottom:12px"><b>Kontinent:</b><span id="vbBtns" style="display:flex;flex-wrap:wrap;gap:8px"></span></div>
@@ -422,7 +490,7 @@
   <section class="card" id="suBox" data-tab="suche">
     <h2>Suche</h2>
     <p class="muted" style="margin-top:0">Wie oft kam etwas vor? Bedingungen frei kombinieren, alle müssen gleichzeitig zutreffen.</p>
-    <div class="suWrap"><div class="group" style="margin-bottom:8px"><b>Land:</b><span id="suLaender" style="display:flex;flex-wrap:wrap;gap:8px"></span></div>
+    <div class="suWrap"><div id="suLaenderZeile" class="group" style="margin-bottom:8px"><b>Land:</b><span id="suLaender" style="display:flex;flex-wrap:wrap;gap:8px"></span></div>
     <div id="suPop" hidden><div class="lpTitel"><span>Land wählen:</span></div><span id="suPopBtns" class="popGrid"></span></div></div>
     <details id="suMehr" class="mehr"><summary><span>Weitere Filter</span> <span class="muted" style="font-weight:400">(<span>Liga</span>, <span>Zeitraum</span>, <span>Phase</span> …)</span></summary>
     <div class="row zr">
@@ -530,11 +598,10 @@ window.zeigeTab = function (t) {
   document.querySelectorAll("[data-tab]").forEach(el => el.classList.toggle("tab-weg", !el.dataset.tab.split(" ").includes(t)));
   document.querySelectorAll("#side [data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === t));
   const akt = document.querySelector(`#side [data-go="${t}"]`); if (akt && window.innerWidth <= 800) akt.scrollIntoView({ inline: "center", block: "nearest" });
-  try { localStorage.setItem("fb-tab", t); } catch (e) {}
   window.scrollTo(0, 0);
 };
 document.querySelectorAll("#side [data-go]").forEach(b => b.onclick = () => zeigeTab(b.dataset.go));
-(function () { let t = "vergleich"; try { t = localStorage.getItem("fb-tab") || t; } catch (e) {} if (!document.querySelector(`#side [data-go="${t}"]`)) t = "vergleich"; zeigeTab(t); })();
+zeigeTab("start");  // start.js stellt danach ein, was in der Adresse steht
 </script>
 <script>
 // Licht folgt der Maus (wie bei GitHub)
@@ -653,7 +720,7 @@ function dsShow() {
   // länger als 200 Tage nichts Neues: keine Winterpause mehr, die Quelle ist stehen geblieben
   const alt = r => r.letztes && (Date.parse(D.stand) - Date.parse(r.letztes)) / 864e5 > 200;
   $("dsOut").innerHTML = `<table><thead><tr><th>Land</th><th>Liga</th><th>Erste Saison</th><th>Letztes Spiel</th><th>Spiele</th><th>Fehlende Saisons</th></tr></thead><tbody>` +
-    D.zeilen.map(r => `<tr><td>${esc(r.land)}</td><td>${esc(r.liga + ". Liga (" + r.name + ")")}</td><td>${r.erste || "–"}</td><td>${r.letztes ? deDate(r.letztes) : "–"}${alt(r) ? ` <span class="alt" style="white-space:nowrap;color:#b45309;font-weight:600">⚠️ <span>veraltet</span></span>` : ""}</td><td>${r.spiele}</td><td>${esc(r.fehlt)}</td></tr>`).join("") +
+    D.zeilen.filter(r => !window.AKT_LAND || r.land === window.AKT_LAND).map(r => `<tr><td>${esc(r.land)}</td><td>${esc(r.liga + ". Liga (" + r.name + ")")}</td><td>${r.erste || "–"}</td><td>${r.letztes ? deDate(r.letztes) : "–"}${alt(r) ? ` <span class="alt" style="white-space:nowrap;color:#b45309;font-weight:600">⚠️ <span>veraltet</span></span>` : ""}</td><td>${r.spiele}</td><td>${esc(r.fehlt)}</td></tr>`).join("") +
     `</tbody></table><p class="muted">„alle“ = für diese Liga gibt es keine freie Quelle, die von diesem PC erreichbar ist.</p><p class="muted" translate="no">Türkiye 1. Lig: TFF (<a href="https://www.tff.org/default.aspx?pageID=563" target="_blank" rel="noopener">tff.org</a>)</p>` +
     (D.zeilen.some(alt) ? `<p class="muted"><span>⚠️ veraltet = die kostenlose Quelle liefert für diese Liga seit über 200 Tagen keine neuen Spiele.</span></p>` : "");
 }
@@ -1201,5 +1268,6 @@ init();
 <script src="kommende.js"></script>
 <script src="auffaellig.js"></script>
 <script src="modell.js"></script>
+<script src="start.js"></script>
 </body>
 </html>

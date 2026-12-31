@@ -77,6 +77,26 @@ jobs:
           python -X utf8 skripte/modell_bauen.py roh/olg.json daten/modell.json || true
           cat daten/Datenstand.md | tail -40
 
+      # Große Turniere für die Hauptseite. Klappt das Laden nicht, wird die letzte gespeicherte Fassung benutzt.
+      - name: Gespeicherte Turniere holen
+        uses: actions/cache/restore@v6
+        with:
+          path: roh/turniere.json
+          key: turniere-${{ github.run_id }}
+          restore-keys: turniere-
+
+      - name: Turniere laden (WM, EM, Europapokale …)
+        run: |
+          python -X utf8 skripte/turniere_laden.py roh/turniere.json || true
+          if [ -f roh/turniere.json ]; then cp roh/turniere.json daten/turniere.json; fi
+
+      - name: Turniere zwischenspeichern
+        if: hashFiles('roh/turniere.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: roh/turniere.json
+          key: turniere-${{ github.run_id }}
+
       # Teil 2: The Odds API (kostenloser Plan). Läuft nur, wenn das Secret ODDS_API_KEY eingetragen ist.
       # Die letzte Antwort wird zwischengespeichert, damit höchstens alle 20 Stunden Abfragen verbraucht werden.
       - name: Gespeicherte Odds-API-Quoten holen

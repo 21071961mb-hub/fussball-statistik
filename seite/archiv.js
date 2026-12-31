@@ -45,14 +45,31 @@
       { const lw = w.slice().sort((x, y) => y.length - x.length)[0]; A.vn.forEach((v, i) => { if (hat(v, lw)) ok.add(i); }); }
     return ok;
   }
+  // Länderauswahl und Vereinsvorschläge; auf einer Länderseite (window.AKT_LAND) steht das Land fest
+  function landListe() {
+    if (!A) return;
+    const sel = $("arLand"), alt = sel.value, fest = window.AKT_LAND;
+    sel.innerHTML = `<option value="">alle Länder</option>` + A.laender.map((l, i) => `<option value="${i}">${esc(l)}</option>`).join("") + (fest ? `<option value="-1"></option>` : "");
+    let namen = A.vereine;
+    if (fest) {
+      const nr = A.laender.indexOf(fest), da = new Set();
+      sel.value = String(nr);  // -1 = dieses Land steht nicht im Archiv, also keine Treffer
+      for (let i = 0; i < A.n; i++) if (A.s.land[i] === nr) { da.add(A.s.heim[i]); da.add(A.s.gast[i]); }
+      namen = [...da].map(i => A.vereine[i]).sort((a, b) => a.localeCompare(b, "de"));
+    } else sel.value = alt;
+    $("arVereine").innerHTML = namen.map(v => `<option value="${esc(v)}">`).join("");
+  }
+  window.archivLand = () => {
+    $("arLand").value = "";
+    ["arA", "arB"].forEach(id => $(id).value = "");
+    $("arOut").innerHTML = "";
+    landListe();
+  };
   // Vorschläge: Archiv schon beim ersten Klick ins Feld laden
   async function vorladen() {
     if (A) return;
     try { A = await (laden = laden || hole()); } catch (e) { laden = null; return; }
-    $("arVereine").innerHTML = A.vereine.map(v => `<option value="${esc(v)}">`).join("");
-    const sel = $("arLand"), vv = sel.value;
-    sel.innerHTML = `<option value="">alle Länder</option>` + A.laender.map((l, i) => `<option value="${i}">${esc(l)}</option>`).join("");
-    sel.value = vv;
+    landListe();
   }
   ["arA", "arB"].forEach(id => $(id).addEventListener("focus", vorladen, { once: true }));
   function land() { const s = $("arLand"); return s.value; }
@@ -62,9 +79,7 @@
       out.innerHTML = `<p class="muted"><span>Spiele werden geladen …</span></p>`;
       try { A = await (laden = laden || hole()); }
       catch (e) { laden = null; out.innerHTML = `<p class="warn"><span>Das Archiv konnte nicht geladen werden.</span></p>`; return; }
-      const sel = $("arLand"), v = sel.value;
-      sel.innerHTML = `<option value="">alle Länder</option>` + A.laender.map((l, i) => `<option value="${i}">${esc(l)}</option>`).join("");
-      sel.value = v;
+      landListe();
     }
     const ta = $("arA").value.trim(), tb = $("arB").value.trim(), von = $("arVon").value, bis = $("arBis").value, l = land();
     if (!ta && !tb && !von && !bis) { out.innerHTML = `<p class="warn"><span>Bitte einen Verein oder ein Datum eingeben.</span></p>`; return; }
@@ -195,6 +210,14 @@
       });
     };
   }
+  // Länderseite: Liste dieses Landes gleich zeigen
+  window.schiriLand = () => {
+    if (!lsel) return;
+    $("srOut").innerHTML = "";
+    if (!window.AKT_LAND) return;
+    lsel.value = window.AKT_LAND;
+    $("srGo").click();
+  };
   ["arA", "arB"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") suche(); }));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && $("arModal")) $("arModal").remove(); });
 })();

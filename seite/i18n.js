@@ -340,6 +340,9 @@
     "Anzahl": ["Count", "Nombre", "Cantidad", "Adet", "Numero"],
     "Vereinsvergleich": ["Club comparison", "Comparaison de clubs", "Comparación de clubes", "Takım karşılaştırması", "Confronto squadre"],
     "Datenstand": ["Data status", "État des données", "Estado de los datos", "Veri durumu", "Stato dei dati"],
+    "Hauptseite": ["Home", "Accueil", "Inicio", "Ana sayfa", "Pagina iniziale"],
+    "Übersicht": ["Overview", "Aperçu", "Resumen", "Genel bakış", "Panoramica"],
+    "Fußball-Statistik": ["Football statistics", "Statistiques de football", "Estadísticas de fútbol", "Futbol istatistikleri", "Statistiche di calcio"],
     "Menü": ["Menu", "Menu", "Menú", "Menü", "Menu"],
     "Schiedsrichter (optional):": ["Referee (optional):", "Arbitre (facultatif) :", "Árbitro (opcional):", "Hakem (isteğe bağlı):", "Arbitro (facoltativo):"],
     "Schiedsrichter": ["Referee", "Arbitre", "Árbitro", "Hakem", "Arbitro"],
@@ -616,7 +619,7 @@
     try { localStorage.setItem("fb-lang", code); } catch (e) {}
     document.documentElement.lang = code;
     busy = true; trNode(document.body); busy = false;
-    document.title = T("Fußball – Vereinsvergleich");
+    document.title = T("Fußball-Statistik");
     document.querySelectorAll(".langbtn").forEach(b => b.classList.toggle("on", b.dataset.lang === code));
   }
   window.I18N = { setLang, T, LANGS, NAMES };

@@ -47,7 +47,7 @@
   const lands = new Set();
   const years = [...new Set(ALL.map(g => g.datum.slice(0, 4)))].sort();
   const seasons = [...new Set(ALL.map(g => g.saison))].sort();
-  const teams = [...new Set(ALL.flatMap(g => [g.heim, g.gast]))].sort((a, b) => a.localeCompare(b, "de"));
+  let teams = [];
 
   const _vbs = (typeof VERBAENDE !== "undefined" ? VERBAENDE : [["UEFA", "Europa (UEFA)"]]);
   const _vv = l => (window.VERBAND || {})[l] || "UEFA";
@@ -83,8 +83,19 @@
   $("suMonat").innerHTML = MONATE.map((m, i) => `<option value="${String(i + 1).padStart(2, "0")}">${m}</option>`).join("");
   $("suSaison").innerHTML = seasons.map(s => `<option>${s}</option>`).join("");
   $("suSaison").value = seasons[seasons.length - 1];
-  $("suTeams").innerHTML = teams.map(t => `<option value="${esc(t)}">`).join("");
-  $("suSchiris").innerHTML = [...new Set(ALL.map(g => g.schiri).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de")).map(t => `<option value="${esc(t)}">`).join("");
+  function vorschlaege(spiele) {
+    const sortiert = a => [...new Set(a)].sort((x, y) => x.localeCompare(y, "de")), opt = l => l.map(t => `<option value="${esc(t)}">`).join("");
+    teams = sortiert(spiele.flatMap(g => [g.heim, g.gast]));
+    $("suTeams").innerHTML = opt(teams);
+    $("suSchiris").innerHTML = opt(sortiert(spiele.map(g => g.schiri).filter(Boolean)));
+  }
+  vorschlaege(ALL);
+  // Länderseite: nur dieses Land (null = wieder alle)
+  function setLand(l) {
+    lands.clear(); if (l) lands.add(l);
+    zu(); malen(); vorschlaege(l ? ALL.filter(g => g.land === l) : ALL);
+    $("suTeam").value = ""; $("suSchiri").value = ""; $("suOut").innerHTML = "";
+  }
   const zr = () => {
     const m = $("suZr").value;
     for (const [id, on] of [["suZrJahr", m === "jahr"], ["suZrSaison", m === "saison"], ["suZrMonat", m === "monat"], ["suZrDatum", m === "datum"], ["suZrN", m === "jahre"]]) $(id).hidden = !on;
@@ -230,5 +241,5 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   $("suGo").onclick = suche;
-  window.SUCHE = { suche, condRow, lands };
+  window.SUCHE = { suche, condRow, lands, setLand };
 })();
