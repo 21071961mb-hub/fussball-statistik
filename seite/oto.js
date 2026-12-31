@@ -53,12 +53,16 @@
     const M = {};
     (O.matrix || []).forEach(z => { M[z.m + z.s] = z; });
     const zelle = z => !z || z.n < 30 ? `<td class="muted">–</td>` : `<td style="background:rgba(174,225,36,${(z.v * 0.75).toFixed(2)})"><b>${Math.round(z.v * 100)} %</b><br><small>${z.n.toLocaleString("de-DE")} ${sp("geprüft")}<br>${sp("Mehr Treffer")}: ${vz(100 * (z.ok - z.pm) / z.n, z1)} %</small></td>`;
-    return `<h3>Lern-Matrix</h3><p class="muted">Nach jedem Spiel prüft das Programm alle möglichen Tipps. Je Wettart lernt es, wie sehr es unserer Statistik glauben darf. Start war 50 %. Die nächsten Scheine benutzen diese Werte.</p>` +
-      tab(["Wettart", `${sp("Vertrauen")}: ${sp("sicher")}`, `${sp("Vertrauen")}: ${sp("riskant")}`], Object.keys(ART).map(m => `<tr><td class="l">${ART[m]}</td>${zelle(M[m + "s"])}${zelle(M[m + "r"])}</tr>`));
+    const LEHRE = ["Zu lange Kombinationen: Der Anteil des Buchmachers multipliziert sich mit jedem Spiel. Jetzt zählen Zweier-Kombinationen.",
+      "Zu viele kleine Quoten: Jetzt keine Quote unter 1,60 und auf jedem Schein, wenn möglich, 1 bis 2 Spiele mit Quote 4 bis 5.",
+      "Zu viel Vertrauen bei Toren: Die Buchmacher wissen dort schon, was wir wissen. Jetzt lernt die Matrix aus allen Spielen seit 2021.",
+      "Quoten ungeprüft übernommen: Favoriten gewinnen etwas öfter, als die Quote sagt. Jetzt rechnen wir das und die Form der Vereine mit ein."];
+    return `<h3>Was wir aus den Fehlern gelernt haben</h3><ul>${LEHRE.map(x => `<li>${x}</li>`).join("")}</ul><h3>Lern-Matrix</h3><p class="muted">Nach jedem Spiel prüft das Programm alle möglichen Tipps. Je Wettart lernt es, wie sehr es unserer Statistik glauben darf. Start war 50 %. Die nächsten Scheine benutzen diese Werte.</p>` +
+      tab(["Wettart", `${sp("Vertrauen")}: ${sp("normale Quote")}`, `${sp("Vertrauen")}: ${sp("hohe Quote")}`], Object.keys(ART).map(m => `<tr><td class="l">${ART[m]}</td>${zelle(M[m + "s"])}${zelle(M[m + "r"])}</tr>`));
   }
   // Ein Schein wie ein gespielter Wettschein: jedes Spiel mit Wettart, Tipp, Quote und Ergebnis, unten Einsatz und Gewinn
   function schein(s, i, tag) {
-    const istSys = s.sys.length > 1, quote = s.legs.reduce((a, x) => a * (x.ok === -1 ? 1 : x.q), 1), richtig = s.legs.filter(x => x.ok === 1).length, fertig = s.legs.filter(x => x.ok != null).length;
+    const istSys = s.sys.length > 1 || s.sys[0] < s.n, quote = s.legs.reduce((a, x) => a * (x.ok === -1 ? 1 : x.q), 1), richtig = s.legs.filter(x => x.ok === 1).length, fertig = s.legs.filter(x => x.ok != null).length;
     const [kl, st] = !s.st ? ["o", "Läuft noch"] : s.st === "g" ? ["g", "Schein gewonnen"] : s.st === "t" ? ["t", "Teilweise zurück"] : ["v", "Verloren"];
     const erg = x => {
       if (!x.erg) return `<span class="btWart">${sp(x.ok === -1 ? "Ausgefallen, zählt mit 1,00" : "Ergebnis folgt")}</span>`;
@@ -66,7 +70,7 @@
       return `<b class="btErg">${e[0]}:${e[1]}</b>` + (e[2] != null ? ` <small>(${sp("HZ")} ${e[2]}:${e[3]})</small>` : "") + (e[4] != null ? ` <small>· ${e[4]} ${sp("Ecken")}</small>` : "");
     };
     const zeile = (n, v, k) => `<div class="btZ${k || ""}">${sp(n)}<b>${v}</b></div>`;
-    return `<article class="bt bt-${kl}"><header><div><b>${sp("Schein")} ${tag.slice(8, 10)}${tag.slice(5, 7)}${tag.slice(2, 4)}-${i + 1}</b><small>${s.n} ${sp("Spiele")} · ${istSys ? `${sp("System")} ${s.sys[0]}–${s.n}` : sp("Kombi")}</small></div><span class="btSt">${st}</span></header>` +
+    return `<article class="bt bt-${kl}"><header><div><b>${sp("Schein")} ${tag.slice(8, 10)}${tag.slice(5, 7)}${tag.slice(2, 4)}-${i + 1}</b><small>${s.n} ${sp("Spiele")} · ${istSys ? `${sp("System")} ${s.sys.length > 1 ? s.sys[0] + "–" : s.sys[0] + "/"}${s.n}` : sp("Kombi")}</small></div><span class="btSt">${st}</span></header>` +
       `<ol>` + s.legs.map(x => `<li class="${x.ok === 1 ? "ja" : x.ok === 0 ? "nein" : ""}"><span class="btH">${x.ok === 1 ? "✓" : x.ok === 0 ? "✗" : x.ok === -1 ? "↩" : "•"}</span><div>` +
         `<small class="muted">${x.datum.slice(8, 10)}.${x.datum.slice(5, 7)}. ${esc(uhr(x.zeit))} · ${sp(esc(x.land))} · ${esc(x.liga)}</small><div class="btM"><b>${esc(x.heim)} – ${esc(x.gast)}</b></div>` +
         `<div class="btT">${sp(ART[x.m])}: <b>${tipp(x)}</b></div><div class="btR">${erg(x)}</div></div><span class="btQ">${x.echt ? "" : "≈ "}${z2(x.q)}</span></li>`).join("") + `</ol><footer>` +
