@@ -57,6 +57,10 @@
   .bar{display:inline-block;width:60px;height:8px;background:#eceff4;border-radius:4px;margin-right:6px;vertical-align:middle;overflow:hidden}
   .bar span{display:block;height:100%}
   table.season td,table.season th{padding:4px 6px;font-size:12px}
+  .trZ{all:unset;display:block;box-sizing:border-box;width:100%;min-width:44px;padding:2px 0;text-align:center;cursor:pointer;color:inherit}
+  .trZ small{display:block;font-size:10.5px;font-weight:400;opacity:.8;white-space:nowrap}
+  .trZ:hover b,.trZ.an b{text-decoration:underline}
+  .trZ:focus-visible,.trZ.an{outline:2px solid #0b7a43;outline-offset:1px;border-radius:3px}
   .zr input[type=date],.zr select,.zr input[type=number]{font-size:13px;padding:3px}
   .empty{color:var(--muted);font-style:italic}
   .muted{color:var(--muted)}
@@ -479,12 +483,17 @@
 
   <section class="card" data-tab="maerkte">
     <h2>Wettmärkte – Trend</h2>
-    <p class="muted" style="margin-top:0">Gilt für das gewählte Land, die Liga, die Saisons, den Zeitraum, die Phase und die Spieltage von oben.</p>
+    <p class="muted" style="margin-top:0">Wie oft kam etwas vor? Wähle einen Verein, sonst zählen alle Spiele der Liga zusammen. Saisons und Zeitraum stellst du oben unter „Weitere Filter“ ein.</p>
     <div class="row">
+      <div class="group"><b>Liga:</b><select id="trLiga"></select></div>
+      <div class="group"><b>Verein:</b><select id="trTeam"></select></div>
+      <div class="group" id="trWoBox" hidden><b>Wo:</b><select id="trWo"><option value="">heim oder auswärts</option><option value="h">nur heim</option><option value="a">nur auswärts</option></select></div>
       <div class="group"><b>Markt:</b><select id="trGruppe"></select></div>
       <div class="group"><b>Zeile =</b><select id="trBy"><option value="spieltag">Spieltag</option><option value="monat">Monat</option><option value="saison" selected>Saison</option><option value="jahr">Jahr</option></select></div>
     </div>
+    <p id="trWas" style="margin:12px 0 0"></p>
     <div id="trOut" style="margin-top:10px"></div>
+    <div id="trSpiele" style="margin-top:14px"></div>
   </section>
 
   <section class="card" id="suBox" data-tab="suche">
@@ -757,6 +766,9 @@ function init() {
   document.querySelectorAll("#zrMode, #zrN, #zrJahr, #zrMonat, #zrMonJahr, #zrVon, #zrBis").forEach(el => el.addEventListener("change", zrChanged));
   $("trGruppe").innerHTML = marketGroups(null).map((g, i) => `<option value="${i}">${g.name}</option>`).join("");
   $("trGruppe").addEventListener("change", trendShow); $("trBy").addEventListener("change", trendShow);
+  $("trTeam").addEventListener("change", trendShow); $("trWo").addEventListener("change", trendShow);
+  $("trLiga").addEventListener("change", () => { $("liga").value = $("trLiga").value; $("liga").dispatchEvent(new Event("change")); });
+  $("trOut").addEventListener("click", ev => { const b = ev.target.closest(".trZ"); if (b) trendSpiele(+b.dataset.z); });
   document.querySelectorAll("#liga, #phase, #stVon, #stBis").forEach(el => el.addEventListener("change", trendShow));
   document.querySelectorAll("#liga, #nform, #phase, #stVon, #stBis").forEach(el => el.addEventListener("change", () => { if (lastA && lastB) run(); }));
 }
@@ -910,9 +922,12 @@ function trendKey(g, by) {
   const po = g.phase === "Play-offs";
   return [(po ? "P" : "R") + String(g.spieltag).padStart(3, "0"), (po ? "Play-off " : "Spieltag ") + g.spieltag];
 }
-function renderTrend(gs, groupIdx, by) {
-  const gr = marketGroups(null)[groupIdx];
-  const objsAll = gs.map(g => P(g));
+let trZellen = [];   // je Zahl in der Tabelle: welche Spiele dahinterstehen
+const pz = st => `${Math.round(st.p)} %`;
+function renderTrend(gs, groupIdx, by, team) {
+  trZellen = [];
+  const gr = marketGroups(team)[groupIdx];
+  const objsAll = gs.map(g => P(g, team));
   const rows = groupRows(gr, [{ objs: objsAll }]);
   const any = rows.some(([, f, kind]) => cellStat(f, objsAll, kind));
   if (!gs.length) return `<p class="empty">Keine Spiele mit diesen Filtern.</p>`;
@@ -920,16 +935,28 @@ function renderTrend(gs, groupIdx, by) {
   const groups = new Map();
   for (const g of gs) { const [k, lab] = trendKey(g, by); if (!groups.has(k)) groups.set(k, { lab, gs: [] }); groups.get(k).gs.push(g); }
   const keys = [...groups.keys()].sort();
-  const pc = (f, objs, kind) => { const st = cellStat(f, objs, kind); if (!st) return `<td>–</td>`;
-    if (st.avg != null) return `<td>${st.avg.toFixed(2).replace(".", ",")}</td>`;
-    return `<td style="background:rgba(31,111,209,${(st.p / 100 * 0.55).toFixed(2)})" title="${st.k}/${st.n}">${Math.round(st.p)}</td>`; };
-  let s = `<div class="tablewrap"><table class="season"><tr><th class="l">${{ spieltag: "Spieltag", monat: "Monat", saison: "Saison", jahr: "Jahr" }[by]}</th><th>Spiele</th>${rows.map(r => `<th>${esc(r[0])}</th>`).join("")}</tr>`;
-  for (const k of keys) {
-    const objs = groups.get(k).gs.map(g => P(g));
-    s += `<tr><td class="l">${groups.get(k).lab}</td><td>${objs.length}</td>${rows.map(([, f, kind]) => pc(f, objs, kind)).join("")}</tr>`;
-  }
-  s += `<tr style="font-weight:700"><td class="l">Gesamt</td><td>${objsAll.length}</td>${rows.map(([, f, kind]) => pc(f, objsAll, kind)).join("")}</tr>`;
-  return s + `</table></div><p class="muted">Werte in Prozent der Spiele je Zeile (Quoten: Durchschnitt). Je dunkler, desto häufiger. Maus auf eine Zahl zeigt Treffer/Spiele. 1 = Heimsieg, 2 = Auswärtssieg.</p>`;
+  const zelle = ([label, f, kind], lab, spiele, objs) => {
+    const st = cellStat(f, objs, kind); if (!st) return `<td>–</td>`;
+    const i = trZellen.push({ label, f, kind, lab, spiele, st }) - 1;
+    const bg = st.avg != null ? "" : ` style="background:rgba(31,111,209,${(st.p / 100 * 0.55).toFixed(2)})"`;
+    return `<td${bg}><button type="button" class="trZ" data-z="${i}">${st.avg != null ? `<b>${st.avg.toFixed(2).replace(".", ",")}</b>` : `<b>${pz(st)}</b><small>${st.k}/${st.n}</small>`}</button></td>`; };
+  const zeile = (lab, spiele, stil) => { const objs = spiele.map(g => P(g, team));
+    return `<tr${stil}><td class="l">${lab}</td><td>${objs.length}</td>${rows.map(r => zelle(r, lab, spiele, objs)).join("")}</tr>`; };
+  return `<div class="tablewrap"><table class="season"><tr><th class="l">${{ spieltag: "Spieltag", monat: "Monat", saison: "Saison", jahr: "Jahr" }[by]}</th><th>Spiele</th>${rows.map(r => `<th>${esc(r[0])}</th>`).join("")}</tr>` +
+    keys.map(k => zeile(groups.get(k).lab, groups.get(k).gs, "")).join("") + zeile("Gesamt", gs, ` style="font-weight:700"`) +
+    `</table></div><p class="muted">So liest du es: 35 % und darunter 19/54 heißt, in 19 von 54 Spielen ist es passiert. Klicke auf eine Zahl, dann siehst du die Spiele. Bei weniger als 20 Spielen ist viel Zufall dabei.</p>`;
+}
+// Klick auf eine Zahl: genau die gezählten Spiele, neueste zuerst
+function trendSpiele(i) {
+  const z = trZellen[i], team = $("trTeam").value, MAX = 100; if (!z) return;
+  document.querySelectorAll(".trZ").forEach(b => b.classList.toggle("an", +b.dataset.z === i));
+  const l = z.spiele.map(g => ({ g, v: z.f(P(g, team)) })).filter(x => x.v != null).sort((a, b) => a.g.datum < b.g.datum ? 1 : a.g.datum > b.g.datum ? -1 : 0);
+  const avg = z.kind === "avg";
+  $("trSpiele").innerHTML = `<h3><span>${esc(z.label)}</span> · <span>${z.lab}</span>: <span>${avg ? z.st.avg.toFixed(2).replace(".", ",") : `${z.st.k}/${z.st.n} = ${pz(z.st)}`}</span></h3>` +
+    `<div class="tablewrap"><table><tr><th>Datum</th><th class="l">Heim</th><th>Ergebnis</th><th class="l">Gast</th><th>${avg ? "Quote" : "Passt?"}</th></tr>` +
+    l.slice(0, MAX).map(({ g, v }) => `<tr${!avg && v ? ` style="background:rgba(22,163,74,.13)"` : ""}><td>${deDate(g.datum)}</td><td class="l" translate="no">${esc(g.heim)}</td><td><b>${g.toreH == null ? "–" : `${g.toreH}:${g.toreA}`}</b></td><td class="l" translate="no">${esc(g.gast)}</td><td>${avg ? v.toFixed(2).replace(".", ",") : v ? "✅" : "–"}</td></tr>`).join("") +
+    `</table></div>` + (l.length > MAX ? `<p class="muted">Hier stehen nur die 100 neuesten Spiele.</p>` : "");
+  $("trSpiele").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 // ---------- Zeitraum ----------
@@ -950,7 +977,19 @@ function zrChanged() {
 }
 function trendShow() {
   if (!$("trGruppe").options.length) return;
-  $("trOut").innerHTML = renderTrend(filtered(), +$("trGruppe").value, $("trBy").value);
+  const liga = +$("liga").value, sel = $("trTeam"), alt = sel.value;
+  if ($("trLiga").innerHTML !== $("liga").innerHTML) $("trLiga").innerHTML = $("liga").innerHTML;
+  $("trLiga").value = $("liga").value;
+  const vereine = [...new Set(landGames().filter(g => !liga || g.liga === liga).flatMap(g => [g.heim, g.gast]))].sort((a, b) => a.localeCompare(b, "de"));
+  sel.innerHTML = `<option value="">Alle Vereine</option>` + vereine.map(v => `<option value="${esc(v)}" translate="no">${esc(v)}</option>`).join("");
+  sel.value = vereine.includes(alt) ? alt : "";
+  const team = sel.value, wo = team ? $("trWo").value : "";
+  $("trWoBox").hidden = !team;
+  const gs = filtered().filter(g => !team || (wo !== "a" && g.heim === team) || (wo !== "h" && g.gast === team));
+  const ss = [...new Set(gs.map(g => g.saison))].sort();
+  $("trWas").innerHTML = gs.length ? `<b>Gezählt:</b> <b>${gs.length} Spiele</b> · ${team ? `<span translate="no">${esc(team)}</span> · <span>${{ "": "heim oder auswärts", h: "nur heim", a: "nur auswärts" }[wo]}</span>` : `<span>Alle Vereine</span> · <span>${liga ? esc(ligaName($("land").value, liga)) : "Alle Ligen"}</span>`} · <span>${ss[0]}${ss.length > 1 ? " – " + ss[ss.length - 1] : ""}</span>` : "";
+  $("trSpiele").innerHTML = "";
+  $("trOut").innerHTML = renderTrend(gs, +$("trGruppe").value, $("trBy").value, team || null);
 }
 
 // ---------- Spieltag-Übersicht ----------
