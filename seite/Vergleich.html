@@ -204,14 +204,24 @@
   /* Oto-Kupon */
   .otPlus{color:#14713d;font-weight:800}.otMinus{color:#b3261e;font-weight:800}
   #otOut h3{margin:20px 0 6px}
-  .otS{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}
-  .otS summary{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:10px 12px;cursor:pointer}
-  .otS summary b.otN{min-width:80px}
-  .otL{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:7px 12px;font-size:14px}
-  .otL>div{flex:1;min-width:0}
-  .otL .otZ{flex:0 0 22px;text-align:center;font-weight:800}
-  .otRi{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;background:#fff0c2;color:#5c4300}
-  .otRi.si{background:#dff3e4;color:#14532d}
+  .otTag{margin:10px 0}
+  .otTag>summary{display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px 12px;cursor:pointer;background:#e6efe9;border-radius:8px}
+  .btGitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
+  .bt{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 3px 12px rgba(6,20,14,.12);font-size:14px}
+  .bt header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--night);color:#fff;padding:10px 14px}
+  .bt header small{display:block;color:#c5d3cb}
+  .btSt{font-weight:800;font-size:12px;border-radius:6px;padding:3px 9px;background:#e9edf3;color:#26352c;white-space:nowrap}
+  .bt-g .btSt{background:var(--lime);color:#06140e}.bt-v .btSt{background:#fbdcda;color:#8c1d18}.bt-t .btSt{background:#fff0c2;color:#5c4300}
+  .bt ol{list-style:none;margin:0;padding:0}
+  .bt li{display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+  .bt li>div{flex:1;min-width:0}
+  .btH{flex:0 0 22px;height:22px;line-height:22px;border-radius:50%;text-align:center;font-weight:800;font-size:13px;background:#e9edf3;color:#4a5a50}
+  .bt li.ja .btH{background:#14713d;color:#fff}.bt li.nein .btH{background:#b3261e;color:#fff}
+  .btM{margin:1px 0}.btErg{color:var(--green)}.btWart{font-size:12px;color:var(--muted)}
+  .btQ{font-weight:800;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#f4f7f5;white-space:nowrap}
+  .bt footer{border-top:2px dashed #b9c7be;padding:10px 14px;background:#f8faf8}
+  .btZ{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .btG{font-size:17px;border-top:1px solid var(--line);margin-top:6px;padding-top:7px}
   /* Kommende Spiele + Spielschein */
   .uebenHinweis{background:#fff8d6;border-left:4px solid #e0b800;border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px}
   h3.koTag{margin:18px 0 6px;font-size:16px;color:var(--green);text-transform:capitalize}

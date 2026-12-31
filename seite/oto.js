@@ -56,13 +56,29 @@
     return `<h3>Lern-Matrix</h3><p class="muted">Nach jedem Spiel prüft das Programm alle möglichen Tipps. Je Wettart lernt es, wie sehr es unserer Statistik glauben darf. Start war 50 %. Die nächsten Scheine benutzen diese Werte.</p>` +
       tab(["Wettart", `${sp("Vertrauen")}: ${sp("sicher")}`, `${sp("Vertrauen")}: ${sp("riskant")}`], Object.keys(ART).map(m => `<tr><td class="l">${ART[m]}</td>${zelle(M[m + "s"])}${zelle(M[m + "r"])}</tr>`));
   }
-  function schein(s, i, auf) {
-    const st = !s.st ? sp("offen") : s.st === "g" ? `<span class="otPlus">✓ +${z0(s.aus - s.e)}</span>` : s.st === "t" ? `<span class="otMinus">${sp("teilweise")} ${vz(s.aus - s.e, z0)}</span>` : `<span class="otMinus">✗ ${sp("verloren")}</span>`;
-    const erg = x => !x.erg ? "" : ` · <b>${x.erg[0]}:${x.erg[1]}</b>` + (x.erg[2] != null ? ` (${x.erg[2]}:${x.erg[3]})` : "") + (x.m === "EC" && x.erg[4] != null ? `, ${x.erg[4]} ${sp("Ecken")}` : "");
-    return `<details class="otS"${auf ? " open" : ""}><summary><b class="otN">${sp("Schein")} ${i + 1} · ${s.n} ${sp("Spiele")}</b><span>${s.e} Lira</span><span>${s.sys.length > 1 ? `${sp("System")} ${s.sys[0]}–${s.n}, ${s.kol} ${sp("Kombinationen")}` : sp("Kombi: alles muss stimmen")}</span><span>${sp("Höchstgewinn (alle richtig)")} <b>${z0(s.max)}</b></span>${st}</summary>` +
-      s.legs.map(x => `<div class="otL"><span class="otZ">${x.ok === 1 ? '<span class="otPlus">✓</span>' : x.ok === 0 ? '<span class="otMinus">✗</span>' : x.ok === -1 ? "↩" : "·"}</span>` +
-        `<div><b>${esc(x.heim)} – ${esc(x.gast)}</b>${erg(x)}<br><small class="muted">${esc(uhr(x.zeit))} ${sp(esc(x.land))} · ${sp(ART[x.m])}: </small><b>${tipp(x)}</b> <span class="otRi${x.r ? "" : " si"}">${x.r ? "riskant" : "sicher"}</span>` +
-        ` <small class="muted">${sp("Chance laut Statistik")} ${Math.round(100 * x.p)} %</small></div><b>${x.echt ? "" : "≈ "}${z2(x.q)}</b></div>`).join("") + `</details>`;
+  // Ein Schein wie ein gespielter Wettschein: jedes Spiel mit Wettart, Tipp, Quote und Ergebnis, unten Einsatz und Gewinn
+  function schein(s, i, tag) {
+    const istSys = s.sys.length > 1, quote = s.legs.reduce((a, x) => a * (x.ok === -1 ? 1 : x.q), 1), richtig = s.legs.filter(x => x.ok === 1).length, fertig = s.legs.filter(x => x.ok != null).length;
+    const [kl, st] = !s.st ? ["o", "Läuft noch"] : s.st === "g" ? ["g", "Schein gewonnen"] : s.st === "t" ? ["t", "Teilweise zurück"] : ["v", "Verloren"];
+    const erg = x => {
+      if (!x.erg) return `<span class="btWart">${sp(x.ok === -1 ? "Ausgefallen, zählt mit 1,00" : "Ergebnis folgt")}</span>`;
+      const e = x.erg;
+      return `<b class="btErg">${e[0]}:${e[1]}</b>` + (e[2] != null ? ` <small>(${sp("HZ")} ${e[2]}:${e[3]})</small>` : "") + (e[4] != null ? ` <small>· ${e[4]} ${sp("Ecken")}</small>` : "");
+    };
+    const zeile = (n, v, k) => `<div class="btZ${k || ""}">${sp(n)}<b>${v}</b></div>`;
+    return `<article class="bt bt-${kl}"><header><div><b>${sp("Schein")} ${tag.slice(8, 10)}${tag.slice(5, 7)}${tag.slice(2, 4)}-${i + 1}</b><small>${s.n} ${sp("Spiele")} · ${istSys ? `${sp("System")} ${s.sys[0]}–${s.n}` : sp("Kombi")}</small></div><span class="btSt">${st}</span></header>` +
+      `<ol>` + s.legs.map(x => `<li class="${x.ok === 1 ? "ja" : x.ok === 0 ? "nein" : ""}"><span class="btH">${x.ok === 1 ? "✓" : x.ok === 0 ? "✗" : x.ok === -1 ? "↩" : "•"}</span><div>` +
+        `<small class="muted">${x.datum.slice(8, 10)}.${x.datum.slice(5, 7)}. ${esc(uhr(x.zeit))} · ${sp(esc(x.land))} · ${esc(x.liga)}</small><div class="btM"><b>${esc(x.heim)} – ${esc(x.gast)}</b></div>` +
+        `<div class="btT">${sp(ART[x.m])}: <b>${tipp(x)}</b></div><div class="btR">${erg(x)}</div></div><span class="btQ">${x.echt ? "" : "≈ "}${z2(x.q)}</span></li>`).join("") + `</ol><footer>` +
+      (istSys ? "" : zeile("Gesamtquote", z2(quote))) + zeile("Richtige Tipps", `${richtig} / ${s.n}${fertig < s.n ? ` <small>(${s.n - fertig} ${sp("offen")})</small>` : ""}`) +
+      (istSys ? zeile("Kombinationen", z0(s.kol)) + zeile("Einsatz pro Kombination", z2(s.e / s.kol)) : "") +
+      zeile("Einsatz", z2(s.e) + " ₺") +
+      (s.st ? zeile("Auszahlung", z2(s.aus) + " ₺") + zeile("Plus / Minus", farbe(s.aus - s.e, z2) + " ₺", " btG") : zeile("Höchstgewinn (alle richtig)", z2(s.max) + " ₺", " btG")) + `</footer></article>`;
+  }
+  function spieltag(t, auf) {
+    const fertig = t.s.filter(s => s.st), plus = fertig.reduce((a, s) => a + s.aus - s.e, 0);
+    return `<details class="otTag"${auf ? " open" : ""}><summary><b>${dd(t.d)}</b> <span>${t.s.length} ${sp("Scheine")}</span> <span>${fertig.length ? farbe(plus, z0) + " ₺" : sp("Läuft noch")}</span></summary>` +
+      `<p class="muted" style="margin:6px 0">${sp("Festgeschrieben")}: ${esc(new Date(t.fest).toLocaleString(lang(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</p><div class="btGitter">${t.s.map((s, i) => schein(s, i, t.d)).join("")}</div></details>`;
   }
   let wahl = "live";
   function zeigen() {
@@ -72,8 +88,7 @@
     let h = "";
     if (wahl === "rueck") h = `<p class="muted">Rückprüfung mit vergangenen Spielen seit Oktober 2025: So hätte das Programm gespielt. Jeder Tag kennt nur die Spiele davor.</p>` + kasse(O.rueck) + beweis(O.rueck);
     else if (!hat) h = `<p class="warn"><span>Noch keine Oto-Kupons. Die ersten Scheine kommen am nächsten Tag mit mindestens 5 passenden Spielen.</span></p>`;
-    else h = kasse(L) + O.tage.map((t, i) => `<h3>${dd(t.d)}</h3><p class="muted" style="margin:0">${sp("Festgeschrieben")}: ${esc(new Date(t.fest).toLocaleString(lang(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</p>` +
-      t.s.map((s, j) => schein(s, j, !i && !j)).join("")).join("") + beweis(L);
+    else h = `<h3>Gespielte Scheine</h3>` + O.tage.map((t, i) => spieltag(t, !i)).join("") + kasse(L) + beweis(L);
     out.innerHTML = h + matrix() + `<p class="muted" style="font-size:12px">≈ = geschätzte Quote. Für Halbzeiten, Ecken und einige Tor-Wetten gibt es keine kostenlosen echten Quoten. Wir schätzen sie vorsichtig, mit 8 % Abzug für den Buchmacher.</p>`;
   }
   zeigen();
