@@ -89,6 +89,27 @@ class Scheine(unittest.TestCase):
         b = O.wert_bilanz(tage)
         self.assertEqual((b["scheine"], b["gew"], b["einsatz"], b["zurueck"], b["offen"]), (1, 1, 20, 52.0, len(gut) - 1))
 
+    def test_zeugenwetten(self):
+        """Nur Tipps der Wert-Formel, denen auch die Wettbörse zustimmt. Scheine und Wert-Formel bleiben davon unberührt"""
+        mit = [{**g, "m1": 2.6, "mX": 3.4, "m2": 3.5} for g in kommend()]
+        self.assertEqual(O.zeugenwetten(self.W, mit), [])                                                   # ohne Börsenquote kein Tipp
+        ja, nein = [{**g, "b1": 2.2, "bX": 3.5, "b2": 3.6} for g in mit], [{**g, "b1": 3.2, "bX": 3.4, "b2": 2.4} for g in mit]
+        self.assertEqual(O.zeugenwetten(self.W, nein), [])
+        self.assertEqual(O.zeugenwetten(self.W, [{**g, "div": "T2"} for g in ja]), [])                      # nicht geprüfte Liga
+        gut = O.zeugenwetten(self.W, ja)
+        self.assertEqual([(x["heim"], x["t"], x["q"]) for x in gut], [(x["heim"], x["t"], x["q"]) for x in O.wertwetten(self.W, ja)])
+        a, b = {}, {}
+        n = O.festschreiben(a, self.W, mit, ABEND)
+        self.assertEqual(O.festschreiben(b, self.W, ja, ABEND), n + len(gut))
+        self.assertEqual({k: v for k, v in b["2027-01-02"].items() if k != "z"}, a["2027-01-02"])
+        self.assertEqual(O.bilanz(a), O.bilanz(b))
+        e = {**Abrechnung.E, "zu": {"1": 2.0, "X": 3.5, "2": 4.0}}
+        O.abrechnen(b, {("Türkei", gut[0]["heim"], gut[0]["gast"]): [e]}, datetime.date(2027, 1, 3))
+        z = O.wert_bilanz(b, "z")
+        self.assertEqual((z["scheine"], z["gew"], z["einsatz"], z["zurueck"], z["offen"]), (1, 1, 100, 260.0, len(gut) - 1))
+        self.assertTrue(120 < z["schluss"][1] < 130)
+        self.assertAlmostEqual(sum(O.ohne_marge([2.0, 3.5, 4.0])), 1)
+
     def test_ausgang(self):
         p = O.Werte().ausgang([0.6, 0.25, 0.15], "Türkei", "A", "B")
         self.assertAlmostEqual(sum(p), 1)

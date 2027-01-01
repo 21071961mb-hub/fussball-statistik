@@ -134,6 +134,7 @@ if laden(BASIS + "fixtures.csv", os.path.join(KOM, "fixtures.csv")):
              "q2": zahl(r, "AvgA", "B365A", "PSA", "MaxA"),
              "o25": zahl(r, "Avg>2.5", "B365>2.5", "P>2.5"), "u25": zahl(r, "Avg<2.5", "B365<2.5", "P<2.5"),
              "m1": zahl(r, "MaxH"), "mX": zahl(r, "MaxD"), "m2": zahl(r, "MaxA"),     # beste Quote aller verglichenen Buchmacher (Oto-Kupon)
+             "b1": zahl(r, "BFEH"), "bX": zahl(r, "BFED"), "b2": zahl(r, "BFEA"),     # Wettbörse Betfair (Oto-Kupon: zweiter Zeuge)
              "ah": None, "ahH": zahl(r, "AvgAHH", "B365AHH", "PAHH"), "ahA": zahl(r, "AvgAHA", "B365AHA", "PAHA"),
              "schiri": (r.get("Referee") or "").strip() or None}
         try:  # Handicap-Linie kann 0 oder negativ sein (zahl() nimmt nur positive Werte)

@@ -21,6 +21,9 @@ Regeln (Boylu, 31.12.2026, ab 02.01.2027): jeden Abend 10 Scheine zu 100 Lira f�
 - Zum Vergleich, nicht in der Kasse: schema() rechnet dieselben Tipps als Einzel, 2er-, 3er- und 4er-System.
 - Dazu Einzelwetten nach der Wert-Formel (WERT_*): nur Sieg/Unentschieden/Niederlage, wenn Wahrscheinlichkeit x beste Quote aller verglichenen
   Buchmacher mindestens 1,01 ergibt. Nur Vergleich mit eigener Kasse. Beste von 1.908 geprüften Regeln, die auch auf späteren Spielen im Plus blieb.
+- Dazu im Hintergrund mit eigener Kasse die Formel "Wert mit zweitem Zeugen" (ZEUGE_*, Boylu, 01.01.2027): Tipps der Wert-Formel, bei denen auch die Wettbörse
+  Betfair die beste Quote für zu hoch hält. Nur die zwölf geprüften Ligen. Rückwärtstest 2021 bis 2026: 2.500 Tipps, 107 zurück je 100 Lira (±5), gegen die Schlussquoten 102.
+  Rund 110 Regeln waren ausprobiert, deshalb noch nicht bewiesen. Steht in tag["z"], nie auf einem Schein.
 - Tipps werden vor dem Anstoß einmal festgeschrieben und nie mehr geändert, nur abgerechnet (<oto.bin>, verschlüsselt, jede Änderung mit Zeitstempel in Git).
 
 Zwei Wahrscheinlichkeiten je Tipp:
@@ -72,6 +75,8 @@ LERN_AB = "2021-07-01"
 MARGE = 0.08
 IDDAA = 0.15                # so viel behält iddaa ungefähr (19 Tipps und 7 nachgerechnete Wetten vom 01.01.2027). Nur zum Vergleich, ändert keinen Schein
 WERT_QUOTE, WERT_AB, WERT_EINSATZ, WERT_MAX = (1.60, 3.70), 1.01, 20, 10    # Einzelwetten nach der Wert-Formel: höchstens 10 je Tag zu 20 Lira
+ZEUGE_AB, ZEUGE_EINSATZ = 1.00, 100      # zweiter Zeuge: Chance nach der Wettbörse x beste Quote, Einsatz je Tipp
+ZEUGE_LIGEN = {"B1", "D1", "E0", "E1", "F1", "G1", "I1", "N1", "P1", "SC0", "SP1", "T1"}      # nur hier geprüft
 VERFALL = 10              # Tage ohne Ergebnis -> Tipp zählt mit Quote 1,00 (wie beim Buchmacher)
 MIN_TEAM = 15
 NICHT_EUROPA = {"Argentinien", "Brasilien", "China", "Japan", "Mexiko", "USA", "Europa"}
@@ -453,6 +458,28 @@ def wertwetten(W, spiele):
     return [x for _, x in sorted(out, key=lambda z: -z[0])[:WERT_MAX]]
 
 
+def ohne_marge(q):
+    """Chancen aus Quoten: (1/q)^k mit dem k, bei dem die Summe 1 ergibt. None, wenn eine Quote fehlt."""
+    if not all(x and x > 1 for x in q):
+        return None
+    lo, hi = 0.5, 2.5
+    for _ in range(45):
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if sum(x ** -k for x in q) > 1 else (lo, k)
+    return [x ** -((lo + hi) / 2) for x in q]
+
+
+def zeugenwetten(W, spiele):
+    """Tipps der Wert-Formel, denen auch die Wettbörse Betfair zustimmt. Ohne Börsenquote kein Tipp."""
+    boerse = {(g["land"], g["heim"], g["gast"]): ohne_marge([g.get("b" + t) for t in "1X2"]) for g in spiele}
+    out = []
+    for x in wertwetten(W, [g for g in spiele if g["div"] in ZEUGE_LIGEN]):
+        b = boerse[(x["land"], x["heim"], x["gast"])]
+        if b and b["1X2".index(x["t"])] * x["q"] >= ZEUGE_AB:
+            out.append({**x, "pb": round(b["1X2".index(x["t"])], 4), "e": ZEUGE_EINSATZ})
+    return out
+
+
 # ---------- Abrechnung ----------
 def treffer(x, e):
     """1 = richtig, 0 = falsch, None = Angabe fehlt noch"""
@@ -526,6 +553,8 @@ def tipp_abrechnen(x, erg, heute):
             if ok is not None:
                 x["ok"] = ok
                 nachher(x, e)
+                if "pb" in x and (s := ohne_marge([(e.get("zu") or {}).get(t) for t in "1X2"])):
+                    x["ps"] = round(s["1X2".index(x["t"])], 4)       # Chance nach den Schlussquoten: zeigt viel früher als die Kasse, ob die Formel trägt
             break
     if "ok" not in x and (heute - d0).days > VERFALL:
         x["ok"] = -1
@@ -536,7 +565,7 @@ def abrechnen(tage, erg, heute):
     """erg: {(land, heim, gast): [Spiel, ...]}. Schon abgerechnete Tipps bleiben, wie sie sind."""
     neu = 0
     for tag in tage.values():
-        neu += sum(tipp_abrechnen(x, erg, heute) for x in tag.get("w", []))
+        neu += sum(tipp_abrechnen(x, erg, heute) for x in tag.get("w", []) + tag.get("z", []))
         for s in tag["s"]:
             neu += sum(tipp_abrechnen(x, erg, heute) for x in s["legs"])
             if "st" in s:
@@ -604,17 +633,19 @@ def bilanz(tage):
     return {"kasse": k, "groessen": [gr[n] for n in sorted(gr)], "rollen": [ro[x] for x in ("S", "L", "N", "M", "R", "J", "alt") if x in ro], "strategien": [st[x] for x in sorted(st)], "beweis": beweis, "monate": [mo[m] for m in sorted(mo, reverse=True)]}
 
 
-def wert_bilanz(tage):
-    """Kasse der Einzelwetten. pm = Schwankungsbreite (95 %) des Ertrags in Prozent."""
+def wert_bilanz(tage, art="w"):
+    """Kasse der Einzelwetten (w = Wert-Formel, z = mit zweitem Zeugen). pm = Schwankungsbreite (95 %) des Ertrags in Prozent."""
     def summe(l):
         r = [{1: x["q"], 0: 0, -1: 1}[x["ok"]] * x["e"] for x in l]
         return {"scheine": len(l), "gew": sum(x["ok"] == 1 for x in l), "einsatz": sum(x["e"] for x in l), "zurueck": round(sum(r), 2)}
-    alle = [(d, x) for d in sorted(tage) for x in tage[d].get("w", [])]
+    alle = [(d, x) for d in sorted(tage) for x in tage[d].get(art, [])]
     fertig = [(d, x) for d, x in alle if "ok" in x]
     aus = {**summe([x for _, x in fertig]), "offen": len(alle) - len(fertig),
            "monate": [{"m": m, **summe([x for d, x in fertig if d[:7] == m])} for m in sorted({d[:7] for d, _ in fertig}, reverse=True)]}
     if len(fertig) > 1:
         aus["pm"] = round(196 * float(np.std([x["q"] if x["ok"] == 1 else 0 if x["ok"] == 0 else 1 for _, x in fertig])) / math.sqrt(len(fertig)), 1)
+    if schluss := [100 * x["q"] * x["ps"] for _, x in fertig if x.get("ps")]:
+        aus["schluss"] = [len(schluss), round(sum(schluss) / len(schluss), 1)]
     return aus
 
 
@@ -703,6 +734,7 @@ def alle_spiele(roh, ab, rename):
                     "id": f"{d}|{land}|{h}|{a}", "datum": d, "land": land, "div": div, "heim": h, "gast": a, "th": th, "ta": ta, "hh": hh, "ha": ha, "eh": eh, "ea": ea,
                     "q1": kommazahl(r, "AvgH", "B365H", "AvgCH"), "qX": kommazahl(r, "AvgD", "B365D", "AvgCD"), "q2": kommazahl(r, "AvgA", "B365A", "AvgCA"),
                     "m1": kommazahl(r, "MaxH"), "mX": kommazahl(r, "MaxD"), "m2": kommazahl(r, "MaxA"),
+                    "b1": kommazahl(r, "BFEH"), "bX": kommazahl(r, "BFED"), "b2": kommazahl(r, "BFEA"),
                     "st": [ganz(r.get("HST")), ganz(r.get("AST"))], "rot": [ganz(r.get("HR")), ganz(r.get("AR"))],     # für die Fehleranalyse
                     "zu": {k: kommazahl(r, v) for k, v in (("1", "AvgCH"), ("X", "AvgCD"), ("2", "AvgCA"), ("O", "AvgC>2.5"), ("U", "AvgC<2.5"))},
                     "o25": kommazahl(r, "Avg>2.5", "B365>2.5"), "u25": kommazahl(r, "Avg<2.5", "B365<2.5")})
@@ -801,7 +833,7 @@ def festschreiben(tage, W, kommend, jetzt):
         tag, frist = tage.get(d, {"s": []}), jetzt + datetime.timedelta(minutes=30)
         offen = [g for g in kommend if g.get("zeit") and tr_tag(g) == d and g["land"] not in NICHT_EUROPA and vor_anstoss(g, frist)]
         kern = [] if tag.get("s") else kernspiele(W, offen)
-        for art, f in (("s", lambda: scheine(kern)), ("w", lambda: wertwetten(W, offen))):
+        for art, f in (("s", lambda: scheine(kern)), ("w", lambda: wertwetten(W, offen)), ("z", lambda: zeugenwetten(W, offen))):
             if not tag.get(art) and (l := f()):
                 if art == "s":
                     tag["k"], tag["c"] = kern, chancen(kern, l)
@@ -838,13 +870,15 @@ def main(roh, daten, datei):
         if neu or fertig:
             tipps_schreiben(datei, code, tage)
         aus["live"], aus["wLive"] = bilanz(tage), wert_bilanz(tage)
+        aus["zLive"] = wert_bilanz(tage, "z")
+        aus["zTipps"] = [x for d in sorted(tage, reverse=True) for x in tage[d].get("z", [])][:30]
         aus["berichte"], aus["schema"] = berichte(tage), schema(tage)
         aus["var"] = varianten(spiele, REGELN[-1]["d"], ENDE)
         aus["gr"] = groessen_vergleich(spiele, REGELN[-1]["d"], ENDE)
         aus["tage"] = [{"d": d, **tage[d], "s": [{**s, "i": iddaa_schein(s)} for s in tage[d]["s"]]} for d in sorted(tage, reverse=True)[:30]]
         print(f"Oto-Kupon: {neu} Scheine und Einzelwetten neu festgeschrieben, {fertig} Tipps abgerechnet, {len(tage)} Tage gesamt")
         print("BERICHT", json.dumps({"stand": aus["stand"], "woche": aus["berichte"]["wochen"][:2], "monat": aus["berichte"]["monate"][:2],
-                                     "gesamt": aus["berichte"]["gesamt"], "schema": aus["schema"], "rollen": aus["live"]["rollen"], "strategien": aus["live"]["strategien"], "varianten": aus["var"], "groessen": aus["gr"]}, ensure_ascii=False))      # nur Summen: Das Protokoll ist öffentlich
+                                     "gesamt": aus["berichte"]["gesamt"], "schema": aus["schema"], "rollen": aus["live"]["rollen"], "strategien": aus["live"]["strategien"], "varianten": aus["var"], "groessen": aus["gr"], "zeuge": aus["zLive"]}, ensure_ascii=False))      # nur Summen: Das Protokoll ist öffentlich
     else:
         print("SEITEN_CODE fehlt: keine Oto-Kupons")
     with open(os.path.join(daten, "oto.json"), "w", encoding="utf-8") as fh:

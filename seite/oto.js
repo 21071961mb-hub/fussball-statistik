@@ -191,6 +191,17 @@
       tab(["Strategie", "Zurück je 100 Lira", "Plus / Minus", "Tage im Plus", "Bester Tag"], V.map(v => `<tr><td class="l">${sp(N[v.k])}</td><td>${z1(100 * v.zurueck / v.einsatz)}</td><td>${farbe(v.zurueck - v.einsatz, z0)}</td><td>${v.plus} / ${v.tage}</td><td>${z0(v.max)}</td></tr>`));
   }
 
+  function zeugen() {
+    const Z = O.zLive, T = O.zTipps || [];
+    if (!Z) return "";
+    const st = x => x.ok === 1 ? farbe(x.e * (x.q - 1), z0) : x.ok === 0 ? farbe(-x.e, z0) : x.ok === -1 ? "0" : sp("Offen");
+    return `<h3>Im Hintergrund mitgerechnet: neue Formel mit zwei Zeugen</h3><p class="muted">Einzelwetten zu 100 Lira Spielgeld mit eigener Kasse, nicht in der Hauptkasse. Gespielt wird nur, wenn unsere Wert-Formel und die Wettbörse Betfair die beste Quote für zu hoch halten. Im Test mit alten Spielen kamen 107 von 100 Lira zurück, realistisch sind eher 102. An vielen Tagen gibt es keinen Tipp.</p>` +
+      (T.length ? `<div class="tiles">${kachel(z0(Z.einsatz), "Eingesetzt")}${kachel(farbe(Z.zurueck - Z.einsatz, z0), "Plus / Minus")}${kachel(`${Z.gew} <small>/ ${Z.scheine}</small>`, "Gewonnen")}${kachel(Z.offen, "Offen")}</div>` +
+        (Z.schluss ? `<p>${sp("Gegen die Schlussquoten gerechnet, je 100 Lira:")} <b>${z1(Z.schluss[1])}</b> <small>(${Z.schluss[0]} ${sp("Tipps")})</small></p><p class="muted">Über 100 heißt: Unsere Quote war besser als der Markt kurz vor dem Anstoß. Das zeigt früher als die Kasse, ob die Formel trägt.</p>` : "") +
+        tab(["Spiel", "Datum", "Tipp", "Quote", "Ergebnis", "Plus / Minus"], T.map(x => `<tr><td class="l">${esc(x.heim)} – ${esc(x.gast)}</td><td>${dd(x.datum)}</td><td>${tipp(x)}</td><td>${z2(x.q)}</td><td>${x.erg ? `${x.erg[0]}:${x.erg[1]}` : "–"}</td><td>${st(x)}</td></tr>`))
+        : `<p class="empty">Noch kein Tipp. Sobald beide zustimmen, steht er hier.</p>`);
+  }
+
   function groessen() {
     const G = O.gr || [];
     if (!G.length || !G[0].scheine) return "";
@@ -234,7 +245,7 @@
   function zeigen() {
     const L = O.live, T = (O.tage || []).filter(t => t.s.length);
     let h = T.length ? `<h3>Gespielte Scheine</h3>` + T.map((t, i) => spieltag(t, !i)).join("") : `<p class="warn"><span>Noch keine Scheine. Die ersten kommen für den 01.01.2027.</span></p>`;
-    if (L) h += kasse(L) + (T.length ? berichte(O.berichte) + beweis(L) + gruende(O.berichte.gesamt) : "") + varianten() + groessen() + schema();
+    if (L) h += kasse(L) + (T.length ? berichte(O.berichte) + beweis(L) + gruende(O.berichte.gesamt) : "") + zeugen() + varianten() + groessen() + schema();
     out.innerHTML = h + arten() + simBox() + matrix() + `<h3>Regeln und Änderungen</h3><ul>${(O.regeln || []).map(x => `<li><b>${dd(x.d)}</b> ${sp(esc(x.t))}</li>`).join("")}</ul>` +
       `<p class="muted" style="font-size:12px">Echte Quoten: Schnitt englischer und europäischer Buchmacher vor dem Spiel (football-data.co.uk), keine Live-Quoten. ≈ = geschätzte Quote. Für Halbzeiten, Ecken und einige Tor-Wetten gibt es keine kostenlosen echten Quoten. Wir schätzen sie vorsichtig, mit 8 % Abzug für den Buchmacher, bei Halbzeit / Ende mit 15 %.</p>`;
     [["otSn", "n"], ["otSq", "q"], ["otSv", "v"]].forEach(([id, k]) => $(id).onchange = e => { SIM[k] = +e.target.value; $("otSim").innerHTML = simulation(); });
