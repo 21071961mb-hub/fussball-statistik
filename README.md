@@ -45,7 +45,7 @@ football-data.co.uk (© Joseph Buchdahl, über Char2mant/futbol-veri-aynasi und 
 - **`tipps/spiele_von_hand.json`**: Spiele, die in der täglichen Quelle fehlten, mit Quellenangabe.
 - **`seite/betlib.js`**: Rechner für Einzel, System und Kombi von [1player/betlib](https://github.com/1player/betlib) (MIT), für die Simulation auf der Seite.
 - **`tipps/oto.bin`**: festgeschriebene Scheine, verschlüsselt mit dem Zugangscode (gleiche Regel wie `tipps.bin`, wenn der Code gewechselt wird).
-- **Quoten:** 1X2 und Über/Unter 2,5 sind echt, Halbzeiten, Ecken usw. sind vorsichtig geschätzt (Zeichen ≈ auf der Seite).
+- **Quoten:** 1X2 und Über/Unter 2,5 sind echt (Schnitt englischer und europäischer Buchmacher von football-data.co.uk, vor dem Spiel); `iddaa_schein` rechnet daneben aus, was iddaa bei rund 15 % Abzug (`IDDAA`) ungefähr zahlen würde, ohne den Schein zu ändern. Asian Handicap getestet (9.578 Favoriten 7/2022-12/2026): nicht besser als Sieg, daher nicht dabei. Halbzeiten, Ecken usw. sind vorsichtig geschätzt (Zeichen ≈ auf der Seite).
 - **Sieg/Unentschieden/Niederlage:** Quoten der Buchmacher, korrigiert um ihre Verzerrung und die Form (`Werte.ausgang`, Gewichte aus 2003-2018 gelernt).
 - **Lern-Matrix:** Je Wettart und Sorte lernt das Skript aus allen vergangenen Spielen, wie weit es der eigenen Statistik trauen darf.
 

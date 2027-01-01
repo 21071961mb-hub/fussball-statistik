@@ -157,6 +157,18 @@ class Abrechnung(unittest.TestCase):
         self.assertEqual((b["gesamt"]["n"], b["gesamt"]["ok"], b["gesamt"]["gruende"]), (2, 1, {"1X2": {"favorit": 1}}))
         self.assertEqual([(x["k"], x["zurueck"]) for x in O.schema(t)][:2], [(1, 100.0), (2, 0.0)])
 
+    def test_iddaa(self):
+        """iddaa zahlt nie mehr als unsere Quote, und der festgeschriebene Schein bleibt unverändert."""
+        x = lambda m, echt, q, pm: {"m": m, "echt": echt, "q": q, "pm": pm}
+        self.assertEqual([O.iddaa_quote(x(*a)) for a in (("1X2", True, 1.85, 0.5), ("EC", False, 1.84, 0.5), ("HF", False, 8.5, 0.1), ("1X2", True, 1.02, 0.95))], [1.7, 1.7, 8.5, 1.01])
+        t = self.tag(("A", "1"))
+        O.abrechnen(t, {("Türkei", "A", "B"): [self.E]}, datetime.date(2027, 1, 3))
+        s = t["2027-01-02"]["s"][0]
+        vorher, i = repr(s), O.iddaa_schein(s)
+        self.assertEqual((repr(s), i["max"]), (vorher, i["aus"]))
+        self.assertLessEqual(i["aus"], s["aus"])
+        self.assertEqual(O.bilanz(t)["kasse"]["iddaa"], i["aus"])
+
     def test_system(self):
         self.assertEqual(O.auszahlung(100, [2], [2, 3, 0]), 200.0)             # 3 Kolonnen, nur 2*3 stimmt: 100/3*6
         self.assertEqual(O.auszahlung(100, [2, 3], [2, 3, 4]), 1250.0)         # (6+8+12+24)*25

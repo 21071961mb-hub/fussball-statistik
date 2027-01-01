@@ -43,7 +43,8 @@ TR = "Europe/Istanbul"     # ein Spieltag ist ein Kalendertag in der Türkei
 START, ENDE = "2027-01-01", "2027-03-31"      # Beobachtung über 3 Monate, Kasse beginnt bei null
 # Jede Regeländerung mit Datum eintragen, sonst ist die Auswertung nicht ehrlich. Alte Einträge nie ändern.
 REGELN = [{"d": "2027-01-01", "t": "Start: jeden Abend 10 Kombi-Scheine zu 100 Lira mit 2 bis 11 Spielen, Quoten 2,50 bis 3,00."},
-          {"d": "2027-01-02", "t": "Neu: jeden Tag 2 Bankos und bis zu 4 weitere Kernspiele nach Bewertung in Prozent, 10 Scheine mit 2 bis 6 Spielen: sichere, große, mittlere, riskante, mit Unterwetten (Tore, Ecken, Halbzeit) und ein Joker. Läuft einen Monat unverändert."}]
+          {"d": "2027-01-02", "t": "Neu: jeden Tag 2 Bankos und bis zu 4 weitere Kernspiele nach Bewertung in Prozent, 10 Scheine mit 2 bis 6 Spielen: sichere, große, mittlere, riskante, mit Unterwetten (Tore, Ecken, Halbzeit) und ein Joker. Läuft einen Monat unverändert."},
+          {"d": "2027-01-02", "t": "Quoten: Sieg, Unentschieden und Über/Unter 2,5 Tore rechnen mit dem Schnitt englischer und europäischer Buchmacher. Daneben steht, was iddaa ungefähr zahlen würde (rund 15 % Abzug, geschätzt). Auswahl und Schema bleiben gleich."}]
 STRATEGIE = "S3"             # steht auf jedem neuen Schein. Jede Strategie ist mit Regeln und ganzem Programm in strategien/ gespeichert und wird dort nie geändert
 EINSATZ = 100
 KERN_QUOTE = (1.45, 2.20)      # Siegquote des Favoriten in einem Kernspiel. Darunter wäre selbst ein Tag mit drei richtigen Favoriten meist im Minus
@@ -69,6 +70,7 @@ WETTARTEN = [{"m": "1X2", "s": 1, "a": 100.7, "b": 98.1},
              {"m": "BTTS", "s": 0, "a": 92.9, "b": 93.5}]
 LERN_AB = "2021-07-01"
 MARGE = 0.08
+IDDAA = 0.15                # so viel behält iddaa ungefähr (19 Tipps und 7 nachgerechnete Wetten vom 01.01.2027). Nur zum Vergleich, ändert keinen Schein
 WERT_QUOTE, WERT_AB, WERT_EINSATZ, WERT_MAX = (1.60, 3.70), 1.01, 20, 10    # Einzelwetten nach der Wert-Formel: höchstens 10 je Tag zu 20 Lira
 VERFALL = 10              # Tage ohne Ergebnis -> Tipp zählt mit Quote 1,00 (wie beim Buchmacher)
 MIN_TEAM = 15
@@ -547,9 +549,23 @@ def abrechnen(tage, erg, heute):
     return neu
 
 
+def iddaa_quote(x):
+    """Was iddaa für diesen Tipp ungefähr zahlen würde: faire Quote der Buchmacher minus IDDAA. Geschätzte Quoten haben schon MARGE (Halbzeit/Ende HF_MARGE) Abzug."""
+    q = (1 - IDDAA) / x["pm"] if x["echt"] else x["q"] * (1 - IDDAA) / (1 - (HF_MARGE if x["m"] == "HF" else MARGE))
+    return max(1.01, min(x["q"], round(q, 2)))
+
+
+def iddaa_schein(s):
+    """Derselbe Schein mit iddaa-Quoten: Höchstgewinn und, wenn abgerechnet, Auszahlung. Wird nur berechnet, nie in den festgeschriebenen Schein geschrieben."""
+    aus = {"max": auszahlung(s["e"], s["sys"], [iddaa_quote(x) for x in s["legs"]])}
+    if "st" in s:
+        aus["aus"] = 0 if s["st"] == "v" else auszahlung(s["e"], s["sys"], [{1: iddaa_quote(x), 0: 0, -1: 1}[x["ok"]] for x in s["legs"]])
+    return aus
+
+
 def bilanz(tage):
     """Kasse (Scheine) und Beweis (Einzeltipps; derselbe Tipp auf mehreren Scheinen zählt nur einmal)."""
-    k = {"tage": sum(bool(t["s"]) for t in tage.values()), "scheine": 0, "offen": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0}
+    k = {"tage": sum(bool(t["s"]) for t in tage.values()), "scheine": 0, "offen": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0, "iddaa": 0.0}
     gr, mo, ro, st, tipps = {}, {}, {}, {}, {}
     for d in sorted(tage):
         for s in tage[d]["s"]:
@@ -558,14 +574,16 @@ def bilanz(tage):
             if "st" not in s:
                 k["offen"] += 1
                 continue
-            g = gr.setdefault(s["n"], {"n": s["n"], "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0})
-            b_mo = mo.setdefault(d[:7], {"m": d[:7], "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0})
-            b_ro = ro.setdefault(s.get("r", "alt"), {"r": s.get("r", "alt"), "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0})
-            b_st = st.setdefault(s.get("str", "S1"), {"k": s.get("str", "S1"), "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0})
+            i_aus = iddaa_schein(s)["aus"]
+            g = gr.setdefault(s["n"], {"n": s["n"], "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0, "iddaa": 0.0})
+            b_mo = mo.setdefault(d[:7], {"m": d[:7], "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0, "iddaa": 0.0})
+            b_ro = ro.setdefault(s.get("r", "alt"), {"r": s.get("r", "alt"), "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0, "iddaa": 0.0})
+            b_st = st.setdefault(s.get("str", "S1"), {"k": s.get("str", "S1"), "scheine": 0, "gew": 0, "einsatz": 0, "zurueck": 0.0, "iddaa": 0.0})
             for b in (k, g, b_mo, b_ro, b_st):
                 b["scheine"] += 1
                 b["einsatz"] += s["e"]
                 b["zurueck"] = round(b["zurueck"] + s["aus"], 2)
+                b["iddaa"] = round(b["iddaa"] + i_aus, 2)
                 b["gew"] += s["st"] == "g"
     fertige = [x for x in tipps.values() if x.get("ok") in (0, 1)]
 
@@ -612,7 +630,7 @@ def bericht(tage):
         if x["ok"] == 0 and x.get("g"):
             z = gruende.setdefault(x["m"], {})
             z[x["g"]] = z.get(x["g"], 0) + 1
-    return {"s": {i: k[i] for i in ("scheine", "gew", "offen", "einsatz", "zurueck")}, "w": {i: w[i] for i in ("scheine", "gew", "offen", "einsatz", "zurueck")},
+    return {"s": {i: k[i] for i in ("scheine", "gew", "offen", "einsatz", "zurueck", "iddaa")}, "w": {i: w[i] for i in ("scheine", "gew", "offen", "einsatz", "zurueck")},
             "n": len(fertig), "ok": sum(x["ok"] for x in fertig), "pm": round(sum(x["pm"] for x in fertig), 1),
             "zu": [len(zu), round(100 * sum(zu) / len(zu), 1)] if zu else None, "gruende": gruende}
 
@@ -823,7 +841,7 @@ def main(roh, daten, datei):
         aus["berichte"], aus["schema"] = berichte(tage), schema(tage)
         aus["var"] = varianten(spiele, REGELN[-1]["d"], ENDE)
         aus["gr"] = groessen_vergleich(spiele, REGELN[-1]["d"], ENDE)
-        aus["tage"] = [{"d": d, **tage[d]} for d in sorted(tage, reverse=True)[:30]]
+        aus["tage"] = [{"d": d, **tage[d], "s": [{**s, "i": iddaa_schein(s)} for s in tage[d]["s"]]} for d in sorted(tage, reverse=True)[:30]]
         print(f"Oto-Kupon: {neu} Scheine und Einzelwetten neu festgeschrieben, {fertig} Tipps abgerechnet, {len(tage)} Tage gesamt")
         print("BERICHT", json.dumps({"stand": aus["stand"], "woche": aus["berichte"]["wochen"][:2], "monat": aus["berichte"]["monate"][:2],
                                      "gesamt": aus["berichte"]["gesamt"], "schema": aus["schema"], "rollen": aus["live"]["rollen"], "strategien": aus["live"]["strategien"], "varianten": aus["var"], "groessen": aus["gr"]}, ensure_ascii=False))      # nur Summen: Das Protokoll ist öffentlich
